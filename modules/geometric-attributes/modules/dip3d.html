@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline and crossline dip | How Geometric Attributes Actually Work</title>
+<meta name="description" content="Dip in a 3D volume: why one number is not enough, how inline and crossline dip are measured at every trace, and why apparent dip changes with the azimuth of the section you cut.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="dip.html">Module 01</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 02 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Inline and crossline dip: one trace, two numbers</h1>
+    <p class="sub">In <a href="dip.html">module 01</a> we estimated dip along a single seismic line by
+      finding the tilt that best aligned neighboring traces. A 3D volume allows that measurement in two directions, and one direction is not enough. In a volume the orientation of a reflector at a trace takes two numbers rather than one.</p>
+  </div>
+
+  <!-- ============================== STEP ONE ============================== -->
+  <div class="labhead">
+    <p class="cap">The reflector orientation <span>&mdash; these two numbers drive every step</span></p>
+    <div class="ctl" style="margin:0 0 8px">
+      <label>Try these</label>
+      <div class="seg" role="group" aria-label="Preset reflector orientations">
+        <button type="button" data-preset="0,0">Flat</button>
+        <button type="button" data-preset="4,0">Inline only</button>
+        <button type="button" data-preset="0,4">Crossline only</button>
+        <button type="button" data-preset="2,4">Both</button>
+        <button type="button" data-preset="3,-4">Opposite signs</button>
+      </div>
+    </div>
+
+    <div class="controls" id="winControls" style="margin-top:0">
+      <div class="ctl-col">
+        <div class="ctl">
+          <label for="px">Inline dip <span class="val" id="pxV">0.00 ms per trace</span></label>
+          <input type="range" id="px" min="-8" max="8" step="0.25" value="0">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">How much later the reflector arrives on the next trace
+          along the inline direction.</p>
+      </div>
+      <div class="ctl-col">
+        <div class="ctl">
+          <label for="py">Crossline dip <span class="val" id="pyV">4.00 ms per line</span></label>
+          <input type="range" id="py" min="-8" max="8" step="0.25" value="4">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">How much later it arrives on the next crossline. The
+          same reflector, measured in the other direction.</p>
+      </div>
+      <div class="ctl-col">
+        <label class="check"><input type="checkbox" id="beds"> Three parallel beds instead of one</label>
+        <div class="ctl" style="margin-top:10px">
+          <label>Show sections as</label>
+          <div class="seg" role="group" aria-label="Display style">
+            <button type="button" id="dWig" aria-pressed="true">Wiggle</button>
+            <button type="button" id="dCol" aria-pressed="false">Color</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="tabhint">Work through the seven steps in order, <b>then try the exercises</b>.
+    Method and references are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · Sections</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · Inline</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · Crossline</button>
+    <button role="tab" data-tab="p4" aria-selected="false">4 · Every trace</button>
+    <button role="tab" data-tab="p5" aria-selected="false">5 · Together</button>
+    <button role="tab" data-tab="p6" aria-selected="false">6 · Rotate</button>
+    <button role="tab" data-tab="p7" aria-selected="false">7 · Search</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>One reflector, two sections</h3>
+      <span class="hint">The same plane, viewed two ways</span>
+    </div>
+
+        <p class="lede">
+      A volume of 25 inlines by 25 crosslines contains one planar reflector. Two vertical sections are cut
+      through the middle of it, one along each acquisition direction. Both sections pass through the same
+      trace at inline 13, crossline 13, marked in teal on each.</p>
+
+    <canvas id="cube" aria-label="Diagram of the volume showing the inline and crossline section faces"></canvas>
+
+    <div class="sec-row" id="row1" style="margin-top:12px">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Inline section
+          <span class="note">crossline held at 13</span></p>
+        <canvas id="c1il" aria-label="Inline section through the volume"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Crossline section
+          <span class="note">inline held at 13</span></p>
+        <canvas id="c1xl" aria-label="Crossline section through the volume"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat key"><span>At that one trace, the inline section gives</span><b id="s1a">—</b></div>
+      <div class="stat key"><span>At that same trace, the crossline section gives</span><b id="s1b">—</b></div>
+      <div class="stat wide"><span>Both numbers describe the same trace</span><b id="s1c">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>Inline dip at this trace</h3>
+      <span class="hint">Step one trace along the inline. How far does the event move in time?</span>
+    </div>
+
+        <p class="lede">
+      This is module 01's question, asked in the inline direction at the marked trace. Step one trace to the
+      right and read how far the reflector moves down. The answer is written
+      <span class="k">&part;t/&part;x</span>, and this section is all you need to measure it.</p>
+
+    <canvas id="c2" aria-label="Inline section with the inline dip annotated at the analysis trace"></canvas>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="px2">Inline dip <span class="val" id="px2V">0.00 ms per trace</span></label>
+      <input type="range" id="px2" min="-8" max="8" step="0.25" value="0">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 14px">Only the inline component changes. The
+      crossline component is untouched, and this section cannot see it.</p>
+
+    <div class="stats">
+      <div class="stat key"><span>Inline dip &part;t/&part;x here</span><b id="s2a">—</b></div>
+      <div class="stat"><span>Across all 25 inlines</span><b id="s2b">—</b></div>
+      <div class="stat wide"><span>Read it out loud</span><b id="s2c">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>Crossline dip at the same trace</h3>
+      <span class="hint">Now step one line along the crossline instead</span>
+    </div>
+
+        <p class="lede">
+      The same question, turned ninety degrees, at the same trace. Step one line in the crossline direction
+      and read how far the reflector moves. This is <span class="k">&part;t/&part;y</span>. It is measured independently of the inline answer, and neither section carries any information about the other.</p>
+
+    <canvas id="c3" aria-label="Crossline section with the crossline dip annotated at the analysis trace"></canvas>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="py3">Crossline dip <span class="val" id="py3V">4.00 ms per line</span></label>
+      <input type="range" id="py3" min="-8" max="8" step="0.25" value="4">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 14px">Set the inline dip in step 2 to something
+      non-zero and come back. This section does not change.</p>
+
+    <div class="stats">
+      <div class="stat key"><span>Crossline dip &part;t/&part;y here</span><b id="s3a">—</b></div>
+      <div class="stat"><span>Across all 25 crosslines</span><b id="s3b">—</b></div>
+      <div class="stat wide"><span>Read it out loud</span><b id="s3c">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p4" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">4</span>Every trace gets its own pair</h3>
+      <span class="hint">The two numbers belong to a location, not to the volume</span>
+    </div>
+
+        <p class="lede">
+      Steps 2 and 3 produced two numbers at one trace. That pair describes the reflector <em>there</em>. Move
+      to the next trace and the measurement is repeated, and repeated again at every sample down each trace.
+      A dip volume is the result of doing this everywhere, so it holds two numbers for every sample in the
+      input.</p>
+    <p class="lede">
+      With a planar reflector every trace returns the same pair, so the maps below come out a single flat
+      color. Curve the reflector and the pair starts changing from trace to trace, which is what it does in
+      real data and the reason the measurement has to be repeated rather than assumed.</p>
+
+    <label class="check" style="margin-bottom:14px"><input type="checkbox" id="dome">
+      Curve the reflector into a dome</label>
+
+    <div class="sec-row" id="row4">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Dip magnitude at every trace
+          <span class="note">how steep, regardless of direction</span></p>
+        <canvas id="c4mag" aria-label="Map of estimated dip magnitude across the volume"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Dip azimuth at every trace
+          <span class="note">which way it dips</span></p>
+        <canvas id="c4az" aria-label="Map of estimated dip azimuth across the volume"></canvas>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span>Both maps look down on the volume: inline runs left to right, crossline runs up, and every
+        pixel is one trace colored by the estimate made at that trace. The outer two traces on each side are
+        left out, because the analysis patch does not fit inside the volume there — real dip volumes have the
+        same problem at survey edges. The azimuth scale is a color wheel that returns to where it started,
+        because 359° and 1° are nearly the same direction and a scale with different colors at its ends
+        would draw a boundary that is not there.</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat key"><span>At the marked trace</span><b id="s4a">—</b></div>
+      <div class="stat"><span>At the north-east corner</span><b id="s4b">—</b></div>
+      <div class="stat"><span>Range of dip magnitude across the volume</span><b id="s4c">—</b></div>
+      <div class="stat wide"><span>Estimates in a volume this size</span><b id="s4d">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p5" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">5</span>Putting the two components together</h3>
+      <span class="hint">A time slice shows both at once</span>
+    </div>
+
+        <p class="lede">
+      Steps 1 to 4 all cut the volume <em>vertically</em>. A time slice cuts it <em>horizontally</em>: pick
+      one travel time and read the amplitude of every trace at that one time. The result is a map with a
+      seismic value at every bin, and no time axis at all.</p>
+    <p class="lede">
+      The diagram below shows why that map is useful. A horizontal cut through a dipping reflector meets it
+      along a straight line. On one side of that line the slice sits above the reflector, on the other side
+      below it, and along the line itself it is passing straight through the peak. So the reflector appears on the map as a band, and the band runs along strike.</p>
+    <p class="lede">Switch the dome on and the same argument gives a different shape. A horizontal cut
+      through a domed reflector meets it along a <b>closed ring</b> rather than a straight line, and that is
+      exactly the ring you see on the slice. The diagram redraws itself to match, so the picture on the left and the sketch above it can be checked against each other: the band and the ring are the same intersection, drawn on two different reflector shapes.</p>
+
+    <canvas id="c5cube" aria-label="Diagram of a horizontal time slice cutting a dipping reflector"></canvas>
+
+    <div class="sec-row" id="row5" style="margin-top:12px">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The time slice itself
+          <span class="note">amplitude, not dip</span></p>
+        <canvas id="c5map" aria-label="Time slice through the volume with the dip direction marked"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> The two components as one vector
+          <span class="note">inline across, crossline up</span></p>
+        <canvas id="c5vec" aria-label="The inline and crossline dip components drawn as a vector"></canvas>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><b>Left, what the gray scale means:</b> exactly the same black-to-white scale as the wiggle
+        sections above. Black is a peak, white is a trough, mid gray is zero amplitude. It is a picture of
+        the seismic data at one travel time, not a picture of dip. The dark band is the reflector crossing
+        that time. The crimson arrow points downdip, straight across the band; the dashed teal line lies
+        along it and is strike. <b>Right:</b> the two numbers from steps 2 and 3 plotted as a vector, after
+        converting both to milliseconds per meter. The gray dashed lines are the components; the crimson
+        arrow is their resultant, whose length is the dip magnitude and whose direction is the dip
+        azimuth.</span>
+    </div>
+
+    <div class="controls" style="margin-top:14px">
+      <div class="ctl-col">
+        <h2>Where the slice sits</h2>
+        <div class="ctl">
+          <label for="slice">Slice time <span class="val" id="sliceV">220 ms</span></label>
+          <input type="range" id="slice" min="60" max="380" step="2" value="220">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Moving the slice sweeps the bands sideways. For a plane
+          their spacing and direction do not change.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>Bin spacing</h2>
+        <div class="ctl">
+          <label for="dx">Inline bin <span class="val" id="dxV">25 m</span></label>
+          <input type="range" id="dx" min="6.25" max="50" step="6.25" value="25">
+        </div>
+        <div class="ctl">
+          <label for="dy">Crossline bin <span class="val" id="dyV">25 m</span></label>
+          <input type="range" id="dy" min="6.25" max="50" step="6.25" value="25">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Make these different and watch the azimuth readout move
+          while the pictures do not.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>Conversion</h2>
+        <div class="ctl">
+          <label for="vel">Velocity <span class="val" id="velV">3000 m/s</span></label>
+          <input type="range" id="vel" min="1500" max="6000" step="100" value="3000">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Needed only for the last readout. The volume itself
+          contains no velocity information.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>&part;t/&part;x per meter</span><b id="s5a">—</b></div>
+      <div class="stat"><span>&part;t/&part;y per meter</span><b id="s5b">—</b></div>
+      <div class="stat key"><span>Dip magnitude</span><b id="s5c">—</b></div>
+      <div class="stat key"><span>Dip azimuth</span><b id="s5d">—</b></div>
+      <div class="stat"><span>Geological dip</span><b id="s5e">—</b></div>
+      <div class="stat wide"><span>Check</span><b id="s5f">—</b></div>
+    </div>
+
+    <div class="legend">
+      <span>Magnitude is not the sum of the two components and it is not the larger of them. It is
+        &radic;((&part;t/&part;x)² + (&part;t/&part;y)²), and the components must be in the same units first.
+        Inline dip is quoted per trace and crossline dip per line, so if the bins are not square those two
+        are not comparable quantities.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p6" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">6</span>Rotate the section</h3>
+      <span class="hint">Apparent dip depends on which way you cut</span>
+    </div>
+
+        <p class="lede">
+      Inline and crossline are only two of the directions available. Cut a vertical section at any azimuth
+      through the same reflector and it shows a dip of its own. Rotate the section and watch that dip change,
+      reaching zero along one particular direction.</p>
+
+    <div class="ctl" style="max-width:560px;margin-bottom:14px">
+      <label for="az">Section azimuth <span class="val" id="azV">30° from inline</span></label>
+      <input type="range" id="az" min="0" max="359" step="1" value="30">
+    </div>
+
+    <div class="sec-row" id="row6">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Where the section is cut
+          <span class="note">looking down on the volume</span></p>
+        <canvas id="c6map" aria-label="Map view showing the azimuth of the section being cut"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> The section at that azimuth
+          <span class="note">sampled every 15 m along the line</span></p>
+        <canvas id="c6sec" aria-label="Vertical section cut at the chosen azimuth"></canvas>
+      </div>
+    </div>
+
+    <p class="sublabel" style="margin-top:16px"><b>3</b> Apparent dip at every azimuth
+      <span class="note">a cosine, zero along strike</span></p>
+    <canvas id="c6curve" aria-label="Apparent dip plotted against section azimuth"></canvas>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><span>This section's apparent dip</span><b id="s6a">—</b></div>
+      <div class="stat"><span>Inline section would show</span><b id="s6b">—</b></div>
+      <div class="stat"><span>Crossline section would show</span><b id="s6c">—</b></div>
+      <div class="stat key"><span>Steepest section, at azimuth</span><b id="s6d">—</b></div>
+      <div class="stat"><span>Flat section, at azimuth</span><b id="s6e">—</b></div>
+      <div class="stat wide"><span>Note</span><b id="s6f">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p7" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">7</span>Let the computer do it</h3>
+      <span class="hint">Two tilts at once, tried in every combination</span>
+    </div>
+
+        <p class="lede">
+      In module 01 the algorithm tilted one line, scored how well the traces lined up along it, and kept the
+      best tilt. Here it has to tilt <b>two</b> lines at the same time: one along the inline, one along the
+      crossline. Every combination of the two is tried.</p>
+    <p class="lede">
+      Press run and watch the two lines below rock back and forth. Each pair of positions they take is one
+      square on the grid, and that square is colored by how well the traces agreed.</p>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn small" id="runBtn" type="button">Run the search</button>
+      <button class="btn ghost small" id="winBtn" type="button" style="margin-top:0">Show the winner</button>
+    </div>
+
+    <div class="sec-row" id="row7">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Tilting along the inline
+          <span class="note">the traces either side, inline direction</span></p>
+        <canvas id="c7il" aria-label="The inline traces of the analysis patch, with the candidate inline tilt drawn"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Tilting along the crossline
+          <span class="note">the same trace, crossline direction</span></p>
+        <canvas id="c7xl" aria-label="The crossline traces of the analysis patch, with the candidate crossline tilt drawn"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> Score for each combination
+          <span class="note">one square per pair of tilts</span></p>
+        <canvas id="c7grid" aria-label="Semblance score over the grid of candidate inline and crossline dips"></canvas>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span>The grid is not a picture of the earth. Its horizontal axis is the inline tilt being tried and
+        its vertical axis is the crossline tilt, so every square stands for one pair of positions of the two
+        lines on the left. Pale squares scored badly and dark red ones scored well. The search fills the grid
+        in and takes the best square, and the dashed teal cross marks where the correct answer lies.</span>
+    </div>
+
+    <div class="stats" style="margin:16px 0 20px">
+      <div class="stat key"><span>Estimated inline dip</span><b id="s7a">—</b></div>
+      <div class="stat key"><span>Estimated crossline dip</span><b id="s7b">—</b></div>
+      <div class="stat"><span>True values at this trace</span><b id="s7c">—</b></div>
+      <div class="stat"><span>Error</span><b id="s7d">—</b></div>
+      <div class="stat"><span>Score, and combinations tried</span><b id="s7e">—</b></div>
+      <div class="stat wide"><span>Verdict</span><b id="s7f">—</b></div>
+    </div>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      Now break it</h2>
+    <p class="lede">The same parameters as
+      module 01, with one difference worth noticing: the search range and step apply in both directions at
+      once, so halving the step multiplies the work by four rather than two.</p>
+
+    <div class="controls">
+      <div class="ctl-col">
+        <h2>Where it looks</h2>
+        <div class="ctl">
+          <label for="thMax">Search range <span class="val" id="thMaxV">± 8 ms per trace or line</span></label>
+          <input type="range" id="thMax" min="1" max="10" step="0.5" value="8">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">The width and height of the grid. A reflector outside
+          this range in either direction cannot be found.</p>
+        <div class="ctl">
+          <label for="dStep">Step size <span class="val" id="dStepV">1.00 ms per trace or line</span></label>
+          <input type="range" id="dStep" min="0.25" max="4" step="0.25" value="1">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">How fine the grid is. The number of squares is the
+          square of the number of steps along one side.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>How much data it judges on</h2>
+        <div class="ctl">
+          <label for="half">Patch size <span class="val" id="halfV">5 × 5 traces</span></label>
+          <input type="range" id="half" min="1" max="5" step="1" value="2">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">A square patch centered on the trace. The two panels
+          show one row and one column of it; the score uses all of it at once.</p>
+        <div class="ctl">
+          <label for="kHalf">Window height <span class="val" id="kHalfV">± 16 ms</span></label>
+          <input type="range" id="kHalf" min="3" max="30" step="1" value="8">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">The length of trace compared, as before.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>The data</h2>
+        <div class="ctl">
+          <label for="noise">Noise <span class="val" id="noiseV">none</span></label>
+          <input type="range" id="noise" min="0" max="60" step="2" value="0">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">Applied to the whole volume. Watch the bright spot on
+          the grid spread out before the estimate itself moves.</p>
+        <div class="ctl">
+          <label for="freq">Peak frequency <span class="val" id="freqV">30 Hz</span></label>
+          <input type="range" id="freq" min="10" max="60" step="1" value="30">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">Lower frequencies make a broader wavelet and a
+          broader, less certain bright spot.</p>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset everything</button>
+      </div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why two components and not one number</h3>
+      <span class="hint">What the dip vector makes possible downstream</span>
+    </div>
+    <p class="lede">Module 01 found dip on a single line. Real surveys are volumes, and the moment you leave
+      one line the question changes: a reflector does not have <em>a</em> dip, it has a direction it goes
+      down and a steepness in that direction. Two numbers per sample, not one.</p>
+    <p class="lede">The second component is not bookkeeping. The following all depend on having both.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What needs the full vector</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Steering an analysis window in 3D.</b> A window aligned along the inline dip but not the
+        crossline dip is still cutting across the bed, and the attribute computed in it is still measuring
+        structure instead of discontinuity. Module 03 shows what that costs. You need both components or
+        you have steered in one direction and not the other.</li>
+      <li><b>Curvature, and everything above it.</b> The principal curvatures of module 05 are derivatives
+        of <em>both</em> dip components. With only one you cannot form them at all — there is no k₁ and k₂
+        from a single number, and no shape index, and no aberrancy.</li>
+      <li><b>Structure-oriented filtering</b> smooths along the bedding plane, which is a plane in three
+        dimensions. One component defines a line, not a plane.</li>
+      <li><b>Fault and fracture work.</b> Dip azimuth is what turns a dip field into a structural grain map.
+        Lineaments that are invisible on amplitude often stand out cleanly on azimuth, because a fault
+        changes the direction the beds go down even where it barely changes how steeply.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      And a warning that comes with it</h2>
+    <p class="lede">Dip azimuth is <b>cyclic</b>. An azimuth of 359° and one of 1° are two degrees apart, not
+      three hundred and fifty-eight, and a color scale that does not wrap will draw a hard boundary across
+      perfectly continuous structure — an artifact that looks exactly like a lineament. Step 4 uses a cyclic
+      scale for this reason, and it is worth checking what your own software does before you interpret an
+      azimuth map.</p>
+    <p class="lede">The same trap returns twice more in this course: curvature strike wraps at 180° because
+      it is an orientation, and aberrancy azimuth wraps at 360° because it is a direction. Each of the three wraps at a different value, and a color scale that does not match the rule draws a false edge.</p>
+    <div class="legend prose">
+      <span>Apparent dip is a property of the section; true dip is a property of the reflector. Every attribute after this one is computed in the rock's frame, which is why
+        this module exists before any of them.</span>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+<div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Make a dipping bed look flat.</b> Set inline dip to 0 and crossline dip to 6, then read the
+          inline section in step 1.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The inline section shows a horizontal reflector while the bed is dipping about
+            21 degrees. Nothing in that section is wrong or noisy; it is cut along strike, and along strike
+            there is no time change to see. An interpreter working a single line through this volume would
+            report zero dip, describe the section correctly, and describe the geology not at all.</span></details></li>
+        <li><b>Watch the pair change across the volume.</b> Press the <em>Flat</em> preset, then switch the
+          dome on in step 4 and compare the two maps before and after.
+          <details class="reveal"><summary>Hint</summary><span class="ans">With a plane both maps are a single flat color. Every trace returns the same
+            pair, so one measurement would have described the whole volume. With the dome on a flat regional,
+            magnitude climbs from zero at the crest to a few tenths of a millisecond per meter at the edge,
+            and azimuth runs right round the color wheel, because the reflector falls away in every
+            direction. Now put the crossline dip back to 4 and switch the dome on again: the magnitude
+            still reaches zero somewhere and rises to a larger maximum than before, the crest shifts off
+            center toward the south, and the azimuth pattern leans that way rather than being symmetric — the dome and the regional dip are simply added, and the crest is wherever
+            the two cancel.
+            Real data behaves like these two cases rather than like the plane, which is why the estimate is
+            repeated at every sample instead of measured once.</span></details></li>
+        <li><b>Find the two azimuths that matter.</b> With inline 2 and crossline 4, use step 6 to find the
+          azimuth where the section is steepest and the azimuth where it is flat.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Steepest at about 63 degrees from inline, flat at about 153, and the two are
+            exactly 90 degrees apart. The steepest direction is the dip azimuth and equals the arctangent of
+            the two components; the flat direction is strike. Every other section shows something in between,
+            following a cosine. Apparent dip is therefore not a property of the reflector but of the
+            reflector and the section together.</span></details></li>
+        <li><b>Break the azimuth with rectangular bins.</b> In step 5 set the inline bin to 12.5 m and leave
+          the crossline bin at 25 m.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Not one pixel of the sections or the time slice changes, because the volume is
+            stored by bin number and the reflector still crosses the same number of traces. The computed
+            azimuth moves from 63 degrees to 45, a swing of 18 degrees, because a step of one trace is now
+            half the distance a step of one line is. Anything combining the two components has to divide by
+            the bin spacing first. The error is invisible on square-bin surveys, which is how it survives
+            into production code.</span></details></li>
+        <li><b>Compare a coarse grid with a coarse fan.</b> In step 7, note the number of combinations at a
+          1 ms step, then set the step to 0.5 ms.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The count goes from 289 to 1089, close to four times as many, because the grid is
+            two-dimensional. In module 01, halving the step doubled the work. This is the practical reason
+            production dip estimators do not simply search a fine grid, and why several use a gradient
+            structure tensor instead, which solves for the orientation directly rather than trying
+            candidates.</span></details></li>
+        <li><b>Shrink the patch to 3 × 3.</b> With noise at 30%, drag the patch size down from 11 × 11 and
+          read the score alongside the error.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The score <em>rises</em> steadily as the patch shrinks, by something like a
+            fifth from 11 × 11 down to 3 × 3, while the estimate falls apart underneath it. The crossline
+            error grows from a few hundredths of a millisecond per line to most of a millisecond, better
+            than a factor of twenty, while the inline error stays small, so the damage is not even shared
+            between the two components.
+            Nine traces
+            support two unknowns rather than one, and they reach only a single trace either side of the
+            analysis point in each direction, which is barely enough to define a plane. The score is not
+            measuring how well determined the estimate is; it is measuring how well the traces inside the
+            window happen to agree, and a small window makes that easy.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+<div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>Dip in a volume is a pair of numbers at a location.</b> Inline dip and crossline dip are
+          components of the reflector orientation at one trace, and neither on its own is "the dip".</li>
+        <li><b>The pair is measured again at every trace and every sample.</b> A dip volume is not one
+          measurement applied everywhere; it is millions of separate estimates.</li>
+        <li><b>Apparent dip belongs to the section, not the reflector.</b> The same bed shows a different dip
+          in every vertical section, following a cosine that peaks at the dip azimuth and is zero along
+          strike.</li>
+        <li><b>A section cut along strike through a steep bed shows nothing.</b> Zero dip on one line is not
+          evidence of a flat reflector.</li>
+        <li><b>Combining the components requires common units.</b> Convert per trace and per line to per
+          meter using the bin spacing before taking a magnitude or an azimuth.</li>
+        <li><b>Time dip is still not geological dip.</b> The conversion needs a velocity, and the volume does
+          not contain one.</li>
+      </ul>
+      </div>
+  </section>
+
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+  <details class="notes" id="notes" open>
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>The volume is 25 inlines by 25 crosslines by 220 samples at 2 ms. The reflector is defined
+      analytically as t(x, y) = t0 + px·x + py·y, plus a quadratic term when the dome is switched on, and the
+      amplitude at each sample is a 30 Hz Ricker wavelet evaluated at the offset from that surface. The
+      geometry is therefore exact rather than interpolated, and the true dip at any trace is the analytic
+      derivative. The optional second and third beds are parallel copies 70 ms above and below.</p>
+    <p>The two maps in step 4 are produced by running the search at every second trace and interpolating for
+      display, at a fixed 13 by 13 grid of candidate tilts regardless of the step-7 settings, because a full
+      density scan on every slider movement would stutter. The decimation is a display choice, not part of
+      the method. A production run estimates at every sample of every trace.</p>
+    <p>Azimuth is measured in degrees counter-clockwise from the inline axis and points downdip, so on the maps here, which put inline to the right and crossline upward, 0° is to the right and 90° is up. Real surveys are
+      rotated relative to north, so a dip azimuth volume has to be corrected by the survey rotation before it
+      means anything geographic, and packages differ over whether azimuth points updip or downdip and whether
+      it is measured from north or from the inline. Check the convention before comparing two volumes.</p>
+    <p>The rotated section in step 6 is sampled at a fixed 15 m along the line, using bilinear interpolation
+      between the four surrounding traces. That fixed spacing is a display choice. In a real volume the
+      natural trace spacing along a section varies with azimuth — a section cut diagonally across square bins
+      has traces &radic;2 further apart than one cut along the inline — which is a further reason apparent
+      dip is quoted per unit distance rather than per trace once you leave the acquisition directions.</p>
+    <p>The search is the discrete scan of Marfurt et al. (1998) extended to two components, one of the two
+      algorithms in AASPI program <span class="k">dip3d</span>. Refinement fits a parabola along each axis
+      through the winning square. A true two-dimensional peak wants a paraboloid including a cross term; the
+      separable form used here is what most implementations do and is accurate while the peak is not strongly
+      skewed, which the elongated bright spot under noise shows it can be.</p>
+    <p>Simplifications carried over from module 01, plus new ones. Semblance is computed on the plain trace
+      rather than the analytic trace. There is no Kuwahara search over windows offset around the analysis point. The reflector is
+      smooth, so the estimate is never fighting a fault inside the window. And the alternative family of
+      estimators, which builds a gradient structure tensor and takes its principal eigenvector rather than
+      trying candidates, is not shown here at all.</p>
+    <ul>
+      <li>Marfurt, K. J., R. L. Kirlin, S. L. Farmer, and M. S. Bahorich, 1998, 3-D seismic attributes using
+        a semblance-based coherency algorithm: <em>Geophysics</em>, 63, 1150–1165.</li>
+      <li>Marfurt, K. J., 2006, Robust estimates of 3D reflector dip and azimuth: <em>Geophysics</em>, 71,
+        P29–P40.</li>
+      <li>Luo, Y., Y. E. Wang, N. M. Albinhassan, and M. N. Alfaraj, 2006, Computation of dips and azimuths
+        with weighted structural tensor approach: <em>Geophysics</em>, 71, V119–V121.</li>
+      <li>Chopra, S., and K. J. Marfurt, 2007, <em>Seismic Attributes for Prospect Identification and
+        Reservoir Characterization</em>: SEG.</li>
+      <li>AASPI program documentation for <span class="k">dip3d</span>, University of Oklahoma —
+        <a href="https://www.ou.edu/mcee/labs/aaspi">ou.edu/mcee/labs/aaspi</a>.</li>
+    </ul>
+  </details>
+
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3><a href="dipsteer.html">03 · Dip steering</a></h3>
+    <p>Dip is now a direction at every sample. The next module is about what that direction is for: every
+      attribute that compares neighboring traces has to decide where to look on each of them, and the
+      difference between looking along the bed and looking straight across the screen decides what the
+      attribute ends up imaging.</p>
+    <a class="btn" href="dipsteer.html">Open module 03 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="dip.html">← Module 01: dip — the foundation</a>
+    <a class="btn" href="dipsteer.html">Next: dip steering →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const missing = [];
+    if (typeof SEIS === 'undefined') missing.push('assets/seismic.js');
+    if (typeof ATTR === 'undefined') missing.push('assets/attributes.js');
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load ' + missing.join(' and ') +
+      '. It expects them one directory up, at ../assets/, and file names are ' +
+      'case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+  const DEG = Math.PI / 180;
+
+  /* Helpers that arrived with a later assets/attributes.js, defined here when
+     absent so the module runs against an older checkout. */
+  const gather3D = ATTR.gatherAlongDip3D || function (vol, nil, nxl, nt, ix, iy, it,
+                                                      px, py, half, kHalf, out) {
+    const K = 2 * kHalf + 1;
+    let n = 0;
+    for (let jy = -half; jy <= half; jy++) {
+      const yy = Math.min(nxl - 1, Math.max(0, iy + jy));
+      for (let jx = -half; jx <= half; jx++) {
+        const xx = Math.min(nil - 1, Math.max(0, ix + jx));
+        const shift = px * jx + py * jy;
+        const base = (yy * nil + xx) * nt;
+        for (let k = -kHalf; k <= kHalf; k++) {
+          const pos = it + k + shift;
+          const i0 = Math.floor(pos), f = pos - i0;
+          let v = 0;
+          if (i0 >= 0 && i0 < nt - 1) v = vol[base + i0] * (1 - f) + vol[base + i0 + 1] * f;
+          else if (i0 >= 0 && i0 < nt) v = vol[base + i0];
+          out[n * K + (k + kHalf)] = v;
+        }
+        n++;
+      }
+    }
+    return out;
+  };
+
+  const scan3D = ATTR.dipScan3D || function (vol, nil, nxl, nt, ix, iy, it, o) {
+    const half = o.half, kHalf = o.kHalf, pMax = o.pMax, nP = o.nP;
+    const JT = (2 * half + 1) * (2 * half + 1), K = 2 * kHalf + 1;
+    const buf = new Float64Array(JT * K);
+    const grid = new Float32Array(nP * nP);
+    const cand = (i) => -pMax + (2 * pMax * i) / (nP - 1);
+    let best = -1, ia = 0, ib = 0;
+    for (let a = 0; a < nP; a++) {
+      for (let b = 0; b < nP; b++) {
+        gather3D(vol, nil, nxl, nt, ix, iy, it, cand(a), cand(b), half, kHalf, buf);
+        const s = ATTR.semblance(buf, JT, K);
+        grid[a * nP + b] = s;
+        if (s > best) { best = s; ia = a; ib = b; }
+      }
+    }
+    const step = (2 * pMax) / (nP - 1);
+    const ref = (lo, mid, hi, at) => {
+      const den = lo - 2 * mid + hi;
+      return Math.abs(den) < 1e-12 ? at : at - 0.5 * step * (hi - lo) / den;
+    };
+    let px = cand(ia), py = cand(ib);
+    if (ia > 0 && ia < nP - 1) px = ref(grid[(ia - 1) * nP + ib], grid[ia * nP + ib],
+                                        grid[(ia + 1) * nP + ib], px);
+    if (ib > 0 && ib < nP - 1) py = ref(grid[ia * nP + ib - 1], grid[ia * nP + ib],
+                                        grid[ia * nP + ib + 1], py);
+    return { px, py, sem: best, grid, nP, pMax, ia, ib };
+  };
+
+  const magAzim = ATTR.dipMagAzim || function (gx, gy) {
+    let az = Math.atan2(gy, gx) / DEG;
+    if (az < 0) az += 360;
+    return { mag: Math.sqrt(gx * gx + gy * gy), az };
+  };
+  const apparent = ATTR.apparentDip ||
+    ((gx, gy, a) => gx * Math.cos(a * DEG) + gy * Math.sin(a * DEG));
+  const gradToDeg = ATTR.gradientToDegrees || function (mag, v) {
+    const s = (v * (mag / 1000)) / 2;
+    return Math.abs(s) >= 1 ? 90 : Math.asin(s) / DEG;
+  };
+  const SCANMAP = ATTR.MAPS.scan;
+  const AZMAP = ATTR.MAPS.azimuth || (function () {
+    const stops = [[196, 60, 45], [214, 150, 60], [150, 172, 84], [46, 132, 150],
+                   [96, 96, 164], [172, 74, 124], [196, 60, 45]];
+    return function (u) {
+      const v = u - Math.floor(u);
+      const q = v * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(q)), f = q - i;
+      const a = stops[i], b = stops[i + 1];
+      return [Math.round(a[0] + (b[0] - a[0]) * f),
+              Math.round(a[1] + (b[1] - a[1]) * f),
+              Math.round(a[2] + (b[2] - a[2]) * f)];
+    };
+  })();
+
+  /* =====================================================================
+     THE VOLUME
+     ===================================================================== */
+
+  const NIL = 25, NXL = 25, NT = 220, DT = 0.002;
+  const CX = 12, CY = 12;                    // the analysis trace: inline 13, line 13
+  const msToS = (ms) => ms / (DT * 1000);
+  const sToMs = (s) => s * DT * 1000;
+  const DOME_C = 0.34;                       // ms per bin squared, when domed
+
+  const DEF = {
+    px: 0, py: 4, t0: 220, f: 30, noise: 0, beds: false, dome: false,
+    dx: 25, dy: 25, vel: 3000, slice: 220, az: 30,
+    thMax: 8, dStep: 1, half: 2, kHalf: 8, disp: 'wiggle', tab: 'p1',
+  };
+  let S = SEIS.readState(DEF);
+
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  let VOL = new Float32Array(NIL * NXL * NT);
+  let PEAK = 1;
+
+  const curv = () => (S.dome ? DOME_C : 0);
+
+  // reflector time in ms at a bin, from t = t0 + px·x + py·y (+ curvature)
+  function refMs(ix, iy, bedOffset) {
+    const x = ix - CX, y = iy - CY;
+    return S.t0 + bedOffset + S.px * x + S.py * y + curv() * (x * x + y * y);
+  }
+  // the analytic truth: the two components at any bin
+  const truePx = (ix) => S.px + 2 * curv() * (ix - CX);
+  const truePy = (iy) => S.py + 2 * curv() * (iy - CY);
+
+  function buildVolume() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: S.f });
+    const hl = wav.halfLength;
+    const offs = S.beds ? [-70, 0, 70] : [0];
+    const amps = S.beds ? [0.075, 0.1, -0.08] : [0.1];
+    const v = new Float32Array(NIL * NXL * NT);
+    for (let iy = 0; iy < NXL; iy++) {
+      for (let ix = 0; ix < NIL; ix++) {
+        const base = (iy * NIL + ix) * NT;
+        for (let b = 0; b < offs.length; b++) {
+          const tr = refMs(ix, iy, offs[b]) / 1000;
+          const i0 = Math.max(0, Math.ceil((tr - hl) / DT));
+          const i1 = Math.min(NT - 1, Math.floor((tr + hl) / DT));
+          for (let it = i0; it <= i1; it++) v[base + it] += amps[b] * wav.fn(it * DT - tr);
+        }
+      }
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < v.length; i++) pk = Math.max(pk, Math.abs(v[i]));
+    if (S.noise > 0) {
+      const nz = SEIS.bandLimitedNoise(NIL * NXL, NT, DT, wav, 17, 1);
+      const amp = (S.noise / 100) * pk;
+      for (let i = 0; i < v.length; i++) v[i] += amp * nz[i];
+      pk = 1e-6;
+      for (let i = 0; i < v.length; i++) pk = Math.max(pk, Math.abs(v[i]));
+    }
+    VOL = v; PEAK = pk;
+  }
+
+  /* ------------------------------ extractions --------------------------- */
+
+  function inlineSection() {
+    const a = new Float32Array(NIL * NT);
+    for (let ix = 0; ix < NIL; ix++) {
+      const base = (CY * NIL + ix) * NT;
+      for (let it = 0; it < NT; it++) a[ix * NT + it] = VOL[base + it];
+    }
+    return a;
+  }
+  function crosslineSection() {
+    const a = new Float32Array(NXL * NT);
+    for (let iy = 0; iy < NXL; iy++) {
+      const base = (iy * NIL + CX) * NT;
+      for (let it = 0; it < NT; it++) a[iy * NT + it] = VOL[base + it];
+    }
+    return a;
+  }
+  function timeSlice(ms) {
+    const it = clamp(Math.round(msToS(ms)), 0, NT - 1);
+    const a = new Float32Array(NIL * NXL);
+    for (let iy = 0; iy < NXL; iy++) {
+      for (let ix = 0; ix < NIL; ix++) a[iy * NIL + ix] = VOL[(iy * NIL + ix) * NT + it];
+    }
+    return a;
+  }
+
+  const NR = 41, RSTEP = 15;
+  function rotatedSection(azDeg) {
+    const a = new Float32Array(NR * NT);
+    const ca = Math.cos(azDeg * DEG), sa = Math.sin(azDeg * DEG);
+    for (let i = 0; i < NR; i++) {
+      const s = (i - (NR - 1) / 2) * RSTEP;
+      const fx = clamp(CX + (s * ca) / S.dx, 0, NIL - 1.001);
+      const fy = clamp(CY + (s * sa) / S.dy, 0, NXL - 1.001);
+      const x0 = Math.floor(fx), y0 = Math.floor(fy);
+      const tx = fx - x0, ty = fy - y0;
+      const b00 = (y0 * NIL + x0) * NT, b10 = (y0 * NIL + x0 + 1) * NT;
+      const b01 = ((y0 + 1) * NIL + x0) * NT, b11 = ((y0 + 1) * NIL + x0 + 1) * NT;
+      for (let it = 0; it < NT; it++) {
+        a[i * NT + it] =
+          (VOL[b00 + it] * (1 - tx) + VOL[b10 + it] * tx) * (1 - ty) +
+          (VOL[b01 + it] * (1 - tx) + VOL[b11 + it] * tx) * ty;
+      }
+    }
+    return a;
+  }
+
+  /* --------------------------- derived quantities ----------------------- */
+
+  const gxOf = (msPerTrace) => msPerTrace / S.dx;      // ms per meter
+  const gyOf = (msPerLine) => msPerLine / S.dy;
+  const gradAt = (ix, iy) => magAzim(gxOf(truePx(ix)), gyOf(truePy(iy)));
+
+  /* ---------------- the estimate at every trace, decimated -------------- */
+
+  const MAPDEC = 2, MAPNP = 13, MARGIN = 2;
+  let MAPF = null;
+
+  function buildMaps() {
+    const xs = [], ys = [];
+    for (let ix = MARGIN; ix <= NIL - 1 - MARGIN; ix += MAPDEC) xs.push(ix);
+    for (let iy = MARGIN; iy <= NXL - 1 - MARGIN; iy += MAPDEC) ys.push(iy);
+    const gxn = xs.length, gyn = ys.length;
+    const mag = new Float32Array(gxn * gyn), az = new Float32Array(gxn * gyn);
+    let lo = Infinity, hi = -Infinity;
+    for (let b = 0; b < gyn; b++) {
+      for (let a = 0; a < gxn; a++) {
+        const ix = xs[a], iy = ys[b];
+        const it = clamp(Math.round(msToS(refMs(ix, iy, 0))), 12, NT - 13);
+        const r = scan3D(VOL, NIL, NXL, NT, ix, iy, it,
+          { half: 2, kHalf: 8, pMax: msToS(14), nP: MAPNP });
+        const g = magAzim(gxOf(sToMs(r.px)), gyOf(sToMs(r.py)));
+        mag[b * gxn + a] = g.mag; az[b * gxn + a] = g.az;
+        lo = Math.min(lo, g.mag); hi = Math.max(hi, g.mag);
+      }
+    }
+    MAPF = { mag, az, gxn, gyn, lo, hi, x0: xs[0], x1: xs[gxn - 1], y0: ys[0], y1: ys[gyn - 1] };
+  }
+
+  /* ------------------------------ the search ---------------------------- */
+
+  const nCand = () => clamp(2 * Math.round(S.thMax / S.dStep) + 1, 3, 81);
+  const candMs = (i) => -S.thMax + (2 * S.thMax * i) / (nCand() - 1);
+  let RES = null, CELL = -1;                 // CELL: how far the sweep has got
+
+  const analysisIT = () => clamp(Math.round(msToS(refMs(CX, CY, 0))), 12, NT - 13);
+
+  function runScan() {
+    RES = scan3D(VOL, NIL, NXL, NT, CX, CY, analysisIT(), {
+      half: S.half, kHalf: S.kHalf, pMax: msToS(S.thMax), nP: nCand(),
+    });
+  }
+  const searchDone = () => RES && CELL >= RES.nP * RES.nP - 1;
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', INK = '#16191C';
+  const M = { l: 50, r: 14, t: 10, b: 34 };
+  const EXC = 0.45;
+
+  /* clientWidth includes padding, and a tab pane has plenty, so sizing a
+     canvas to it pushes the panel past the right-hand edge. */
+  function pw(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    const inner = par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(240, Math.floor(inner));
+  }
+
+  /* .panel-col is flex:none with no width, so without this it sizes to the
+     widest line of its caption and a three-panel row runs off the page. */
+  function rowWidth(rowId, n) {
+    const row = $(rowId);
+    const total = row ? pw(row.firstElementChild || row) : 800;
+    const w = window.innerWidth <= 700
+      ? Math.max(240, total)
+      : Math.max(190, Math.floor((total - 10 * (n - 1)) / n));
+    if (row) {
+      row.querySelectorAll(':scope > .panel-col').forEach((el) => {
+        el.style.width = w + 'px';
+        el.style.maxWidth = w + 'px';
+      });
+    }
+    return w;
+  }
+
+  function imageInto(ctx, rect, nx, ny, get, map) {
+    const off = document.createElement('canvas');
+    off.width = nx; off.height = ny;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(nx, ny);
+    for (let r = 0; r < ny; r++) {
+      for (let c = 0; c < nx; c++) {
+        const col = map(get(c, ny - 1 - r));
+        const q = (r * nx + c) * 4;
+        img.data[q] = col[0]; img.data[q + 1] = col[1];
+        img.data[q + 2] = col[2]; img.data[q + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+  }
+
+  const grayMap = (v) => {
+    const u = clamp(0.5 + 0.5 * (v / (PEAK * 0.9)), 0, 1);
+    const g = Math.round(255 * (1 - u) * 0.92 + 12);
+    return [g, g, g];
+  };
+
+  function colorbar(ctx, R, map, loLabel, hiLabel) {
+    const B = { x: R.x, y: R.y + R.h + 44, w: R.w, h: 9 };
+    const n = Math.max(2, Math.round(B.w));
+    for (let i = 0; i < n; i++) {
+      const col = map(i / (n - 1));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(B.x + i * (B.w / n), B.y, B.w / n + 1, B.h);
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(B.x + 0.5, B.y + 0.5, B.w, B.h);
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText(loLabel, B.x, B.y + B.h + 3);
+    ctx.textAlign = 'right'; ctx.fillText(hiLabel, B.x + B.w, B.y + B.h + 3);
+    ctx.restore();
+  }
+
+  /* ------------------------- a vertical section ------------------------- */
+
+  function sectionPanel(canvasId, arr, nTr, nt, w, h, opts) {
+    const o = opts || {};
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, arr, nTr, nt, R, { cmap: SEIS.COLORMAPS.gray, clip: PEAK * 0.9 });
+    } else {
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      SEIS.drawWiggle(ctx, arr, nTr, nt, R, { clip: PEAK, excursion: EXC, lineWidth: 1 });
+    }
+
+    const X = (i) => R.x + ((i + 0.5) / nTr) * R.w;
+    const Y = (ms) => R.y + ((ms - (o.msMin || 0)) / (o.msSpan || (nt - 1) * DT * 1000)) * R.h;
+    if (o.extras) o.extras(ctx, R, X, Y);
+
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, o.msMin || 0, (o.msMin || 0) + (o.msSpan || (nt - 1) * DT * 1000),
+      o.timeLabel || 'time (ms)', (v) => v.toFixed(0), { ticks: 5 });
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const every = nTr > 15 ? 6 : (nTr > 8 ? 2 : 1);
+    for (let i = 0; i < nTr; i++) {
+      if (o.labelAll || i % every === 0 || i === nTr - 1) {
+        const t = o.label ? o.label(i) : String(i + 1);
+        if (t) ctx.fillText(t, X(i), R.y + R.h + 6);
+      }
+    }
+    ctx.fillStyle = CRIM; ctx.font = '600 10px "IBM Plex Mono", monospace';
+    ctx.fillText(o.dir || '', R.x + R.w / 2, R.y + R.h + 20);
+    ctx.restore();
+    return R;
+  }
+
+  function reflectorLine(ctx, R, X, Y, nTr, msAt, color, width) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = color || CRIM; ctx.lineWidth = width || 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < nTr; i++) {
+      const y = Y(msAt(i));
+      i === 0 ? ctx.moveTo(X(i), y) : ctx.lineTo(X(i), y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  // the analysis trace, highlighted so both sections obviously share it
+  function markTrace(ctx, R, X, Y, i, ms, text) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = 'rgba(11,114,133,.75)'; ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(X(i), R.y); ctx.lineTo(X(i), R.y + R.h); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = TEAL;
+    ctx.beginPath(); ctx.arc(X(i), Y(ms), 4.2, 0, 6.2832); ctx.fill();
+    ctx.restore();
+    if (text) SEIS.tag(ctx, clamp(X(i) - 30, R.x + 2, R.x + R.w - 90), R.y + 12, text, TEAL);
+  }
+
+  function staircase(ctx, R, X, Y, ia, ib, msA, msB, text) {
+    const ya = Y(msA), yb = Y(msB);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(X(ia), ya); ctx.lineTo(X(ib), ya); ctx.lineTo(X(ib), yb);
+    ctx.stroke(); ctx.restore();
+    SEIS.tag(ctx, X(ib) + 8, (ya + yb) / 2, text, INK);
+  }
+
+  /* ------------------------------ the cube ------------------------------ */
+
+  function drawCube() {
+    const w = pw($('cube')), h = 300;
+    const ctx = SEIS.fitCanvas($('cube'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const ex = { x: 210, y: 30 }, ey = { x: 104, y: -62 }, ez = { x: 0, y: 150 };
+    const O = { x: (w - (ex.x + ey.x)) / 2 + 12, y: 92 };
+    const P = (u, v, t) => ({
+      x: O.x + u * ex.x + v * ey.x,
+      y: O.y + u * ex.y + v * ey.y + t * ez.y,
+    });
+    const poly = (pts, fill, stroke) => {
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
+    };
+    const span = (NT - 1) * DT * 1000;
+    const tau = (u, v) => clamp(refMs(u * (NIL - 1), v * (NXL - 1), 0) / span, 0.04, 0.96);
+
+    poly([P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0)], 'rgba(22,25,28,.07)', 'rgba(22,25,28,.35)');
+    poly([P(0, 0, 0), P(1, 0, 0), P(1, 0, 1), P(0, 0, 1)], 'rgba(255,255,255,.92)', 'rgba(22,25,28,.5)');
+    poly([P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)], 'rgba(241,242,238,.95)', 'rgba(22,25,28,.5)');
+
+    ctx.save();
+    ctx.lineWidth = 2.6; ctx.strokeStyle = CRIM;
+    const a = P(0, 0, tau(0, 0)), b = P(1, 0, tau(1, 0)), c = P(1, 1, tau(1, 1));
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+    ctx.restore();
+
+    const arrow = (from, to, text, col) => {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+      const ang = Math.atan2(to.y - from.y, to.x - from.x);
+      ctx.beginPath();
+      ctx.moveTo(to.x, to.y);
+      ctx.lineTo(to.x - 8 * Math.cos(ang - 0.4), to.y - 8 * Math.sin(ang - 0.4));
+      ctx.lineTo(to.x - 8 * Math.cos(ang + 0.4), to.y - 8 * Math.sin(ang + 0.4));
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+      SEIS.tag(ctx, (from.x + to.x) / 2 - 26, (from.y + to.y) / 2 - 14, text, col);
+    };
+    arrow(P(0, 0, 1.14), P(1, 0, 1.14), 'INLINE', INK);
+    arrow(P(1.06, 0, 1.06), P(1.06, 1, 1.06), 'CROSSLINE', INK);
+    arrow({ x: O.x - 30, y: O.y + 6 }, { x: O.x - 30, y: O.y + ez.y }, 'TIME', SLATE);
+
+    SEIS.tag(ctx, P(0.30, 0, 0.16).x, P(0.30, 0, 0.16).y, 'inline section', CRIM);
+    SEIS.tag(ctx, P(1, 0.30, 0.12).x, P(1, 0.30, 0.12).y, 'crossline section', CRIM);
+  }
+
+  /* ---------------------------- steps 1 to 3 ---------------------------- */
+
+  function drawStep1() {
+    drawCube();
+    const w = rowWidth('row1', 2);
+    const h = clamp(Math.round(w * 0.78), 280, 360);
+    sectionPanel('c1il', inlineSection(), NIL, NT, w, h, {
+      dir: 'INLINE \u2192',
+      extras: (ctx, R, X, Y) => {
+        reflectorLine(ctx, R, X, Y, NIL, (i) => refMs(i, CY, 0));
+        markTrace(ctx, R, X, Y, CX, refMs(CX, CY, 0), 'inline 13');
+      },
+    });
+    sectionPanel('c1xl', crosslineSection(), NXL, NT, w, h, {
+      dir: 'CROSSLINE \u2192',
+      extras: (ctx, R, X, Y) => {
+        reflectorLine(ctx, R, X, Y, NXL, (i) => refMs(CX, i, 0));
+        markTrace(ctx, R, X, Y, CY, refMs(CX, CY, 0), 'crossline 13');
+      },
+    });
+  }
+
+  function drawStep2() {
+    const w = pw($('c2'));
+    const h = clamp(Math.round(w * 0.34), 260, 340);
+    sectionPanel('c2', inlineSection(), NIL, NT, w, h, {
+      dir: 'INLINE \u2192',
+      extras: (ctx, R, X, Y) => {
+        reflectorLine(ctx, R, X, Y, NIL, (i) => refMs(i, CY, 0));
+        markTrace(ctx, R, X, Y, CX, refMs(CX, CY, 0), 'inline 13');
+        if (Math.abs(truePx(CX)) > 0.01) {
+          staircase(ctx, R, X, Y, CX, CX + 1, refMs(CX, CY, 0), refMs(CX + 1, CY, 0),
+            (truePx(CX) > 0 ? '+' : '') + truePx(CX).toFixed(2) + ' ms');
+        }
+      },
+    });
+  }
+
+  function drawStep3() {
+    const w = pw($('c3'));
+    const h = clamp(Math.round(w * 0.34), 260, 340);
+    sectionPanel('c3', crosslineSection(), NXL, NT, w, h, {
+      dir: 'CROSSLINE \u2192',
+      extras: (ctx, R, X, Y) => {
+        reflectorLine(ctx, R, X, Y, NXL, (i) => refMs(CX, i, 0));
+        markTrace(ctx, R, X, Y, CY, refMs(CX, CY, 0), 'crossline 13');
+        if (Math.abs(truePy(CY)) > 0.01) {
+          staircase(ctx, R, X, Y, CY, CY + 1, refMs(CX, CY, 0), refMs(CX, CY + 1, 0),
+            (truePy(CY) > 0 ? '+' : '') + truePy(CY).toFixed(2) + ' ms');
+        }
+      },
+    });
+  }
+
+  /* ------------------------------- step 4 ------------------------------- */
+
+  function mapFrame(canvasId, w, h, drawBody, extras, bar, ext) {
+    const e = ext || { x0: 0, x1: NIL - 1, y0: 0, y1: NXL - 1 };
+    const nx = e.x1 - e.x0 + 1, ny = e.y1 - e.y0 + 1;
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const availW = w - M.l - M.r, availH = h - M.t - M.b - (bar ? 58 : 0);
+    // keep the bin aspect: nx by ny bins of equal size must plot to that shape
+    const scale = Math.min(availW / nx, availH / ny);
+    const R = { x: M.l + (availW - scale * nx) / 2, y: M.t, w: scale * nx, h: scale * ny };
+    drawBody(ctx, R);
+    const X = (ix) => R.x + ((ix - e.x0 + 0.5) / nx) * R.w;
+    const Y = (iy) => R.y + R.h - ((iy - e.y0 + 0.5) / ny) * R.h;
+    if (extras) extras(ctx, R, X, Y);
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, e.x0 + 1, e.x1 + 1, 'inline \u2192', (v) => v.toFixed(0), { ticks: 5 });
+    SEIS.axisLeft(ctx, R, e.y0 + 1, e.y1 + 1, 'crossline \u2192', (v) => v.toFixed(0),
+      { flip: true, ticks: 5 });
+    if (bar) bar(ctx, R);
+    return R;
+  }
+
+  function drawStep4() {
+    if (!MAPF) return;
+    const w = rowWidth('row4', 2);
+    const h = clamp(Math.round(w * 0.86), 290, 390) + 36;
+    const g = MAPF;
+    const top = Math.max(g.hi, 1e-4);
+    // Scaled from zero, not from the smallest value present. Stretching a
+    // planar reflector's own estimation scatter across the full color range
+    // produces a vivid pattern that is entirely noise.
+    const flat = (g.hi - g.lo) < 0.06 * top;
+
+    mapFrame('c4mag', w, h,
+      (ctx, R) => imageInto(ctx, R, g.gxn, g.gyn,
+        (c, r) => g.mag[r * g.gxn + c] / top, SCANMAP),
+      (ctx, R, X, Y) => {
+        ctx.save(); ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X(CX), Y(CY), 5.5, 0, 6.2832); ctx.stroke(); ctx.restore();
+      },
+      (ctx, R) => colorbar(ctx, R, SCANMAP,
+        flat ? '0 \u2014 uniform, planar reflector' : '0 ms/m',
+        top.toFixed(3) + ' ms/m'),
+      g);
+
+    mapFrame('c4az', w, h,
+      (ctx, R) => imageInto(ctx, R, g.gxn, g.gyn,
+        (c, r) => g.az[r * g.gxn + c] / 360, AZMAP),
+      (ctx, R, X, Y) => {
+        ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(X(CX), Y(CY), 5.5, 0, 6.2832); ctx.stroke(); ctx.restore();
+      },
+      (ctx, R) => colorbar(ctx, R, AZMAP, '0\u00b0', '360\u00b0'), g);
+  }
+
+  /* ------------------------------- step 5 ------------------------------- */
+
+  /* A cube with the reflector inside it and a horizontal cut through both, so
+     that the gray band on the map has somewhere to come from. */
+  function drawSliceCube() {
+    const w = pw($('c5cube')), h = 320;
+    const ctx = SEIS.fitCanvas($('c5cube'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const ex = { x: 200, y: 30 }, ey = { x: 100, y: -60 }, ez = { x: 0, y: 168 };
+    const O = { x: (w - (ex.x + ey.x)) / 2 + 6, y: 74 };
+    const P = (u, v, t) => ({
+      x: O.x + u * ex.x + v * ey.x,
+      y: O.y + u * ex.y + v * ey.y + t * ez.y,
+    });
+    const poly = (pts, fill, stroke, dash) => {
+      ctx.save();
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.stroke(); }
+      ctx.restore();
+    };
+
+    const span = (NT - 1) * DT * 1000;
+    const tau = (u, v) => refMs(u * (NIL - 1), v * (NXL - 1), 0) / span;
+    const wSlice = clamp(S.slice / span, 0.03, 0.97);
+
+    // the box
+    poly([P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0)], 'rgba(22,25,28,.05)', 'rgba(22,25,28,.3)');
+    poly([P(0, 0, 0), P(1, 0, 0), P(1, 0, 1), P(0, 0, 1)], null, 'rgba(22,25,28,.3)');
+    poly([P(1, 0, 0), P(1, 1, 0), P(1, 1, 1), P(1, 0, 1)], null, 'rgba(22,25,28,.3)');
+
+    // the reflector, clipped to the box so it does not float outside it
+    const cor = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const inside = cor.every((c) => tau(c[0], c[1]) > 0.02 && tau(c[0], c[1]) < 0.98);
+    if (S.dome) {
+      // a mesh, so the sketch shows the curvature the maps are responding to
+      const G = 7;
+      for (let a = 0; a < G; a++) {
+        for (let b = 0; b < G; b++) {
+          const u0 = a / G, u1 = (a + 1) / G, v0 = b / G, v1 = (b + 1) / G;
+          poly([[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(
+            (c) => P(c[0], c[1], clamp(tau(c[0], c[1]), 0.02, 0.98))),
+            'rgba(132,22,23,.16)', 'rgba(132,22,23,.55)');
+        }
+      }
+    } else {
+      poly(cor.map((c) => P(c[0], c[1], clamp(tau(c[0], c[1]), 0.02, 0.98))),
+        'rgba(132,22,23,.20)', CRIM);
+    }
+
+    // the horizontal cut
+    poly([P(0, 0, wSlice), P(1, 0, wSlice), P(1, 1, wSlice), P(0, 1, wSlice)],
+      'rgba(11,114,133,.16)', TEAL, [5, 4]);
+
+    /* Where the two meet. Found by marching the top face, which works whether
+       the reflector is planar or domed. */
+    ctx.save();
+    ctx.strokeStyle = '#16191C'; ctx.lineWidth = 3;
+    let any = false;
+    const N = 110;
+    // a dome meets a horizontal cut in a closed loop, which crosses each column
+    // twice, so both branches are collected rather than only the first
+    const branch = [[], []];
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const hits = [];
+      for (let j = 0; j < N; j++) {
+        const v0 = j / N, v1 = (j + 1) / N;
+        const a = tau(u, v0) - wSlice, b = tau(u, v1) - wSlice;
+        if ((a <= 0 && b >= 0) || (a >= 0 && b <= 0)) {
+          hits.push(v0 + (v1 - v0) * (Math.abs(a) / (Math.abs(a) + Math.abs(b) || 1)));
+        }
+      }
+      hits.sort((x, y) => x - y);
+      branch[0].push(hits.length ? { u, v: hits[0] } : null);
+      branch[1].push(hits.length > 1 ? { u, v: hits[hits.length - 1] } : null);
+      if (hits.length) any = true;
+    }
+    branch.forEach((br) => {
+      ctx.beginPath();
+      let started = false;
+      br.forEach((q) => {
+        if (!q) { started = false; return; }
+        const p = P(q.u, q.v, wSlice);
+        started ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+        started = true;
+      });
+      ctx.stroke();
+    });
+    ctx.restore();
+
+    SEIS.tag(ctx, P(0.04, 0, 0.06).x, P(0.04, 0, 0.06).y - 26,
+      'the horizontal cut \u2014 one travel time', TEAL);
+    if (inside) {
+      SEIS.tag(ctx, P(0.02, 0, tau(0.02, 0)).x, P(0.02, 0, tau(0.02, 0)).y + 16,
+        S.dome ? 'the domed reflector' : 'the dipping reflector', CRIM);
+    }
+    if (any) {
+      SEIS.tag(ctx, P(0.5, 0.5, wSlice).x - 46, P(0.5, 0.5, wSlice).y - 30,
+        S.dome ? 'where they meet \u2014 a closed ring on the map'
+               : 'where they meet \u2014 this is the band on the map', INK);
+    } else {
+      SEIS.tag(ctx, P(0.5, 0.5, wSlice).x - 60, P(0.5, 0.5, wSlice).y - 30,
+        'the cut misses the reflector at this time', SLATE);
+    }
+  }
+
+  function drawStep5() {
+    drawSliceCube();
+    const w = rowWidth('row5', 2);
+    const h = clamp(Math.round(w * 0.86), 280, 380);
+    const g = gradAt(CX, CY);
+
+    mapFrame('c5map', w, h,
+      (ctx, R) => {
+        const sl = timeSlice(S.slice);
+        imageInto(ctx, R, NIL, NXL, (c, r) => sl[r * NIL + c], grayMap);
+      },
+      (ctx, R, X, Y) => {
+        ctx.save();
+        ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+        const cx = X(CX), cy = Y(CY);
+        if (g.mag > 1e-6) {
+          const a = g.az * DEG, L = Math.min(R.w, R.h) * 0.34;
+          const tx = cx + L * Math.cos(a), ty = cy - L * Math.sin(a);
+          ctx.strokeStyle = CRIM; ctx.fillStyle = CRIM; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+          const ang = Math.atan2(ty - cy, tx - cx);
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(tx - 11 * Math.cos(ang - 0.38), ty - 11 * Math.sin(ang - 0.38));
+          ctx.lineTo(tx - 11 * Math.cos(ang + 0.38), ty - 11 * Math.sin(ang + 0.38));
+          ctx.closePath(); ctx.fill();
+          const sa = (g.az + 90) * DEG;
+          SEIS.dashedLine(ctx, cx - 900 * Math.cos(sa), cy + 900 * Math.sin(sa),
+            cx + 900 * Math.cos(sa), cy - 900 * Math.sin(sa), TEAL, [6, 5], 1.8);
+        }
+        ctx.fillStyle = INK;
+        ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 6.2832); ctx.fill();
+        ctx.restore();
+        SEIS.tag(ctx, R.x + 6, R.y + 12,
+          g.mag > 1e-6 ? 'downdip' : 'flat \u2014 no bands', g.mag > 1e-6 ? CRIM : TEAL);
+      });
+
+    // the two components as one vector
+    const ctx = SEIS.fitCanvas($('c5vec'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 58, y: 14, w: w - 72, h: h - 14 - 42 };
+    const lim = Math.max(0.05, 8 / Math.min(S.dx, S.dy));
+    const X = (v) => R.x + ((v + lim) / (2 * lim)) * R.w;
+    const Y = (v) => R.y + R.h - ((v + lim) / (2 * lim)) * R.h;
+
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.28)', [4, 4], 1);
+    SEIS.dashedLine(ctx, X(0), R.y, X(0), R.y + R.h, 'rgba(22,25,28,.28)', [4, 4], 1);
+
+    const vx = gxOf(truePx(CX)), vy = gyOf(truePy(CY));
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    SEIS.dashedLine(ctx, X(0), Y(0), X(vx), Y(0), SLATE, [5, 4], 1.6);
+    SEIS.dashedLine(ctx, X(vx), Y(0), X(vx), Y(vy), SLATE, [5, 4], 1.6);
+    ctx.strokeStyle = CRIM; ctx.fillStyle = CRIM; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(vx), Y(vy)); ctx.stroke();
+    if (Math.abs(vx) + Math.abs(vy) > 1e-6) {
+      const ang = Math.atan2(Y(vy) - Y(0), X(vx) - X(0));
+      ctx.beginPath();
+      ctx.moveTo(X(vx), Y(vy));
+      ctx.lineTo(X(vx) - 11 * Math.cos(ang - 0.38), Y(vy) - 11 * Math.sin(ang - 0.38));
+      ctx.lineTo(X(vx) - 11 * Math.cos(ang + 0.38), Y(vy) - 11 * Math.sin(ang + 0.38));
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    SEIS.tag(ctx, X(vx) * 0.5 + X(0) * 0.5 - 20, Y(0) + 14, '\u2202t/\u2202x', SLATE);
+    SEIS.tag(ctx, X(vx) + 6, (Y(0) + Y(vy)) / 2, '\u2202t/\u2202y', SLATE);
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, -lim, lim, 'inline component (ms per meter)',
+      (v) => v.toFixed(2), { ticks: 4 });
+    SEIS.axisLeft(ctx, R, -lim, lim, 'crossline component', (v) => v.toFixed(2),
+      { flip: true, ticks: 4 });
+  }
+
+  /* ------------------------------- step 6 ------------------------------- */
+
+  function drawStep6() {
+    const w = rowWidth('row6', 2);
+    const h = clamp(Math.round(w * 0.86), 280, 380);
+    const g = gradAt(CX, CY);
+
+    mapFrame('c6map', w, h,
+      (ctx, R) => {
+        const sl = timeSlice(S.slice);
+        imageInto(ctx, R, NIL, NXL, (c, r) => sl[r * NIL + c], grayMap);
+      },
+      (ctx, R, X, Y) => {
+        const cx = X(CX), cy = Y(CY), a = S.az * DEG;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+        const ux = (Math.cos(a) / S.dx) * (R.w / NIL), uy = (Math.sin(a) / S.dy) * (R.h / NXL);
+        const n = Math.hypot(ux, uy) || 1;
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 900 * ux / n, cy + 900 * uy / n);
+        ctx.lineTo(cx + 900 * ux / n, cy - 900 * uy / n);
+        ctx.stroke();
+        if (g.mag > 1e-6) {
+          const sa = (g.az + 90) * DEG;
+          SEIS.dashedLine(ctx, cx - 900 * Math.cos(sa), cy + 900 * Math.sin(sa),
+            cx + 900 * Math.cos(sa), cy - 900 * Math.sin(sa), TEAL, [6, 5], 1.6);
+        }
+        ctx.restore();
+        SEIS.tag(ctx, R.x + 6, R.y + 12, 'section line', INK);
+        SEIS.tag(ctx, R.x + 6, R.y + 30, 'strike', TEAL);
+      });
+
+    const app = apparent(gxOf(truePx(CX)), gyOf(truePy(CY)), S.az);
+    sectionPanel('c6sec', rotatedSection(S.az), NR, NT, w, h, {
+      dir: 'METERS ALONG THE SECTION \u2192',
+      label: (i) => {
+        const m = Math.round((i - (NR - 1) / 2) * RSTEP);
+        return m % 150 === 0 ? String(m) : '';
+      },
+      labelAll: true,
+      extras: (ctx, R, X, Y) => reflectorLine(ctx, R, X, Y, NR,
+        (i) => refMs(CX, CY, 0) + app * (i - (NR - 1) / 2) * RSTEP),
+    });
+
+    drawAzCurve();
+  }
+
+  function drawAzCurve() {
+    const w = pw($('c6curve')), h = 240;
+    const ctx = SEIS.fitCanvas($('c6curve'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 62, y: 14, w: w - 76, h: h - 14 - 44 };
+    const vx = gxOf(truePx(CX)), vy = gyOf(truePy(CY));
+    const g = magAzim(vx, vy);
+    const lim = Math.max(0.02, g.mag * 1.25);
+    const X = (a) => R.x + (a / 360) * R.w;
+    const Y = (v) => R.y + R.h - ((v + lim) / (2 * lim)) * R.h;
+
+    SEIS.axisLeft(ctx, R, -lim, lim, 'apparent dip (ms/m)', (v) => v.toFixed(2),
+      { flip: true, grid: true, ticks: 5 });
+    SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.35)', [4, 4], 1);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let a = 0; a <= 360; a += 2) {
+      const y = Y(apparent(vx, vy, a));
+      a === 0 ? ctx.moveTo(X(a), y) : ctx.lineTo(X(a), y);
+    }
+    ctx.stroke();
+    [[0, 'inline'], [90, 'crossline']].forEach((d) => {
+      const y = Y(apparent(vx, vy, d[0]));
+      ctx.fillStyle = SLATE;
+      ctx.beginPath(); ctx.arc(X(d[0]), y, 3.6, 0, 6.2832); ctx.fill();
+      SEIS.tag(ctx, X(d[0]) + 6, y - 12, d[1], SLATE);
+    });
+    if (g.mag > 1e-6) {
+      SEIS.dashedLine(ctx, X(g.az), R.y, X(g.az), R.y + R.h, TEAL, [5, 4], 1.6);
+      SEIS.dashedLine(ctx, X((g.az + 90) % 360), R.y, X((g.az + 90) % 360), R.y + R.h,
+        'rgba(11,114,133,.45)', [3, 4], 1.4);
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(S.az), R.y); ctx.lineTo(X(S.az), R.y + R.h); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(X(S.az), Y(apparent(vx, vy, S.az)), 4, 0, 6.2832); ctx.fill();
+    ctx.restore();
+
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, 360, 'azimuth of the section (degrees from inline)',
+      (v) => v.toFixed(0), { ticks: 7 });
+  }
+
+  /* ------------------------------- step 7 ------------------------------- */
+
+  /* One row and one column of the analysis patch, small, with the candidate
+     tilt drawn across it. Two lines being tilted at once is the whole idea, so
+     it is worth showing them rather than only their score. */
+  function patchStrip(canvasId, alongCrossline, candidate, w, h) {
+    const hf = S.half, n = 2 * hf + 1;
+    const kk = S.kHalf + 9, K = 2 * kk + 1;
+    const it0 = analysisIT();
+    const arr = new Float32Array(n * K);
+    for (let j = 0; j < n; j++) {
+      const ix = alongCrossline ? CX : clamp(CX - hf + j, 0, NIL - 1);
+      const iy = alongCrossline ? clamp(CY - hf + j, 0, NXL - 1) : CY;
+      const base = (iy * NIL + ix) * NT;
+      for (let k = 0; k < K; k++) {
+        const it = clamp(it0 - kk + k, 0, NT - 1);
+        arr[j * K + k] = VOL[base + it];
+      }
+    }
+    const msMin = sToMs(it0 - kk), msSpan = sToMs(K - 1);
+    sectionPanel(canvasId, arr, n, K, w, h, {
+      msMin, msSpan, timeLabel: 'time (ms)',
+      dir: alongCrossline ? 'CROSSLINE \u2192' : 'INLINE \u2192',
+      label: (i) => String((alongCrossline ? CY : CX) - hf + i + 1),
+      extras: (ctx, R, X, Y) => {
+        const mid = sToMs(it0);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+        // the window height being scored
+        ctx.strokeStyle = 'rgba(22,25,28,.35)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.strokeRect(R.x + 2, Y(mid - sToMs(S.kHalf)),
+          R.w - 4, Y(mid + sToMs(S.kHalf)) - Y(mid - sToMs(S.kHalf)));
+        ctx.setLineDash([]);
+        // the candidate tilt
+        ctx.strokeStyle = CRIM; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(X(0), Y(mid + candidate * (0 - hf)));
+        ctx.lineTo(X(n - 1), Y(mid + candidate * (n - 1 - hf)));
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        for (let j = 0; j < n; j++) {
+          ctx.beginPath(); ctx.arc(X(j), Y(mid + candidate * (j - hf)), 2.6, 0, 6.2832);
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      },
+    });
+  }
+
+  function drawStep7() {
+    if (!RES) return;
+    const n = RES.nP;
+    const total = n * n;
+    const at = CELL < 0 ? -1 : clamp(CELL, 0, total - 1);
+    const done = searchDone();
+    // which pair of tilts is on screen
+    const ia = done ? null : (at < 0 ? Math.floor(n / 2) : Math.floor(at / n));
+    const ib = done ? null : (at < 0 ? Math.floor(n / 2) : at % n);
+    const showPx = done ? sToMs(RES.px) : candMs(ia);
+    const showPy = done ? sToMs(RES.py) : candMs(ib);
+
+    const w = rowWidth('row7', 3);
+    const h = clamp(Math.round(w * 0.92), 260, 340);
+    patchStrip('c7il', false, msToS(showPx), w, h);
+    patchStrip('c7xl', true, msToS(showPy), w, h);
+
+    // the grid
+    const ctx = SEIS.fitCanvas($('c7grid'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 46, y: 14, w: w - 58, h: h - 14 - 42 };
+    let hi = 1e-6;
+    for (let i = 0; i < RES.grid.length; i++) hi = Math.max(hi, RES.grid[i]);
+    imageInto(ctx, R, n, n, (c, r) => {
+      const idx = c * n + r;                              // c = inline, r = crossline
+      const order = c * n + r;                            // filled in the same order
+      return order <= at ? RES.grid[idx] / hi : -1;
+    }, (v) => (v < 0 ? [236, 238, 234] : SCANMAP(v)));
+
+    const X = (ms) => R.x + ((ms + S.thMax) / (2 * S.thMax)) * R.w;
+    const Y = (ms) => R.y + R.h - ((ms + S.thMax) / (2 * S.thMax)) * R.h;
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    SEIS.dashedLine(ctx, X(truePx(CX)), R.y, X(truePx(CX)), R.y + R.h, TEAL, [4, 4], 1.4);
+    SEIS.dashedLine(ctx, R.x, Y(truePy(CY)), R.x + R.w, Y(truePy(CY)), TEAL, [4, 4], 1.4);
+    // the square currently being tried, or the winner
+    const cw = R.w / n, ch = R.h / n;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.strokeRect(X(showPx) - cw / 2, Y(showPy) - ch / 2, cw, ch);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    ctx.strokeRect(X(showPx) - cw / 2, Y(showPy) - ch / 2, cw, ch);
+    ctx.restore();
+
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, -S.thMax, S.thMax, 'inline tilt tried (ms)',
+      (v) => v.toFixed(0), { ticks: 5 });
+    SEIS.axisLeft(ctx, R, -S.thMax, S.thMax, 'crossline tilt tried (ms)',
+      (v) => v.toFixed(0), { flip: true, ticks: 5 });
+  }
+
+  /* =====================================================================
+     READOUTS
+     ===================================================================== */
+
+  const fmt = (v, d) => (v > 0 ? '+' : '') + v.toFixed(d === undefined ? 2 : d);
+
+  function updateStats() {
+    const tpx = truePx(CX), tpy = truePy(CY);
+    const flatX = Math.abs(tpx) < 0.01, flatY = Math.abs(tpy) < 0.01;
+
+    $('s1a').textContent = flatX ? '0.00 ms per trace' : fmt(tpx) + ' ms per trace';
+    $('s1b').textContent = flatY ? '0.00 ms per line' : fmt(tpy) + ' ms per line';
+    $('s1c').textContent =
+      flatX && flatY ? 'Both are zero. The reflector is horizontal, so every section through it is flat.'
+      : flatX ? 'One is zero and one is not. The inline section shows a flat reflector; the crossline ' +
+        'section, through the same trace, shows a dipping one.'
+      : flatY ? 'One is zero and one is not. The crossline section shows a flat reflector; the inline ' +
+        'section, through the same trace, shows a dipping one.'
+      : 'Two different numbers at one trace. Neither is the dip; together they are the orientation.';
+
+    $('s2a').textContent = fmt(tpx) + ' ms per trace';
+    $('s2b').textContent = fmt(refMs(NIL - 1, CY, 0) - refMs(0, CY, 0), 1) + ' ms';
+    $('s2c').textContent = flatX
+      ? 'At this trace the reflector does not move in time along the inline direction.'
+      : 'Step one trace along the inline and the reflector arrives ' + Math.abs(tpx).toFixed(2) +
+        ' ms ' + (tpx > 0 ? 'later' : 'earlier') + '.';
+
+    $('s3a').textContent = fmt(tpy) + ' ms per line';
+    $('s3b').textContent = fmt(refMs(CX, NXL - 1, 0) - refMs(CX, 0, 0), 1) + ' ms';
+    $('s3c').textContent = flatY
+      ? 'At this trace the reflector does not move in time along the crossline direction.'
+      : 'Step one line along the crossline and the reflector arrives ' + Math.abs(tpy).toFixed(2) +
+        ' ms ' + (tpy > 0 ? 'later' : 'earlier') + '.';
+
+    const gc = gradAt(CX, CY), gn = gradAt(NIL - 1, NXL - 1);
+    $('s4a').textContent = fmt(tpx) + ' , ' + fmt(tpy) + ' ms';
+    $('s4b').textContent = fmt(truePx(NIL - 1)) + ' , ' + fmt(truePy(NXL - 1)) + ' ms';
+    if (MAPF) {
+      const spread = MAPF.hi - MAPF.lo;
+      $('s4c').textContent = spread < 0.06 * Math.max(MAPF.hi, 1e-4)
+        ? 'the same at every trace, about ' + MAPF.hi.toFixed(3) + ' ms/m'
+        : MAPF.lo.toFixed(3) + ' to ' + MAPF.hi.toFixed(3) + ' ms/m';
+    }
+    $('s4d').textContent = NIL + ' \u00d7 ' + NXL + ' \u00d7 ' + NT + ' = ' +
+      (NIL * NXL * NT).toLocaleString('en-US') + ' samples, each needing its own pair';
+
+    $('s5a').textContent = fmt(gxOf(tpx), 4) + ' ms/m';
+    $('s5b').textContent = fmt(gyOf(tpy), 4) + ' ms/m';
+    $('s5c').textContent = gc.mag.toFixed(4) + ' ms/m';
+    $('s5d').textContent = gc.mag < 1e-6 ? 'undefined \u2014 no dip'
+      : gc.az.toFixed(1) + '\u00b0 from inline';
+    $('s5e').textContent = gradToDeg(gc.mag, S.vel).toFixed(1) + '\u00b0  at ' + S.vel + ' m/s';
+    $('s5f').textContent = S.dx === S.dy
+      ? 'Bins are square, so per trace and per line are directly comparable.'
+      : 'Bins are ' + S.dx + ' m by ' + S.dy + ' m. One trace and one line are different distances, ' +
+        'so the components must be converted before combining.';
+
+    const app = apparent(gxOf(tpx), gyOf(tpy), S.az);
+    $('s6a').textContent = fmt(app, 4) + ' ms/m';
+    $('s6b').textContent = fmt(gxOf(tpx), 4) + ' ms/m';
+    $('s6c').textContent = fmt(gyOf(tpy), 4) + ' ms/m';
+    $('s6d').textContent = gc.mag < 1e-6 ? '\u2014'
+      : gc.az.toFixed(0) + '\u00b0,  ' + gc.mag.toFixed(4) + ' ms/m';
+    $('s6e').textContent = gc.mag < 1e-6 ? '\u2014' : ((gc.az + 90) % 360).toFixed(0) + '\u00b0';
+    $('s6f').textContent = gc.mag < 1e-6
+      ? 'With no dip, every section is flat and there is no strike direction.'
+      : Math.abs(app) < gc.mag * 0.06
+        ? 'This section is close to strike, so it shows almost no dip through a dipping bed.'
+        : 'Inline and crossline are two points on this curve, not special ones.';
+
+    if (RES) {
+      const done = searchDone();
+      const ex = sToMs(RES.px), ey = sToMs(RES.py);
+      const erx = ex - tpx, ery = ey - tpy;
+      $('s7a').textContent = done ? fmt(ex) + ' ms/trace' : 'still searching\u2026';
+      $('s7b').textContent = done ? fmt(ey) + ' ms/line' : 'still searching\u2026';
+      $('s7c').textContent = fmt(tpx) + ' , ' + fmt(tpy) + ' ms';
+      $('s7d').textContent = done ? fmt(erx) + ' , ' + fmt(ery) + ' ms' : '\u2014';
+      $('s7e').textContent = (done ? RES.sem.toFixed(3) : '\u2014') + '  from ' +
+        (RES.nP * RES.nP) + ' combinations';
+      const worst = Math.max(Math.abs(erx), Math.abs(ery));
+      const pinned = Math.max(Math.abs(ex), Math.abs(ey)) >= 0.999 * S.thMax;
+      $('s7f').textContent = !done ? 'Working through the grid\u2026'
+        : pinned ? 'Estimate is at the edge of the search range; widen the range'
+        : RES.sem < 0.45 ? 'Low score; the traces did not match well'
+        : worst > 0.5 ? 'Off by ' + worst.toFixed(2) + ' ms in one component'
+        : 'Both components within ' + worst.toFixed(2) + ' ms of the correct value';
+    }
+  }
+
+  function syncLabels() {
+    $('pxV').textContent = S.px.toFixed(2) + ' ms per trace';
+    $('pyV').textContent = S.py.toFixed(2) + ' ms per line';
+    $('px2V').textContent = S.px.toFixed(2) + ' ms per trace';
+    $('py3V').textContent = S.py.toFixed(2) + ' ms per line';
+    $('sliceV').textContent = S.slice + ' ms';
+    $('dxV').textContent = S.dx + ' m';
+    $('dyV').textContent = S.dy + ' m';
+    $('velV').textContent = S.vel + ' m/s';
+    $('azV').textContent = S.az + '\u00b0 from inline';
+    $('thMaxV').textContent = '\u00b1 ' + S.thMax + ' ms per trace or line';
+    $('dStepV').textContent = S.dStep.toFixed(2) + ' ms per trace or line';
+    $('halfV').textContent = (2 * S.half + 1) + ' \u00d7 ' + (2 * S.half + 1) + ' traces';
+    $('kHalfV').textContent = '\u00b1 ' + (S.kHalf * DT * 1000).toFixed(0) + ' ms';
+    $('noiseV').textContent = S.noise === 0 ? 'none' : S.noise + '%';
+    $('freqV').textContent = S.f + ' Hz';
+    $('dWig').setAttribute('aria-pressed', S.disp === 'wiggle');
+    $('dCol').setAttribute('aria-pressed', S.disp === 'color');
+    document.querySelectorAll('[data-preset]').forEach((b) => {
+      const p = b.dataset.preset.split(',').map(Number);
+      b.setAttribute('aria-pressed', p[0] === S.px && p[1] === S.py);
+    });
+  }
+
+  function pushToInputs() {
+    ['px', 'py', 'slice', 'dx', 'dy', 'vel', 'az', 'thMax', 'dStep', 'half', 'kHalf', 'noise']
+      .forEach((id) => { $(id).value = S[id]; });
+    $('px2').value = S.px; $('py3').value = S.py; $('freq').value = S.f;
+    $('beds').checked = S.beds; $('dome').checked = S.dome;
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  /* Only the pane on screen is drawn. A canvas in a hidden pane has no width,
+     so anything drawn there comes out at zero size. */
+  function drawAll() {
+    if (visible('p1')) drawStep1();
+    if (visible('p2')) drawStep2();
+    if (visible('p3')) drawStep3();
+    if (visible('p4')) drawStep4();
+    if (visible('p5')) drawStep5();
+    if (visible('p6')) drawStep6();
+    if (visible('p7')) drawStep7();
+    syncLabels(); updateStats();
+  }
+
+  let mapTimer = null;
+  function scheduleMaps() {
+    clearTimeout(mapTimer);
+    mapTimer = setTimeout(() => { buildMaps(); drawStep4(); updateStats(); }, 90);
+  }
+
+  function rebuild() {
+    buildVolume(); runScan();
+    CELL = nCand() * nCand() - 1;
+    drawAll(); scheduleMaps(); saveState();
+  }
+
+  let ANIM = null;
+  function stopAnim() {
+    if (!ANIM) return;
+    cancelAnimationFrame(ANIM.raf); ANIM = null;
+    $('runBtn').textContent = 'Run the search';
+  }
+  function runAnim() {
+    stopAnim();
+    const total = nCand() * nCand();
+    const dur = 4200;
+    CELL = -1;
+    ANIM = { last: -1, t0: performance.now(), raf: 0 };
+    $('runBtn').textContent = 'Stop';
+    const tick = (now) => {
+      if (!ANIM) return;
+      const i = Math.floor(((now - ANIM.t0) / dur) * total);
+      if (i >= total) {
+        stopAnim(); CELL = total - 1; drawStep7(); updateStats(); return;
+      }
+      if (i !== ANIM.last) { ANIM.last = i; CELL = i; drawStep7(); updateStats(); }
+      ANIM.raf = requestAnimationFrame(tick);
+    };
+    ANIM.raf = requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------ handlers ------------------------------ */
+
+  const bindGeom = (id, key, mirror) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value);
+    if (mirror) $(mirror).value = S[key];
+    stopAnim(); rebuild();
+  });
+  bindGeom('px', 'px', 'px2');
+  bindGeom('py', 'py', 'py3');
+  bindGeom('px2', 'px', 'px');
+  bindGeom('py3', 'py', 'py');
+
+  document.querySelectorAll('[data-preset]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const p = b.dataset.preset.split(',').map(Number);
+      S.px = p[0]; S.py = p[1];
+      $('px').value = p[0]; $('px2').value = p[0];
+      $('py').value = p[1]; $('py3').value = p[1];
+      stopAnim(); rebuild();
+    });
+  });
+
+  ['beds', 'dome'].forEach((id) => $(id).addEventListener('change', () => {
+    S[id] = $(id).checked; stopAnim(); rebuild();
+  }));
+  $('noise').addEventListener('input', () => {
+    S.noise = parseFloat($('noise').value); stopAnim(); rebuild();
+  });
+  $('freq').addEventListener('input', () => {
+    S.f = parseFloat($('freq').value); stopAnim(); rebuild();
+  });
+
+  const bindLight = (id, key, fn) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value); fn(); syncLabels(); updateStats(); saveState();
+  });
+  bindLight('slice', 'slice', () => { drawStep5(); drawStep6(); });
+  bindLight('dx', 'dx', () => { drawStep5(); drawStep6(); scheduleMaps(); });
+  bindLight('dy', 'dy', () => { drawStep5(); drawStep6(); scheduleMaps(); });
+  bindLight('vel', 'vel', () => {});
+  bindLight('az', 'az', () => { drawStep6(); });
+
+  const bindSearch = (id, key) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value);
+    stopAnim(); runScan(); CELL = nCand() * nCand() - 1;
+    drawStep7(); syncLabels(); updateStats(); saveState();
+  });
+  bindSearch('thMax', 'thMax'); bindSearch('dStep', 'dStep');
+  bindSearch('half', 'half'); bindSearch('kHalf', 'kHalf');
+
+  $('runBtn').addEventListener('click', () => { ANIM ? stopAnim() : runAnim(); });
+  $('winBtn').addEventListener('click', () => {
+    stopAnim(); CELL = nCand() * nCand() - 1; drawStep7(); updateStats();
+  });
+
+  const setDisp = (v) => { S.disp = v; drawAll(); saveState(); };
+  $('dWig').addEventListener('click', () => setDisp('wiggle'));
+  $('dCol').addEventListener('click', () => setDisp('color'));
+
+  $('resetBtn').addEventListener('click', () => {
+    stopAnim(); S = Object.assign({}, DEF); pushToInputs(); rebuild();
+  });
+
+  const PANES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'pw', 'pe', 'pk', 'pm'];
+  const STEPNAMES = {
+    p1: 'Sections', p2: 'Inline dip', p3: 'Crossline dip', p4: 'Every trace',
+    p5: 'Together', p6: 'Rotate', p7: 'Search', pw: 'Why it matters',
+    pe: 'Exercises', pk: 'Key points', pm: 'Method',
+  };
+
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 7 ? 'step ' + (i + 1) + ' of 7' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    // the two dip sliders drive every step, so the header stays up for all of
+    // them and only steps aside for the reference tabs
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = (id === 'pw' || id === 'pe' || id === 'pk' || id === 'pm');
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  buildVolume();
+  runScan();
+  CELL = nCand() * nCand() - 1;
+  buildMaps();
+  pushToInputs();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

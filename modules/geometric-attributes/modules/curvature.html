@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structural curvature | How Geometric Attributes Actually Work</title>
+<meta name="description" content="Structural curvature: the derivative of the dip field. Sign convention, why there are two principal curvatures and not one, why most-positive curvature is not k1, and what long- and short-wavelength operators do.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="coherence.html">Module 04</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 05 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Curvature: how fast the dip is changing</h1>
+    <p class="sub">Modules 01 and 02 measured which way the reflector is going. Curvature asks the next
+      question: how fast is that direction changing as you move along the bed? Flat beds and uniformly
+      dipping beds both have zero curvature — it is only where the dip <em>changes</em> that anything
+      happens. That makes curvature a derivative of a derivative, which is where both its usefulness and
+      its sensitivity to noise come from.</p>
+  </div>
+
+  <div class="labhead">
+    <div class="labgrid">
+      <div>
+        <p class="cap">The seismic line <span>&mdash; click it to move the analysis point</span></p>
+        <canvas id="cMap" aria-label="Vertical seismic section through the modeled structure"></canvas>
+      </div>
+      <div>
+        <p class="cap">Build the structure <span>&mdash; every step updates as you drag</span></p>
+        <div class="controls" id="winControls">
+          <div class="ctl-col">
+            <h2>The folds</h2>
+            <div class="ctl">
+              <label for="amp">Fold relief <span class="val" id="ampV">60 m</span></label>
+              <input type="range" data-key="amp" id="amp" min="0" max="140" step="5" value="60">
+            </div>
+            <div class="ctl">
+              <label for="wave">Fold width <span class="val" id="waveV">900 m</span></label>
+              <input type="range" data-key="wave" id="wave" min="300" max="2000" step="50" value="900">
+            </div>
+            <div class="ctl">
+              <label for="reg">Regional dip <span class="val" id="regV">0°</span></label>
+              <input type="range" data-key="reg" id="reg" min="0" max="25" step="1" value="0">
+            </div>
+            <div class="ctl">
+              <label for="flt">Fault throw <span class="val" id="fltV">30 m</span></label>
+              <input type="range" data-key="flt" id="flt" min="0" max="60" step="5" value="25">
+            </div>
+          </div>
+          <div class="ctl-col">
+            <h2>The data</h2>
+            <div class="ctl">
+              <label for="rough">Short-wavelength texture <span class="val" id="roughV">none</span></label>
+              <input type="range" data-key="rough" id="rough" min="0" max="30" step="1" value="0">
+            </div>
+            <div class="ctl">
+              <label for="noise">Noise in the dip field <span class="val" id="noiseV">none</span></label>
+              <input type="range" data-key="noise" id="noise" min="0" max="30" step="1" value="0">
+            </div>
+            <div class="ctl">
+              <label for="smooth">Operator length <span class="val" id="smoothV">3 traces</span></label>
+              <input type="range" data-key="smooth" id="smooth" min="1" max="15" step="2" value="3">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tabhint">Work through the five steps in order, <b>then try the exercises</b>.
+    Method and references are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · From dip</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · Direction</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · k₁ and k₂</button>
+    <button role="tab" data-tab="p4" aria-selected="false">4 · k_pos</button>
+    <button role="tab" data-tab="p5" aria-selected="false">5 · Wavelength</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <!-- =============================== STEP 1 =============================== -->
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>From dip to curvature</h3>
+      <span class="hint">One profile, differentiated twice</span>
+    </div>
+    <p class="lede">The seismic line above the tabs is the whole of the input. It runs west to east through
+      a gentle fold and one small fault, and it stays on screen for every step so you can always see what
+      the numbers are describing. The three curves below line up with it trace for trace. Two of them have already been built, and they are listed here in the order they were introduced.</p>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Dip</b> came first, in modules 01 to 03: which way the reflector is heading at every sample.
+        On this line it is largest on the flanks of the fold and passes through zero at the crest and the
+        trough.</li>
+      <li><b>Coherence</b> came next, in module 04. It compares neighboring traces <em>along</em> that dip
+        and asks whether they still look alike. It goes dark at the fault, where the reflector is
+        <b>broken</b>. Across the fold it sees nothing whatever, because a fold is perfectly continuous:
+        nothing is broken, the beds simply bend.</li>
+      <li><b>Curvature</b> is the next step in the same chain — the rate at which the dip is
+        <em>changing</em>. It lights up across the fold that coherence ignored, and it also reacts at the
+        fault.</li>
+    </ul>
+    <p class="lede">The three attributes form a sequence. Dip tells you the
+      orientation. Coherence asks whether the reflector is broken. Curvature asks whether it is bent.
+      <b>Coherence finds breaks; curvature finds bends</b>, and a fault too small to break the reflector will still bend it. That is what curvature adds to coherence.</p>
+    <p class="lede">Curvature has a direct geometric definition. At any point on the reflector, fit the circle that best follows the bed. Curvature is <span class="k">k = 1/r</span>, one over that circle's
+      radius: a tight fold is a small circle and a big number, a gentle warp is a huge circle and a small
+      one, and a straight bed is a circle of infinite radius, so <span class="k">k = 0</span>. The sign
+      follows the shape — <b>anticlines positive, synclines negative</b>, and zero on any plane, however
+      steeply that plane dips.</p>
+
+    <canvas id="cCart" aria-label="Schematic of a folded bed showing where curvature is positive, negative and zero"></canvas>
+
+    <canvas id="c1" aria-label="A seismic line with coherence, dip and curvature curves beneath it"></canvas>
+
+    <p class="lede" style="margin-top:12px">Now try the fault-throw slider in the header. Bring it down to
+      5 m and watch the two curves part company: coherence returns to a flat 0.99, exactly as if there were
+      no fault at all, while curvature still marks the spot. Below the seismic resolution the offset stops
+      being a break and becomes a flexure — and a flexure is precisely what curvature measures. That is why
+      a fault interpretation is normally run on coherence and curvature together, and why very small faults
+      appear on one and not the other.</p>
+    <p class="lede">Finally, look at <em>where</em> the curvature peaks sit relative to
+      the seismic. They are not on the steep flanks — the flanks are where curvature crosses zero. The peaks
+      are at the crest and the trough, exactly where the reflector is momentarily flat. A bright curvature anomaly means a place where the dip is changing quickly, not a place that is steep.</p>
+
+    <div class="stats">
+      <div class="stat key"><span>Curvature at the fold crest</span><b id="s1a">—</b></div>
+      <div class="stat"><span>Curvature at the fold trough</span><b id="s1b">—</b></div>
+      <div class="stat"><span>Steepest dip on the profile</span><b id="s1c">—</b></div>
+      <div class="stat"><span>Lowest coherence on the line</span><b id="s1e">—</b></div>
+      <div class="stat wide"><span>The sign convention</span><b id="s1d">—</b></div>
+    </div>
+    <div class="legend prose">
+      <span>Curvature is quoted here in reciprocal kilometers, which is what you get when you fit a circle
+        to the reflector and take one over its radius. A curvature of 1 km⁻¹ means a fold you could fit
+        inside a circle of 1 km radius; 0.1 km⁻¹ is a gentle 10 km-radius warp. Anticlines are positive and
+        synclines negative, which is the usual convention but not a universal one.</span>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 2 =============================== -->
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>Curvature depends on which way you cut</h3>
+      <span class="hint">The same problem apparent dip had, one derivative later</span>
+    </div>
+    <p class="lede">Module 02 showed that apparent dip belongs to the section, not the reflector. Curvature
+      has exactly the same problem, and it is worse, because a surface can curve one way in one direction
+      and the other way at ninety degrees to it — a saddle. Cut a profile through the marked point at any
+      azimuth and it has a curvature of its own.</p>
+    <p class="lede">Rotate the profile below and watch the number swing. It reaches a maximum in one
+      direction and a minimum ninety degrees away, and those two extremes are what get called the
+      <b>principal curvatures</b>, <span class="k">k₁</span> and <span class="k">k₂</span>.</p>
+    <p class="lede"><b>Click anywhere on the map</b> to move the analysis point. The plunging nose at the end of a ridge is a useful place to look: try the northern end of the western anticline, near the top of the map.</p>
+
+    <div class="ctl" style="max-width:520px;margin-bottom:14px">
+      <label for="az">Profile azimuth <span class="val" id="azV">0°</span></label>
+      <input type="range" id="az" min="0" max="179" step="1" value="0">
+    </div>
+
+    <div class="sec-row" id="row2">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Where the profile is cut
+          <span class="note">through the marked point</span></p>
+        <canvas id="c2map" aria-label="Map showing the azimuth of the profile being cut"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Curvature at every azimuth
+          <span class="note">the maximum and minimum are k₁ and k₂</span></p>
+        <canvas id="c2curve" aria-label="Curvature plotted against profile azimuth"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>This profile's curvature</span><b id="s2a">—</b></div>
+      <div class="stat key"><span>k₁, the most positive</span><b id="s2b">—</b></div>
+      <div class="stat key"><span>k₂, the most negative</span><b id="s2c">—</b></div>
+      <div class="stat"><span>Strike of k₂</span><b id="s2d">—</b></div>
+      <div class="stat wide"><span>What this point is doing</span><b id="s2e">—</b></div>
+    </div>
+    <div class="legend prose">
+      <span>The two extremes are always ninety degrees apart, which is not obvious but is a genuine result
+        about smooth surfaces. Euler's theorem then gives the curvature at any other azimuth from those two
+        alone: k(φ) = k₁cos²(φ − ψ) + k₂sin²(φ − ψ), where ψ is the direction k₁ points. So the whole curve
+        on the right is determined by two numbers and an angle.</span>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 3 =============================== -->
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>k₁ and k₂ across the whole map</h3>
+      <span class="hint">Two volumes, and the strike that goes with them</span>
+    </div>
+    <p class="lede">Now compute those two numbers at every point rather than one. k₁ picks out
+      anticlines, ridges and the upthrown edges of faults; k₂ picks out synclines, valleys and the
+      downthrown edges. Run them together and a fault shows as a paired bright and dark lineament, which
+      is the signature interpreters look for.</p>
+    <p class="lede">Software menus often label these two <span class="k">most-positive</span> and
+      <span class="k">most-negative</span> curvature. Those names belong to a related pair of attributes
+      that is not quite the same thing, and step 4 is about the difference. Everything on this page is
+      k₁ and k₂.</p>
+
+    <div class="sec-row" id="row3">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> k₁, the more positive
+          <span class="note">crests and ridges</span></p>
+        <canvas id="c3k1" aria-label="Map of the more positive principal curvature"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> k₂, the more negative
+          <span class="note">troughs and valleys</span></p>
+        <canvas id="c3k2" aria-label="Map of the more negative principal curvature"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> Strike of k₂
+          <span class="note">which way the lineaments run</span></p>
+        <canvas id="c3st" aria-label="Map of the strike of most-negative curvature"></canvas>
+      </div>
+    </div>
+
+    <div class="legend prose">
+      <span>The strike map uses a cyclic color scale, for the same reason dip azimuth did in module 02: an
+        orientation of +89° and one of −89° are almost the same direction, and a scale with different colors
+        at its ends would draw a boundary that is not in the ground. Strike is meaningless where the surface
+        is a dome, a bowl or a flat — there is no preferred direction — so in practice it is displayed
+        modulated by curvature so those areas stay pale.</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Largest k₁ on the map</span><b id="s3a">—</b></div>
+      <div class="stat"><span>Largest negative k₂</span><b id="s3b">—</b></div>
+      <div class="stat key"><span>At the marked point</span><b id="s3c">—</b></div>
+      <div class="stat wide"><span>Reading the pair</span><b id="s3d">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 4 =============================== -->
+  <section class="tabpane" id="p4" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">4</span>Most-positive curvature is not k₁</h3>
+      <span class="hint">Two attributes with confusingly similar names</span>
+    </div>
+    <p class="lede">Software offers both <span class="k">k₁</span> and something called
+      <span class="k">k_pos</span>, and they are not the same thing. The principal curvatures fit a circle
+      to the reflector, which means correcting for how steeply the reflector is already dipping. The
+      most-positive and most-negative curvatures skip that correction and are, in the words of the AASPI
+      documentation, better read as a second-derivative map of structure than as a curvature.</p>
+    <p class="lede">On flat-lying structure the two agree almost exactly. Add regional dip with the slider
+      in the header and watch them separate — <b>k_pos hardly moves while k₁ falls</b>. Tilting the
+      whole surface does not change its second derivatives, so k_pos, which is built from those alone,
+      barely changes. k₁ does, because fitting a circle to a dipping bed measures the bend along the bed rather
+      than against the vertical, and a dipping bed is longer than its map projection. That foreshortening
+      is the dip correction. The practical consequence is that on dipping structure k_pos reads
+      systematically high.</p>
+
+    <canvas id="cCart4" aria-label="Schematic showing why the two measures differ once the structure dips"></canvas>
+    <p class="hint-line" style="margin:8px 0 16px">The fold is identical on both sides. All that has changed
+      is that the right-hand one sits on a tilt.</p>
+
+    <div class="sec-row" id="row4">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> k₁, dip corrected
+          <span class="note">a true principal curvature</span></p>
+        <canvas id="c4k1" aria-label="Map of the more positive principal curvature, dip corrected"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> k_pos, not corrected
+          <span class="note">the second derivative of structure</span></p>
+        <canvas id="c4kp" aria-label="Map of most-positive curvature without the dip correction"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> k_pos &minus; k₁
+          <span class="note">blank until the structure dips</span></p>
+        <canvas id="c4df" aria-label="The difference between the two measures"></canvas>
+      </div>
+    </div>
+
+    <p class="sublabel" style="margin-top:16px"><b>4</b> How far apart they drift
+      <span class="note">k_pos divided by k₁ at the strongest anticline, against regional dip</span></p>
+    <canvas id="c4curve" aria-label="How the two measures diverge as regional dip increases"></canvas>
+    <p class="hint-line" style="margin:8px 0 0">Each point is one setting of the regional dip slider. At 1.0
+      the two attributes agree exactly. The vertical line marks where the slider is now, so you can see how
+      much of the disagreement you have dialed in.</p>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><span>Regional dip now</span><b id="s4a">—</b></div>
+      <div class="stat key"><span>k₁ at the crest</span><b id="s4b">—</b></div>
+      <div class="stat key"><span>k_pos at the crest</span><b id="s4c">—</b></div>
+      <div class="stat"><span>k_pos as a multiple of k₁</span><b id="s4d">—</b></div>
+      <div class="stat wide"><span>Verdict</span><b id="s4e">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 5 =============================== -->
+  <section class="tabpane" id="p5" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">5</span>Long and short wavelength</h3>
+      <span class="hint">The one parameter that decides what you see</span>
+    </div>
+    <p class="lede">Differentiating twice multiplies the high wavenumbers twice over, so any short-wavelength wobble in the dip field comes out amplified. The usual sources
+      are acquisition footprint, a regular pattern left by the shot and receiver geometry; statics, small
+      trace-to-trace time shifts introduced by the near surface; and migration noise. That is why curvature is computed with an operator length rather than a
+      bare difference, and why the same volume computed two ways looks like two different pieces of
+      geology.</p>
+    <p class="lede">Turn on the short-wavelength texture and the noise in the header, then move the operator
+      length. A short operator picks out the fine fabric; a long one shows only the broad fold. Neither is
+      the right answer — they are answers to different questions, and choosing between them is an
+      interpretation.</p>
+
+    <div class="sec-row" id="row5">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> k₁ at the operator length you chose
+          <span class="note">the header slider drives this</span></p>
+        <canvas id="c5a" aria-label="Principal curvature k1 at the chosen operator length"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> k₁ with a long operator
+          <span class="note">fixed at 15 traces, for comparison</span></p>
+        <canvas id="c5b" aria-label="Principal curvature k1 computed with a long operator"></canvas>
+      </div>
+    </div>
+
+    <canvas id="c5c" aria-label="How curvature amplitude grows as the operator gets shorter"></canvas>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><span>Operator length</span><b id="s5a">—</b></div>
+      <div class="stat key"><span>Typical |k₁| at this length</span><b id="s5b">—</b></div>
+      <div class="stat"><span>Typical |k₁| at 15 traces</span><b id="s5c">—</b></div>
+      <div class="stat"><span>Amplification</span><b id="s5d">—</b></div>
+      <div class="stat wide"><span>What you are looking at</span><b id="s5e">—</b></div>
+    </div>
+  </section>
+
+  <!-- ============================ WHY IT MATTERS ========================== -->
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why bother with a third attribute</h3>
+      <span class="hint">What curvature finds that dip and coherence cannot</span>
+    </div>
+    <p class="lede">Step 1 made the case in one picture: coherence needs a <b>break</b> and curvature needs
+      only a <b>bend</b>. Below the seismic resolution a fault stops breaking the reflector and starts
+      flexing it, and that is where curvature takes over. Walk the fault throw down in step 1 and coherence
+      returns to its no-fault value at 5 m while curvature is still marking the spot.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What it is used for</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Subtle faults and flexures.</b> The ones too small for coherence, which are often the ones that
+        matter for compartmentalization — a 5 m offset can still juxtapose sand against shale.</li>
+      <li><b>Fracture prediction.</b> Bending a brittle layer puts its outer arc into extension, so strongly
+        curved zones are where open fractures are most likely. This is a correlation to be tested against
+        image logs and production, not a law, but it is the standard first-pass map for a fractured
+        reservoir.</li>
+      <li><b>Differential compaction.</b> A channel, a reef or a fan compacts differently from the mud around
+        it, and drapes the overlying reflectors into a gentle ridge or sag. Curvature maps that drape
+        cleanly, so you can see a body you cannot see directly.</li>
+      <li><b>Karst and collapse.</b> Sinkholes and collapsed chimneys show as tight closed lows, which is
+        exactly the shape module 06's bowl component isolates.</li>
+      <li><b>Structural framework.</b> k₁ and k₂ run together give the paired bright and dark lineament
+        that reads as a fault, with the upthrown and downthrown sides labeled for you.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      The three ways it will mislead you</h2>
+    <p class="lede"><b>Bright does not mean steep.</b> Curvature peaks where the bed is momentarily flat, at
+      a crest or a trough, and passes through zero where the bed is steepest — because a steeply dipping bed
+      at its inflection is momentarily straight, and straight means not bending. On the default structure the steepest point reads
+      a hundredth of a reciprocal kilometer against nearly one at the crest, a factor of some seventy the
+      other way from most people's intuition.</p>
+    <p class="lede"><b>Operator length is an interpretation, not a setting.</b> Long-wavelength curvature
+      maps folds and short-wavelength curvature maps fabric, and the same surface honestly gives both. Which
+      one you chose should travel with the volume, because nothing in the data says which is right.</p>
+    <p class="lede"><b>It inherits the errors in the dip field, amplified.</b> Curvature is a second
+      derivative, so short-wavelength error in dip is amplified twice over. Put the noise slider to 30% at
+      an operator length of 3 and the typical curvature reads several times what a long operator gives on
+      the same surface, almost all of it noise. That is the practical reason modules 01 to 03 spent so long on getting dip right.</p>
+    <div class="legend prose">
+      <span>k₁ and k_pos are different attributes, not two names for one. On dipping structure the uncorrected version reads systematically high, and it reads
+        highest where the structure dips most steeply, so the bias does not average out.</span>
+    </div>
+  </section>
+
+  <!-- ============================== EXERCISES ============================= -->
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+    <div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Shrink the fault until only curvature can see it.</b> In step 1, walk the fault throw down
+          from 60 m to 5 m, reading the coherence value and the fault curvature at each stop.
+          <details class="reveal"><summary>Hint</summary><span class="ans">At 60 m throw coherence sits around 0.36 and the fault
+            is unmistakable. By 10 m it has climbed to about 0.97, and at 5 m it reaches exactly the value
+            it reads with no fault at all. Coherence no longer registers the fault at all. Curvature meanwhile falls
+            roughly in step with the throw, by about a factor of eight over the same range: reduced, but
+            still clearly there at every stop. Once
+            the offset drops below what the wavelet can resolve, the reflector is no longer broken, it is
+            bent, and only an attribute that measures bending will find it. This is the classic progression
+            — large offsets to coherence, small offsets to curvature, and offsets below even that to
+            aberrancy, which has a module of its own. Notice too that the fold sits at the same curvature throughout,
+            near 0.9 km⁻¹, and coherence never sees it at any setting.</span></details></li>
+        <li><b>Find where curvature is zero on a steeply dipping bed.</b> In step 1, set the fold relief to
+          about 100 m and look at where the middle and bottom panels cross zero.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The dip curve
+            and the curvature curve cross zero in completely different places, a quarter of a wavelength
+            apart. On the default structure, curvature at the steepest point on the fold is a hundredth
+            of a reciprocal kilometer against nearly one at the crest, a factor of some seventy. Curvature is zero exactly where the bed
+            is steepest, and largest where the bed is level at a crest or a trough. The reason is worth
+            saying carefully: at the steepest point the bed is momentarily <em>straight</em>, not level.
+            It is dipping hard, but it is not bending, and bending is the only thing curvature measures. This is the single most common misreading of a curvature volume: a bright
+            curvature anomaly is not a steep place, it is a place where the dip is <em>changing</em>
+            quickly.</span></details></li>
+        <li><b>Find a saddle.</b> In step 2, click near the plunging nose at the north end of one of the
+          ridges, then rotate the profile through 180°.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The curve
+            crosses zero twice, and k₁ comes out positive while k₂ comes out negative at the same point.
+            How large each one is depends on exactly where you clicked; what matters is the pair of signs,
+            and on the strongest saddles here the two are comparable in size. The reflector arches up
+            along the ridge and falls away along its plunge, so it curves one way in one direction and the
+            other way at right angles. No single number describes that, which is the whole reason two
+            principal curvatures are reported instead of one average. A mean curvature here would be close
+            to zero and would tell you nothing at all. Saddles are common on real surfaces, and on this
+            modeled one they cover more than half the map.</span></details></li>
+        <li><b>Separate k_pos from k₁.</b> In step 4, start with the regional dip at 0° and raise it to 25°,
+          watching the ratio readout.
+          <details class="reveal"><summary>Hint</summary><span class="ans">At 0° the two
+            agree to within a percent. By 25° k_pos reads about half again what k₁ does. Notice which one
+            moves: k_pos does not budge at all while k₁ falls away steadily. Adding a tilt does not change a second derivative, and k_pos is
+            nothing but second derivatives. k₁ falls because it measures the bend along the bed, and a bed
+            dipping at 25° is longer than the map distance it covers, so the same rise is spread over more
+            reflector. Dividing that foreshortening out is what the dip correction does, and it is why
+            k_pos reads high wherever the structure dips. On a structurally dipping
+            survey that difference is systematic rather than random, so it does not average out — it biases
+            the whole map in the direction of steepest regional dip. If you are comparing curvature between
+            two areas of a survey that dip differently, this matters.</span></details></li>
+        <li><b>Watch the second derivative amplify noise.</b> Set the operator length to 1 in the header,
+          then put the dip-field noise up to about 15%.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The fold almost
+            disappears under speckle. Now take the operator length up to 15 and the fold returns while the
+            speckle goes. At an operator length of 1 the typical curvature reads an order of magnitude more
+            than the same surface gives at 15 traces, and almost all of that is noise rather than geology. Noise in
+            a dip field is not a cosmetic problem for curvature — differentiating
+            twice multiplies short-wavelength content twice over, so a dip volume that looked acceptable in
+            module 01 can be unusable once it has been differentiated. This is the practical reason modules
+            01 to 03 spent so long on getting dip right.</span></details></li>
+        <li><b>Choose a wavelength on purpose.</b> Turn the short-wavelength texture up to about 20 and
+          compare the two panels in step 5.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The short
+            operator maps the fine fabric and loses the fold; the long operator maps the fold and loses the
+            fabric. Both are correct computations of curvature on the same surface. If the fine fabric is
+            fractures you want the short operator; if it is footprint you want the long one, and nothing in
+            the data tells you which it is. That decision is yours and should be stated when the volume is
+            handed on.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================= KEY POINTS ============================= -->
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+    <div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>Curvature is the rate of change of dip.</b> Flat beds and uniformly dipping beds both give
+          zero. Only changes in dip produce an anomaly.</li>
+        <li><b>Bright curvature does not mean steep.</b> Curvature peaks where the bed is flat at a crest or
+          a trough, and passes through zero where the bed is steepest.</li>
+        <li><b>One number is not enough.</b> A surface can curve up in one direction and down at right
+          angles to it, so two principal curvatures are reported, together with the direction they point
+          in.</li>
+        <li><b>k₁ and k_pos are different attributes.</b> The principal curvatures correct for the dip the
+          reflector already has; the most-positive and most-negative ones do not, and on dipping structure
+          they read systematically high.</li>
+        <li><b>Operator length is an interpretation.</b> Long-wavelength curvature maps folds,
+          short-wavelength curvature maps fabric, and the same surface gives both.</li>
+        <li><b>Errors in the dip field arrive here amplified.</b> Curvature is a second
+          derivative, so short-wavelength error in dip is amplified twice over.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =============================== METHOD ============================== -->
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+    <details class="notes" id="notes" open>
+      <summary>Method, sources, and what has been simplified</summary>
+      <p>The structure is a grid of depths to a single reflector, built from a small number of analytic
+        features — two anticlines, a syncline, and a dome — on an optional regional tilt, with optional
+        short-wavelength texture and optional noise. Depth is used rather than time so that curvature has
+        its proper units of one over length. Working from a time-migrated volume instead requires
+        converting the dip components with a velocity, which AASPI does with a single constant and which
+        its documentation describes as crude; the resulting error carries into curvature magnitude but has
+        little effect on strike or azimuth.</p>
+      <p>Curvature is computed the way a volumetric attribute computes it, not analytically. The inline and
+        crossline dip components are found by differencing the depth grid, smoothed along the operator
+        length, and then differenced again to give the three second derivatives. From those, with p and q
+        the dip components:</p>
+      <p><span class="k">k_mean = [(1+q²)r − 2pqs + (1+p²)t] / 2(1+p²+q²)^{3/2}</span>, &nbsp;
+        <span class="k">k_gauss = (rt − s²) / (1+p²+q²)²</span>, and the principal curvatures are
+        <span class="k">k₁ = k_mean + √(k_mean² − k_gauss)</span> and
+        <span class="k">k₂ = k_mean − √(k_mean² − k_gauss)</span>, with k₁ ≥ k₂ by construction. The
+        uncorrected most-positive and most-negative curvatures are the eigenvalues of the same second
+        derivative matrix without the terms in p and q, which is exactly the dip correction the AASPI
+        documentation says they omit. Strike comes from the eigenvector direction, ψ = ½·atan2(2s, r − t).</p>
+      <p>Apparent curvature at an arbitrary azimuth uses Euler's theorem,
+        <span class="k">k(φ) = k₁cos²(φ − ψ) + k₂sin²(φ − ψ)</span>. That the two principal directions are
+        always perpendicular is a property of smooth surfaces, not an assumption made here.</p>
+      <p>Simplifications. This is a single surface rather than a volume, so there is no vertical derivative
+        and none of the attributes that need one: reflector convergence, rotation about the normal, and the
+        vertical smoothing that <span class="k">curvature3d</span> applies. The operator here is a simple
+        smoothing length rather than the fractional-derivative operator AASPI uses, which its documentation
+        describes as a first derivative followed by a low-pass filter; the effect demonstrated is the same
+        one. Curvedness, shape index and the shape components have a module of their own, as do amplitude
+        curvature and aberrancy.</p>
+      <ul>
+        <li>Roberts, A., 2001, Curvature attributes and their application to 3D interpreted horizons:
+          <em>First Break</em>, 19, 85–100.</li>
+        <li>al-Dossary, S., and K. J. Marfurt, 2006, 3D volumetric multispectral estimates of reflector
+          curvature and rotation: <em>Geophysics</em>, 71, P41–P51.</li>
+        <li>Bergbauer, S., T. Mukerji, and P. Hennings, 2003, Improving curvature analyses of deformed
+          horizons using scale-dependent filtering techniques: <em>AAPG Bulletin</em>, 87, 1255–1272.</li>
+        <li>Mai, H. T., K. J. Marfurt, and S. Chávez-Pérez, 2009, Coherence and volumetric curvatures and
+          their spatial relationship to faults and folds, an example from Chicontepec basin, Mexico:
+          <em>SEG Technical Program Expanded Abstracts</em>, 1063–1067.</li>
+        <li>Chopra, S., and K. J. Marfurt, 2007, <em>Seismic Attributes for Prospect Identification and
+          Reservoir Characterization</em>: SEG Geophysical Development Series, 11.</li>
+        <li>AASPI, <em>Geometric Attributes: Program curvature3d</em>, University of Oklahoma.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3><a href="shape.html">06 · Curvedness and shape index</a></h3>
+    <p>Two principal curvatures at every point is a lot of numbers to look at. Combining them into a
+      magnitude and a shape lets you ask a different question: not how much is this bent, but what shape is
+      it bent into — dome, ridge, saddle, valley or bowl.</p>
+    <a class="btn" href="shape.html">Open module 06 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="coherence.html">← Module 04: coherence, similarity and variance</a>
+    <a class="btn" href="shape.html">Next: curvedness and shape index →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const missing = [];
+    if (typeof SEIS === 'undefined') missing.push('assets/seismic.js');
+    if (typeof ATTR === 'undefined') missing.push('assets/attributes.js');
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load ' + missing.join(' and ') +
+      '. It expects them one directory up, at ../assets/, and file names are ' +
+      'case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+  const DEG = Math.PI / 180;
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', INK = '#16191C';
+
+  /* =====================================================================
+     THE STRUCTURE
+
+     A grid of depths to one reflector. Depth rather than time, so that
+     curvature comes out in its proper units of one over length.
+     ===================================================================== */
+
+  const NG = 121;            // samples each way
+  const BIN = 25;            // meters between them
+  const EDGE = 10;           // samples ignored at the rim, see below
+  const FAULTX = 88;         // the fault cuts here
+  const FAULTW = 4;          // bins it is smeared over, as seismic would image it
+
+  const DEF = {
+    amp: 60, wave: 900, reg: 0, rough: 0, noise: 0, smooth: 3, az: 0,
+    flt: 25, px: 34, py: 46, tab: 'p1',
+  };
+  let S = SEIS.readState(DEF);
+
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  let Z = null;              // depth grid, meters
+  const at = (g, ix, iy) => g[clamp(iy, 0, NG - 1) * NG + clamp(ix, 0, NG - 1)];
+
+  function buildSurface() {
+    const z = new Float32Array(NG * NG);
+    const L = S.wave / BIN;                      // fold width in samples
+    const A = S.amp;
+    // two anticlines, a syncline between them, and a dome off to one side
+    /* Depth increases downward, so an anticline is a place where the reflector
+       is shallower and the feature subtracts from depth. Getting this the wrong
+       way round silently puts the positive curvature on the synclines. */
+    const feats = [
+      { cx: 34, cy: 46, sx: L * 0.34, sy: L * 1.15, a: -A },          // anticline
+      { cx: 74, cy: 62, sx: L * 0.34, sy: L * 1.15, a: -A * 0.85 },   // anticline
+      { cx: 54, cy: 54, sx: L * 0.30, sy: L * 1.05, a:  A * 0.9 },    // syncline
+      { cx: 92, cy: 26, sx: L * 0.45, sy: L * 0.45, a: -A * 0.8 },    // dome
+    ];
+    const rnd = SEIS.mulberry32(23);
+    const tex = new Float32Array(NG * NG);
+    if (S.rough > 0) {
+      for (let i = 0; i < tex.length; i++) tex[i] = rnd() * 2 - 1;
+      // a couple of smoothing passes give it a short but finite wavelength
+      for (let pass = 0; pass < 2; pass++) {
+        const c = Float32Array.from(tex);
+        for (let iy = 0; iy < NG; iy++) {
+          for (let ix = 0; ix < NG; ix++) {
+            tex[iy * NG + ix] = (at(c, ix - 1, iy) + at(c, ix + 1, iy)
+              + at(c, ix, iy - 1) + at(c, ix, iy + 1) + 2 * at(c, ix, iy)) / 6;
+          }
+        }
+      }
+    }
+    const slope = Math.tan(S.reg * DEG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        let v = slope * (ix - NG / 2) * BIN;
+        for (let f = 0; f < feats.length; f++) {
+          const F = feats[f];
+          const u = (ix - F.cx) / F.sx, w = (iy - F.cy) / F.sy;
+          v += F.a * Math.exp(-0.5 * (u * u + w * w));
+        }
+        if (S.rough > 0) v += S.rough * 1.6 * tex[iy * NG + ix];
+        // a small normal fault, so there is a genuine break as well as bends
+        if (S.flt > 0) {
+          const u = clamp((ix - FAULTX + FAULTW / 2) / FAULTW, 0, 1);
+          v += S.flt * (u * u * (3 - 2 * u));      // smooth over the fault zone
+        }
+        z[iy * NG + ix] = v;
+      }
+    }
+    Z = z;
+  }
+
+  /* --------------------- dip, then curvature from it -------------------- */
+
+  function smoothGrid(g, len) {
+    if (len <= 1) return g;
+    const half = Math.floor(len / 2);
+    const tmp = new Float32Array(NG * NG), out = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        let s = 0, n = 0;
+        for (let k = -half; k <= half; k++) { s += at(g, ix + k, iy); n++; }
+        tmp[iy * NG + ix] = s / n;
+      }
+    }
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        let s = 0, n = 0;
+        for (let k = -half; k <= half; k++) { s += at(tmp, ix, iy + k); n++; }
+        out[iy * NG + ix] = s / n;
+      }
+    }
+    return out;
+  }
+
+  let FIELD = null;   // { k1, k2, kpos, kneg, strike, p, q }
+
+  /* The volumetric route: difference the depth grid for the dip components,
+     smooth them along the operator length, then difference again. This is
+     what a curvature volume actually does, and it is why the operator length
+     changes the answer. */
+  function computeCurvature(opLen, noisePct) {
+    const p = new Float32Array(NG * NG), q = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        p[iy * NG + ix] = (at(Z, ix + 1, iy) - at(Z, ix - 1, iy)) / (2 * BIN);
+        q[iy * NG + ix] = (at(Z, ix, iy + 1) - at(Z, ix, iy - 1)) / (2 * BIN);
+      }
+    }
+    if (noisePct > 0) {
+      const rnd = SEIS.mulberry32(77);
+      // scaled to the steepest dip present, not the average, so the slider
+      // still bites after the operator has smoothed the dip components
+      let mx = 0;
+      for (let i = 0; i < p.length; i++) mx = Math.max(mx, Math.abs(p[i]), Math.abs(q[i]));
+      const a = (noisePct / 100) * 3 * Math.max(mx, 0.02);
+      for (let i = 0; i < p.length; i++) {
+        p[i] += a * (rnd() * 2 - 1);
+        q[i] += a * (rnd() * 2 - 1);
+      }
+    }
+    const ps = smoothGrid(p, opLen), qs = smoothGrid(q, opLen);
+
+    const k1 = new Float32Array(NG * NG), k2 = new Float32Array(NG * NG);
+    const kpos = new Float32Array(NG * NG), kneg = new Float32Array(NG * NG);
+    const strike = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        const i = iy * NG + ix;
+        const r = (at(ps, ix + 1, iy) - at(ps, ix - 1, iy)) / (2 * BIN);
+        const t = (at(qs, ix, iy + 1) - at(qs, ix, iy - 1)) / (2 * BIN);
+        const s = 0.5 * ((at(ps, ix, iy + 1) - at(ps, ix, iy - 1)) / (2 * BIN)
+                       + (at(qs, ix + 1, iy) - at(qs, ix - 1, iy)) / (2 * BIN));
+        const P = ps[i], Q = qs[i];
+        const den = 1 + P * P + Q * Q;
+        const kmean = ((1 + Q * Q) * r - 2 * P * Q * s + (1 + P * P) * t)
+          / (2 * Math.pow(den, 1.5));
+        const kgauss = (r * t - s * s) / (den * den);
+        const root = Math.sqrt(Math.max(0, kmean * kmean - kgauss));
+        k1[i] = kmean + root;
+        k2[i] = kmean - root;
+        // the same second derivatives with the dip correction left out
+        const mid = (r + t) / 2, dev = Math.sqrt(Math.pow((r - t) / 2, 2) + s * s);
+        kpos[i] = mid + dev;
+        kneg[i] = mid - dev;
+        strike[i] = 0.5 * Math.atan2(2 * s, r - t) / DEG;
+      }
+    }
+    return { k1, k2, kpos, kneg, strike, p: ps, q: qs };
+  }
+
+  // Euler's theorem: curvature along any azimuth, from the two principals
+  function apparentK(i, azDeg) {
+    const psi = FIELD.strike[i];
+    const d = (azDeg - psi) * DEG;
+    return FIELD.k1[i] * Math.cos(d) * Math.cos(d)
+         + FIELD.k2[i] * Math.sin(d) * Math.sin(d);
+  }
+
+  const KM = 1000;                       // 1/m -> 1/km for display
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  const M = { l: 62, r: 16, t: 12, b: 36 };
+
+  function pw(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    const inner = par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(240, Math.floor(inner));
+  }
+  function rowWidth(rowId, n) {
+    const row = $(rowId);
+    const total = row ? pw(row.firstElementChild || row) : 800;
+    const w = window.innerWidth <= 700
+      ? Math.max(240, total)
+      : Math.max(180, Math.floor((total - 10 * (n - 1)) / n));
+    if (row) {
+      row.querySelectorAll(':scope > .panel-col').forEach((el) => {
+        el.style.width = w + 'px'; el.style.maxWidth = w + 'px';
+      });
+    }
+    return w;
+  }
+
+  function imageInto(ctx, R, get, map) {
+    const off = document.createElement('canvas');
+    off.width = NG; off.height = NG;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(NG, NG);
+    for (let r = 0; r < NG; r++) {
+      const iy = NG - 1 - r;
+      for (let c = 0; c < NG; c++) {
+        const col = map(get(c, iy));
+        const k = (r * NG + c) * 4;
+        img.data[k] = col[0]; img.data[k + 1] = col[1];
+        img.data[k + 2] = col[2]; img.data[k + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, R.x, R.y, R.w, R.h);
+    ctx.restore();
+  }
+
+  function mapFrame(canvasId, w, h, body, extras, bar) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    // the grid is square with equal bins, so the plot box has to be square too
+    const availW = w - M.l - M.r, availH = h - M.t - M.b - (bar ? 52 : 0);
+    const side = Math.max(40, Math.min(availW, availH));
+    const R = { x: M.l + (availW - side) / 2, y: M.t, w: side, h: side };
+    body(ctx, R);
+    const X = (ix) => R.x + ((ix + 0.5) / NG) * R.w;
+    const Y = (iy) => R.y + R.h - ((iy + 0.5) / NG) * R.h;
+    if (extras) extras(ctx, R, X, Y);
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, (NG - 1) * BIN / 1000, 'east (km)',
+      (v) => v.toFixed(1), { ticks: 4 });
+    SEIS.axisLeft(ctx, R, 0, (NG - 1) * BIN / 1000, 'north (km)',
+      (v) => v.toFixed(1), { flip: true, ticks: 4 });
+    if (bar) bar(ctx, R);
+    return R;
+  }
+
+  /* Every attribute map needs to say what its colors mean. Without this the
+     reader has to guess whether blue is high or low, which is not a guess
+     anyone should have to make. */
+  function colorbar(ctx, R, map, loLabel, hiLabel, midLabel) {
+    const B = { x: R.x, y: R.y + R.h + 40, w: R.w, h: 9 };
+    const n = Math.max(2, Math.round(B.w));
+    for (let i = 0; i < n; i++) {
+      const col = map(i / (n - 1));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(B.x + i * (B.w / n), B.y, B.w / n + 1, B.h);
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(B.x + 0.5, B.y + 0.5, B.w, B.h);
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText(loLabel, B.x, B.y + B.h + 3);
+    ctx.textAlign = 'right'; ctx.fillText(hiLabel, B.x + B.w, B.y + B.h + 3);
+    if (midLabel) {
+      ctx.textAlign = 'center'; ctx.fillText(midLabel, B.x + B.w / 2, B.y + B.h + 3);
+    }
+    ctx.restore();
+  }
+
+  const markPoint = (ctx, R, X, Y) => {
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(S.px), Y(S.py), 5.5, 0, 6.2832); ctx.stroke();
+    ctx.restore();
+  };
+
+  /* shaded relief, so the structure reads as structure */
+  function reliefMap(canvasId, w, h) {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < Z.length; i++) { lo = Math.min(lo, Z[i]); hi = Math.max(hi, Z[i]); }
+    const rng = Math.max(hi - lo, 1e-6);
+    return mapFrame(canvasId, w, h, (ctx, R) => {
+      imageInto(ctx, R, (ix, iy) => {
+        const i = iy * NG + ix;
+        const gx = (at(Z, ix + 1, iy) - at(Z, ix - 1, iy)) / (2 * BIN);
+        const gy = (at(Z, ix, iy + 1) - at(Z, ix, iy - 1)) / (2 * BIN);
+        // light from the north-west
+        const shade = clamp(0.5 + 2.2 * (0.7 * gx - 0.7 * gy), 0, 1);
+        const base = (Z[i] - lo) / rng;
+        return 0.55 * base + 0.45 * shade;
+      }, (u) => {
+        const c = ATTR.MAPS.coherence(clamp(u, 0, 1));
+        return c;
+      });
+    }, markPoint);
+  }
+
+  /* The difference stencil clamps at the edge of the grid, which invents a
+     large second derivative all round the rim. Those values are an artifact of
+     the model, not of curvature, so every statistic ignores a margin. */
+  const kRange = (arr) => {
+    let m = 1e-9;
+    for (let iy = EDGE; iy < NG - EDGE; iy++) {
+      for (let ix = EDGE; ix < NG - EDGE; ix++) m = Math.max(m, Math.abs(arr[iy * NG + ix]));
+    }
+    return m;
+  };
+  function curvMap(canvasId, arr, w, h, lim, extras, label) {
+    const L = lim || kRange(arr);
+    mapFrame(canvasId, w, h, (ctx, R) => {
+      imageInto(ctx, R, (ix, iy) => arr[iy * NG + ix] * KM / (L * KM),
+        (u) => ATTR.MAPS.dip(-clamp(u, -1, 1)));
+    }, extras || markPoint, (ctx, R) => {
+      colorbar(ctx, R, (u) => ATTR.MAPS.dip(-(2 * u - 1)),
+        '\u2212' + (L * KM).toFixed(2) + '  syncline',
+        'anticline  +' + (L * KM).toFixed(2), (label || '1/km') + ' \u00b7 0');
+    });
+    return L;
+  }
+
+  /* ------------------------------- step 1 ------------------------------ */
+
+  /* The textbook picture, drawn rather than described: a folded bed with the
+     surface normal along it, the fitted circle at the crest, and the three
+     places curvature takes its characteristic values. */
+  /* The textbook picture. Kept deliberately plain: one wavelength of fold, the
+     fitted circle at the crest sized to the real radius of that fold, and the
+     three labels placed in the clear rather than on top of the curve. */
+  function drawCartoon() {
+    const el = $('cCart');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el);
+    const h = clamp(Math.round(w * 0.34), 250, 330);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+
+    const R = { x: 60, y: 52, w: w - 120, h: h - 118 };
+    const A = R.h * 0.34;                 // fold amplitude on screen
+    const L = R.w / 2;                    // one wavelength across half the panel
+    const mid = R.y + R.h * 0.5;
+    const yOf = (x) => mid - A * Math.sin(2 * Math.PI * (x - R.x) / L);
+
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let x = R.x; x <= R.x + R.w; x += 2) {
+      const y = yOf(x); x === R.x ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    const xc = R.x + L / 4, yc = yOf(xc);            // first crest
+    const xt = R.x + 3 * L / 4, yt = yOf(xt);        // first trough
+    const xz = R.x + L / 2, yz = yOf(xz);            // steepest, between them
+
+    // the osculating circle at the crest: radius L^2 / (4 pi^2 A)
+    const rad = (L * L) / (4 * Math.PI * Math.PI * A);
+    ctx.save();
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = CRIM; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(xc, yc + rad, rad, 0, 6.2832); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(xc, yc); ctx.lineTo(xc, yc + rad); ctx.stroke();
+    ctx.fillStyle = CRIM;
+    ctx.beginPath(); ctx.arc(xc, yc + rad, 3.4, 0, 6.2832); ctx.fill();
+    ctx.font = '600 12px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('r', xc + 7, yc + rad / 2);
+    ctx.restore();
+
+    // small markers where the three named things happen
+    const dot = (x, y, col) => {
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.restore();
+    };
+    dot(xc, yc, TEAL); dot(xt, yt, TEAL); dot(xz, yz, SLATE);
+
+    /* Labels, each anchored to its own feature and to a different height, so
+       none of them lands on another. The middle one is worded carefully: the
+       bed is at its steepest there, and its curvature is nonetheless zero,
+       because it is momentarily straight rather than momentarily level. */
+    SEIS.tag(ctx, xc - 62, yc - 26, 'anticline \u00b7 k positive', TEAL);
+    // kept clear of the fitted circle, which reaches to xc + rad
+    SEIS.tag(ctx, Math.max(xz - 20, xc + rad + 14), yz + 32, 'straight here, so k = 0', SLATE);
+    SEIS.tag(ctx, xt - 60, yt + 26, 'syncline \u00b7 k negative', TEAL);
+    SEIS.tag(ctx, R.x, h - 14,
+      'k = 1 / r \u00b7 a plane has k = 0 however steeply it dips', CRIM);
+  }
+
+
+  /* A synthetic seismic line down the profile, so the module starts from
+     something a beginner recognizes rather than from a depth curve. */
+  const SN = NG, ST = 190, SDT = 0.002, SVEL = 3000;
+  function buildLine() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: 30 });
+    const rnd = SEIS.mulberry32(31);
+    const beds = [];
+    for (let d = -60; d <= 60; d += 18) {
+      beds.push({ d, r: (rnd() < 0.5 ? -1 : 1) * (0.05 + rnd() * 0.06) });
+    }
+    const f = new Float32Array(SN * ST);
+    for (let ix = 0; ix < SN; ix++) {
+      // depth to two-way time, then to samples
+      const t0 = 90 + (Z[S.py * NG + ix] * 2 / SVEL) * 1000 / (SDT * 1000);
+      f.set(SEIS.traceFromSpikes(
+        beds.map((b) => ({ t: (t0 + b.d) * SDT, r: b.r })), 0, SDT, ST, wav), ix * ST);
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    return { f, pk };
+  }
+
+  // semblance between neighboring traces, steered along the local dip
+  function lineCoherence(L) {
+    const half = 2, kHalf = 8, J = 2 * half + 1, K = 2 * kHalf + 1;
+    const buf = new Float64Array(J * K);
+    const out = new Float32Array(SN);
+    for (let ix = 0; ix < SN; ix++) {
+      const dzdx = FIELD.p[S.py * NG + ix];
+      const pSamp = (dzdx * 2 / SVEL) * 1000 / (SDT * 1000) * (BIN / 1);
+      const t0 = Math.round(90 + (Z[S.py * NG + ix] * 2 / SVEL) * 1000 / (SDT * 1000));
+      ATTR.gatherAlongDip(L.f, SN, ST, ix, clamp(t0, kHalf, ST - kHalf - 1),
+        pSamp, half, kHalf, buf);
+      out[ix] = ATTR.semblance(buf, J, K);
+    }
+    return out;
+  }
+
+  function drawStep1() {
+    const w = pw($('c1'));
+    const h = clamp(Math.round(w * 0.52), 340, 470);
+    const ctx = SEIS.fitCanvas($('c1'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const gap = 14;
+    const ph = (h - M.t - M.b - 2 * gap) / 3;
+    const rects = [0, 1, 2].map((i) => ({
+      x: M.l, y: M.t + i * (ph + gap), w: w - M.l - M.r, h: ph,
+    }));
+    const coh = lineCoherence(buildLine());
+    const zs = [], ds = [], ks = [];
+    for (let ix = 0; ix < NG; ix++) {
+      const i = S.py * NG + ix;
+      ds.push(Math.atan(FIELD.p[i]) / DEG);
+      zs.push(coh[ix]);
+      ks.push(FIELD.k1[i] * KM);
+    }
+    /* Fixed scales. If the axis rescales as you drag a slider, the curve
+       stays the same size on screen and the change you are looking for is the
+       one thing you cannot see. */
+    const FIXED = [[-26, 26], [0, 1.04], [-2.6, 2.6]];   // dip, coherence, curvature
+    const titles = ['1 \u00b7 dip (degrees) \u2014 which way the bed is heading',
+                    '2 \u00b7 coherence \u2014 finds the break, ignores the fold',
+                    '3 \u00b7 curvature (1/km) \u2014 how fast the dip is changing'];
+    const cols = [TEAL, SLATE, CRIM];
+    [ds, zs, ks].forEach((arr, n) => {
+      const R = rects[n];
+      const [lo, hi] = FIXED[n];
+      const X = (ix) => R.x + (ix / (NG - 1)) * R.w;
+      const Y = (v) => R.y + R.h - ((v - lo) / (hi - lo)) * R.h;
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      if (lo < 0 && hi > 0) {
+        SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.3)', [4, 4], 1);
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+      ctx.strokeStyle = cols[n]; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      arr.forEach((v, ix) => { const x = X(ix), y = Y(v); ix ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke();
+      ctx.restore();
+      if (S.flt > 0) {
+        const fx = R.x + (FAULTX / (NG - 1)) * R.w;
+        SEIS.dashedLine(ctx, fx, R.y, fx, R.y + R.h, 'rgba(132,22,23,.5)', [4, 4], 1.2);
+      }
+      SEIS.frame(ctx, R);
+      SEIS.axisLeft(ctx, R, lo, hi, null, (v) => v.toFixed(n === 0 ? 1 : 2),
+        { flip: true, ticks: 3 });
+      SEIS.tag(ctx, R.x + 8, R.y + 12, titles[n], cols[n]);
+      if (n === 2) {
+        SEIS.axisBottom(ctx, R, 0, (NG - 1) * BIN / 1000, 'east (km)',
+          (v) => v.toFixed(1), { ticks: 5 });
+      }
+    });
+
+    // where the crest, the trough and the steepest point are
+    // measured on the fold, away from the fault, which is a far sharper bend
+    const offFault = (ix) => Math.abs(ix - FAULTX) > FAULTW * 2.5;
+    let iCrest = EDGE, iTrough = EDGE, iSteep = EDGE, iFault = FAULTX;
+    for (let ix = EDGE; ix < NG - EDGE; ix++) {
+      if (!offFault(ix)) continue;
+      if (ks[ix] > ks[iCrest]) iCrest = ix;
+      if (ks[ix] < ks[iTrough]) iTrough = ix;
+      if (Math.abs(ds[ix]) > Math.abs(ds[iSteep])) iSteep = ix;
+    }
+    for (let ix = FAULTX - FAULTW * 2; ix <= FAULTX + FAULTW * 2; ix++) {
+      if (ix > 0 && ix < NG && Math.abs(ks[ix]) > Math.abs(ks[iFault])) iFault = ix;
+    }
+    let cohMin = 1;
+    for (let ix = EDGE; ix < NG - EDGE; ix++) cohMin = Math.min(cohMin, zs[ix]);
+    const rad = Math.abs(ks[iCrest]) > 1e-6 ? (1 / Math.abs(ks[iCrest])) : Infinity;
+    $('s1a').textContent = ks[iCrest].toFixed(3) + ' km⁻¹' +
+      (isFinite(rad) ? '   (a circle of radius ' + rad.toFixed(2) + ' km)' : '');
+    $('s1b').textContent = ks[iTrough].toFixed(3) + ' km⁻¹';
+    $('s1e').textContent = cohMin.toFixed(3) + ' at the fault';
+    $('s1c').textContent = Math.abs(ds[iSteep]).toFixed(2) + '° at ' +
+      (iSteep * BIN / 1000).toFixed(2) + ' km';
+    $('s1d').textContent = S.amp === 0
+      ? 'A flat reflector has zero curvature everywhere, however you tilt it.'
+      : 'On the fold, curvature is ' + Math.abs(ks[iSteep]).toFixed(3) +
+        ' km⁻¹ where the bed is steepest and ' + Math.abs(ks[iCrest]).toFixed(3) +
+        ' km⁻¹ at the crest. Steep is not the same as curved.' +
+        (S.flt > 0 ? ' At the fault curvature reaches ' + Math.abs(ks[iFault]).toFixed(2) +
+          ' km⁻¹, because a fault is a very sharp bend as well as a break.' : '');
+  }
+
+  /* ------------------------------- step 2 ------------------------------ */
+
+  function drawStep2() {
+    const w = rowWidth('row2', 2);
+    const h = clamp(Math.round(w * 0.86), 260, 360);
+    // use the rectangle the map actually drew into, or the line and the marker
+    // land somewhere the picture is not
+    const R = reliefMap('c2map', w, h);
+    const ctx = $('c2map').getContext('2d');
+    const X = (ix) => R.x + ((ix + 0.5) / NG) * R.w;
+    const Y = (iy) => R.y + R.h - ((iy + 0.5) / NG) * R.h;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    const a = S.az * DEG, L = 400;
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(X(S.px - L * Math.cos(a)), Y(S.py - L * Math.sin(a)));
+    ctx.lineTo(X(S.px + L * Math.cos(a)), Y(S.py + L * Math.sin(a)));
+    ctx.stroke();
+    ctx.restore();
+
+    // curvature against azimuth
+    const i = S.py * NG + S.px;
+    const c2 = SEIS.fitCanvas($('c2curve'), w, h);
+    c2.clearRect(0, 0, w, h);
+    const R2 = { x: 58, y: 14, w: w - 72, h: h - 14 - 44 };
+    let lim = Math.max(Math.abs(FIELD.k1[i]), Math.abs(FIELD.k2[i])) * KM * 1.25;
+    lim = Math.max(lim, 1e-3);
+    const AX = (d) => R2.x + (d / 180) * R2.w;
+    const AY = (v) => R2.y + R2.h - ((v + lim) / (2 * lim)) * R2.h;
+    SEIS.axisLeft(c2, R2, -lim, lim, 'curvature (1/km)', (v) => v.toFixed(2),
+      { flip: true, grid: true, ticks: 5 });
+    SEIS.dashedLine(c2, R2.x, AY(0), R2.x + R2.w, AY(0), 'rgba(22,25,28,.35)', [4, 4], 1);
+    c2.save();
+    c2.beginPath(); c2.rect(R2.x, R2.y, R2.w, R2.h); c2.clip();
+    c2.strokeStyle = CRIM; c2.lineWidth = 2.2;
+    c2.beginPath();
+    for (let d = 0; d <= 180; d += 2) {
+      const y = AY(apparentK(i, d) * KM);
+      d === 0 ? c2.moveTo(AX(d), y) : c2.lineTo(AX(d), y);
+    }
+    c2.stroke();
+    c2.strokeStyle = INK; c2.lineWidth = 1.4;
+    c2.beginPath(); c2.moveTo(AX(S.az), R2.y); c2.lineTo(AX(S.az), R2.y + R2.h); c2.stroke();
+    c2.fillStyle = INK;
+    c2.beginPath(); c2.arc(AX(S.az), AY(apparentK(i, S.az) * KM), 4, 0, 6.2832); c2.fill();
+    c2.restore();
+    SEIS.frame(c2, R2);
+    SEIS.axisBottom(c2, R2, 0, 180, 'profile azimuth (degrees)', (v) => v.toFixed(0), { ticks: 7 });
+
+    const k1 = FIELD.k1[i] * KM, k2 = FIELD.k2[i] * KM;
+    $('s2a').textContent = (apparentK(i, S.az) * KM).toFixed(3) + ' km⁻¹';
+    $('s2b').textContent = k1.toFixed(3) + ' km⁻¹';
+    $('s2c').textContent = k2.toFixed(3) + ' km⁻¹';
+    $('s2d').textContent = ((FIELD.strike[i] + 90 + 180) % 180 - 90).toFixed(0) + '°';
+    $('s2e').textContent = (k1 > 0 && k2 < 0)
+      ? 'k₁ is positive and k₂ negative, so this point is a saddle: it curves up one way and down the other.'
+      : (k1 > 0 && k2 > 0)
+        ? 'Both principal curvatures are positive, so the surface is convex here — a dome or a ridge.'
+        : (k1 < 0 && k2 < 0)
+          ? 'Both are negative, so the surface is concave here — a bowl or a valley.'
+          : 'Both are close to zero, so this point is very nearly planar.';
+  }
+
+  /* ------------------------------- step 3 ------------------------------ */
+
+  function drawStep3() {
+    const w = rowWidth('row3', 3);
+    const h = clamp(Math.round(w * 0.94), 240, 330) + 52;
+    const lim = Math.max(kRange(FIELD.k1), kRange(FIELD.k2));
+    curvMap('c3k1', FIELD.k1, w, h, lim);
+    curvMap('c3k2', FIELD.k2, w, h, lim);
+    mapFrame('c3st', w, h, (ctx, R) => {
+      imageInto(ctx, R, (ix, iy) => {
+        const i = iy * NG + ix;
+        const mag = Math.min(1, Math.abs(FIELD.k2[i]) / (lim * 0.5));
+        return { s: (FIELD.strike[i] + 90) / 180, m: mag };
+      }, (v) => {
+        const col = (ATTR.MAPS.azimuth || ATTR.MAPS.dip)(v.s);
+        // pale where there is no curvature to give the strike meaning
+        return [Math.round(255 - (255 - col[0]) * v.m),
+                Math.round(255 - (255 - col[1]) * v.m),
+                Math.round(255 - (255 - col[2]) * v.m)];
+      });
+    }, markPoint, (ctx, R) => {
+      colorbar(ctx, R, (u) => (ATTR.MAPS.azimuth || ATTR.MAPS.dip)(u),
+        '\u221290\u00b0  E\u2013W', 'E\u2013W  +90\u00b0', 'lineament strike \u00b7 N\u2013S 0\u00b0');
+    });
+
+    const i = S.py * NG + S.px;
+    $('s3a').textContent = (kRange(FIELD.k1) * KM).toFixed(3) + ' km⁻¹';
+    $('s3b').textContent = (-kRange(FIELD.k2) * KM).toFixed(3) + ' km⁻¹';
+    $('s3c').textContent = 'k₁ ' + (FIELD.k1[i] * KM).toFixed(3) +
+      ' , k₂ ' + (FIELD.k2[i] * KM).toFixed(3) + ' km⁻¹';
+    $('s3d').textContent = 'Anticlines are bright on k₁ and quiet on k₂; synclines the other way round. ' +
+      'A feature bright on both is a saddle, and a feature bright on neither is planar however steeply it ' +
+      'dips.';
+  }
+
+  /* ------------------------------- step 4 ------------------------------ */
+
+  /* The same fold twice, flat and tilted. k_pos is built from the second
+     derivatives alone, which a tilt does not change, so it reads the same on
+     both sides. k₁ fits a circle to the bed itself, and the tilted bed is
+     longer than its map projection, so k₁ comes out smaller. */
+  function drawCart4() {
+    const el = $('cCart4');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el);
+    const h = clamp(Math.round(w * 0.32), 220, 290);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+    const halfW = (w - 80) / 2;
+
+    [0, 1].forEach((side) => {
+      const R = { x: 32 + side * (halfW + 16), y: 54, w: halfW, h: h - 118 };
+      const A = R.h * 0.20;
+      const L = R.w * 0.62;
+      const tiltRise = side ? R.h * 0.40 : 0;      // the right-hand fold sits on a tilt
+      const mid = R.y + R.h * (side ? 0.34 : 0.52);
+      const yOf = (x) => mid - A * Math.sin(2 * Math.PI * (x - R.x) / L)
+        + tiltRise * ((x - R.x) / R.w);
+
+      ctx.save();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.8; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let x = R.x; x <= R.x + R.w; x += 2) {
+        const y = yOf(x); x === R.x ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+
+      // the crest of the fold, which is the same fold on both sides
+      const xc = R.x + L / 4, yc = yOf(xc);
+      const rad = (L * L) / (4 * Math.PI * Math.PI * A);
+      const m = tiltRise / R.w, hyp = Math.hypot(1, m);
+      // the circle k1 fits: sits normal to the bed, so it leans with the tilt
+      ctx.save();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = CRIM; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.arc(xc + rad * (m / hyp), yc + rad * (1 / hyp), rad, 0, 6.2832);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      // the vertical direction k_pos measures against, which does not lean
+      ctx.save();
+      ctx.strokeStyle = TEAL; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(xc, yc); ctx.lineTo(xc, yc + rad * 0.62); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xc, yc + rad * 0.62); ctx.lineTo(xc - 4, yc + rad * 0.62 - 7);
+      ctx.lineTo(xc + 4, yc + rad * 0.62 - 7); ctx.closePath(); ctx.fillStyle = TEAL; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(xc, yc, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      SEIS.tag(ctx, R.x, R.y - 30, side ? 'the same fold, on a tilt' : 'flat-lying', INK);
+      SEIS.tag(ctx, R.x, h - 34,
+        side ? 'k_pos unchanged \u00b7 k\u2081 smaller' : 'k\u2081 = k_pos', side ? CRIM : SLATE);
+    });
+
+    SEIS.tag(ctx, 32, h - 13,
+      'crimson: the circle k\u2081 fits to the bed \u00b7 teal: the vertical k_pos measures against',
+      SLATE);
+  }
+
+  function drawStep4() {
+    drawCart4();
+    const w = rowWidth('row4', 3);
+    const h = clamp(Math.round(w * 0.94), 230, 320) + 52;
+    const lim = Math.max(kRange(FIELD.k1), kRange(FIELD.kpos));
+    curvMap('c4k1', FIELD.k1, w, h, lim);
+    curvMap('c4kp', FIELD.kpos, w, h, lim);
+    const diff = new Float32Array(NG * NG);
+    for (let i = 0; i < diff.length; i++) diff[i] = FIELD.kpos[i] - FIELD.k1[i];
+    curvMap('c4df', diff, w, h, Math.max(kRange(diff), lim * 0.02));
+
+    // how the two separate as the regional dip grows
+    const wc = pw($('c4curve')), hc = 230;
+    const ctx = SEIS.fitCanvas($('c4curve'), wc, hc);
+    ctx.clearRect(0, 0, wc, hc);
+    const R = { x: 58, y: 14, w: wc - 72, h: hc - 14 - 44 };
+    const pts = RATIO;
+    let top = 1.05;
+    pts.forEach((d) => { top = Math.max(top, d.ratio * 1.1); });
+    const X = (d) => R.x + (d / 25) * R.w;
+    const Y = (v) => R.y + R.h - ((v - 0.9) / (top - 0.9)) * R.h;
+    SEIS.axisLeft(ctx, R, 0.9, top, 'k_pos ÷ k₁', (v) => v.toFixed(2),
+      { flip: true, grid: true, ticks: 4 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    pts.forEach((d, n) => { const x = X(d.reg), y = Y(d.ratio); n ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+    ctx.fillStyle = CRIM;
+    pts.forEach((d) => { ctx.beginPath(); ctx.arc(X(d.reg), Y(d.ratio), 2.8, 0, 6.2832); ctx.fill(); });
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(S.reg), R.y); ctx.lineTo(X(S.reg), R.y + R.h); ctx.stroke();
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, 25, 'regional dip (degrees)', (v) => v.toFixed(0), { ticks: 6 });
+
+    const a = crestValues();
+    $('s4a').textContent = S.reg + '°';
+    $('s4b').textContent = (a.k1 * KM).toFixed(3) + ' km⁻¹';
+    $('s4c').textContent = (a.kpos * KM).toFixed(3) + ' km⁻¹';
+    $('s4d').textContent = (a.kpos / Math.max(a.k1, 1e-9)).toFixed(2) + ' ×';
+    $('s4e').textContent = S.reg < 2
+      ? 'With the structure nearly flat the two agree, which is why the difference goes unnoticed on gentle surveys.'
+      : 'k_pos now reads ' + ((a.kpos / Math.max(a.k1, 1e-9) - 1) * 100).toFixed(0) +
+        '% high. The fold has not changed; k\u2081 has fallen because the bed is now dipping.';
+  }
+
+  /* The strongest anticline, measured both ways at the SAME sample.
+     Measured on the fold: the fault is a far sharper bend and would otherwise
+     be the answer to every question about the strongest anticline.
+
+     The crest is located on k_pos rather than on k₁, and that choice matters.
+     k_pos is built from second derivatives alone, so adding a regional tilt
+     cannot move it — which is exactly the claim step 4 is making. Locating on
+     k₁ instead lets the sample point migrate off the crest as the tilt grows,
+     and k_pos then appears to fall by about a tenth for no physical reason,
+     quietly contradicting the step. */
+  function crestOf(f) {
+    let best = -Infinity, bi = 0;
+    for (let iy = EDGE; iy < NG - EDGE; iy++) {
+      for (let ix = EDGE; ix < NG - EDGE; ix++) {
+        if (Math.abs(ix - FAULTX) <= FAULTW * 3) continue;
+        const i = iy * NG + ix;
+        if (f.kpos[i] > best) { best = f.kpos[i]; bi = i; }
+      }
+    }
+    return { k1: f.k1[bi], kpos: f.kpos[bi], i: bi };
+  }
+  const crestValues = () => crestOf(FIELD);
+
+  let RATIO = [];
+  function buildRatioCurve() {
+    const keep = S.reg;
+    RATIO = [];
+    for (let d = 0; d <= 25; d += 2.5) {
+      S.reg = d; buildSurface();
+      const c = crestOf(computeCurvature(S.smooth, 0));
+      RATIO.push({ reg: d, ratio: c.kpos / Math.max(c.k1, 1e-9) });
+    }
+    S.reg = keep; buildSurface();
+  }
+
+  /* ------------------------------- step 5 ------------------------------ */
+
+  let LONG = null;
+  function drawStep5() {
+    const w = rowWidth('row5', 2);
+    const h = clamp(Math.round(w * 0.86), 250, 340);
+    const lim = Math.max(kRange(FIELD.k1), kRange(LONG.k1));
+    curvMap('c5a', FIELD.k1, w, h, lim);
+    curvMap('c5b', LONG.k1, w, h, lim);
+
+    const wc = pw($('c5c')), hc = 230;
+    const ctx = SEIS.fitCanvas($('c5c'), wc, hc);
+    ctx.clearRect(0, 0, wc, hc);
+    const R = { x: 58, y: 14, w: wc - 72, h: hc - 14 - 44 };
+    let top = 1e-6;
+    OPCURVE.forEach((d) => { top = Math.max(top, d.rms * KM); });
+    top *= 1.15;
+    const X = (L) => R.x + ((L - 1) / 14) * R.w;
+    const Y = (v) => R.y + R.h - (v / top) * R.h;
+    SEIS.axisLeft(ctx, R, 0, top, 'typical |k₁| (1/km)', (v) => v.toFixed(2),
+      { flip: true, grid: true, ticks: 4 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    OPCURVE.forEach((d, n) => { const x = X(d.len), y = Y(d.rms * KM); n ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    ctx.stroke();
+    ctx.fillStyle = CRIM;
+    OPCURVE.forEach((d) => { ctx.beginPath(); ctx.arc(X(d.len), Y(d.rms * KM), 2.8, 0, 6.2832); ctx.fill(); });
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(S.smooth), R.y); ctx.lineTo(X(S.smooth), R.y + R.h); ctx.stroke();
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 1, 15, 'operator length (traces)', (v) => v.toFixed(0), { ticks: 8 });
+
+    const now = rms(FIELD.k1) * KM, lng = rms(LONG.k1) * KM;
+    $('s5a').textContent = S.smooth + ' traces  (' + (S.smooth * BIN) + ' m)';
+    $('s5b').textContent = now.toFixed(3) + ' km⁻¹';
+    $('s5c').textContent = lng.toFixed(3) + ' km⁻¹';
+    $('s5d').textContent = (now / Math.max(lng, 1e-9)).toFixed(1) + ' ×';
+    $('s5e').textContent = S.rough === 0 && S.noise === 0
+      ? 'With a smooth surface and no noise the operator length changes little. Add texture or noise in the header to see it bite.'
+      : S.smooth <= 3
+        ? 'A short operator: you are seeing the fine fabric, and whatever noise came with it.'
+        : 'A long operator: the fine detail has gone and what is left is the broad structure.';
+  }
+
+  const rms = (arr) => {
+    let s = 0, n = 0;
+    for (let iy = EDGE; iy < NG - EDGE; iy++) {
+      for (let ix = EDGE; ix < NG - EDGE; ix++) {
+        const v = arr[iy * NG + ix]; s += v * v; n++;
+      }
+    }
+    return Math.sqrt(s / Math.max(n, 1));
+  };
+
+  let OPCURVE = [];
+  function buildOpCurve() {
+    OPCURVE = [];
+    for (let L = 1; L <= 15; L += 2) {
+      OPCURVE.push({ len: L, rms: rms(computeCurvature(L, S.noise).k1) });
+    }
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  function recompute() {
+    buildSurface();
+    FIELD = computeCurvature(S.smooth, S.noise);
+    LONG = computeCurvature(15, S.noise);
+  }
+
+  function syncLabels() {
+    $('ampV').textContent = S.amp === 0 ? 'flat' : S.amp + ' m';
+    $('waveV').textContent = S.wave + ' m';
+    $('regV').textContent = S.reg + '°';
+    $('fltV').textContent = S.flt === 0 ? 'none' : S.flt + ' m';
+    $('roughV').textContent = S.rough === 0 ? 'none' : S.rough + '%';
+    $('noiseV').textContent = S.noise === 0 ? 'none' : S.noise + '%';
+    $('smoothV').textContent = S.smooth + (S.smooth === 1 ? ' trace' : ' traces');
+    $('azV').textContent = S.az + '°';
+    ['amp', 'wave', 'reg', 'flt', 'rough', 'noise', 'smooth'].forEach((k) => {
+      const el = $(k);
+      if (el && parseFloat(el.value) !== S[k]) el.value = S[k];
+    });
+    if ($('az') && parseFloat($('az').value) !== S.az) $('az').value = S.az;
+  }
+
+  /* The header holds the seismic itself rather than a map, because a vertical
+     section is what an interpreter actually looks at, and because every curve
+     in step 1 sits directly beneath it and lines up with it trace for trace. */
+  function drawHeader() {
+    const el = $('cMap');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el);
+    const h = clamp(Math.round(w * 0.42), 180, 250);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    const L = buildLine();
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.drawVarDensity(ctx, L.f, SN, ST, R, { cmap: SEIS.COLORMAPS.gray, clip: L.pk * 0.8 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    if (S.flt > 0) {
+      const fx = R.x + (FAULTX / (SN - 1)) * R.w;
+      SEIS.dashedLine(ctx, fx, R.y, fx, R.y + R.h, 'rgba(132,22,23,.85)', [5, 4], 1.7);
+    }
+    const px = R.x + (S.px / (SN - 1)) * R.w;
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(px, R.y); ctx.lineTo(px, R.y + R.h); ctx.stroke();
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (ST - 1) * SDT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 3 });
+    SEIS.axisBottom(ctx, R, 0, (SN - 1) * BIN / 1000, 'east (km)', (v) => v.toFixed(1), { ticks: 5 });
+    if (S.flt > 0) {
+      SEIS.tag(ctx, clamp(R.x + (FAULTX / (SN - 1)) * R.w + 7, R.x, R.x + R.w - 44),
+        R.y + R.h - 16, 'fault', CRIM);
+    }
+    SEIS.tag(ctx, clamp(px - 30, R.x + 2, R.x + R.w - 78), R.y + 12, 'this point', TEAL);
+  }
+
+  function drawAll() {
+    syncLabels();
+    if (!$('p1').hidden || !$('p2').hidden || !$('p3').hidden
+        || !$('p4').hidden || !$('p5').hidden) drawHeader();
+    if (visible('p1')) { drawCartoon(); drawStep1(); }
+    if (visible('p2')) drawStep2();
+    if (visible('p3')) drawStep3();
+    if (visible('p4')) drawStep4();
+    if (visible('p5')) drawStep5();
+  }
+
+  const PANES = ['p1', 'p2', 'p3', 'p4', 'p5', 'pw', 'pe', 'pk', 'pm'];
+  const STEPNAMES = {
+    p1: 'From dip', p2: 'Direction', p3: 'k₁ and k₂',
+    p4: 'k_pos', p5: 'Wavelength', pw: 'Why it matters',
+    pe: 'Exercises', pk: 'Key points', pm: 'Method',
+  };
+
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 5 ? 'step ' + (i + 1) + ' of 5' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = (id === 'pw' || id === 'pe' || id === 'pk' || id === 'pm');
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let heavy = null;
+  document.addEventListener('input', (ev) => {
+    const key = ev.target && ev.target.dataset && ev.target.dataset.key;
+    if (!key) return;
+    S[key] = parseFloat(ev.target.value);
+    recompute();
+    syncLabels(); drawAll(); saveState();
+    clearTimeout(heavy);
+    heavy = setTimeout(() => {
+      if (key === 'reg' || key === 'amp' || key === 'wave') buildRatioCurve();
+      if (key !== 'reg') buildOpCurve();
+      recompute();
+      if (visible('p4')) drawStep4();
+      if (visible('p5')) drawStep5();
+    }, 140);
+  });
+  $('az').addEventListener('input', () => {
+    S.az = parseFloat($('az').value);
+    syncLabels();
+    if (visible('p2')) drawStep2();
+    saveState();
+  });
+
+  /* Both maps accept a click, because the interesting question in step 2 is
+     what a saddle looks like, and you have to be able to stand on one. */
+  function attachProbe(canvasId, xOnly) {
+    const c = $(canvasId);
+    if (!c) return;
+    let down = false;
+    const go = (ev) => {
+      const r = c.getBoundingClientRect();
+      const R = { x: M.l, y: M.t, w: r.width - M.l - M.r, h: r.height - M.t - M.b };
+      const fx = (ev.clientX - r.left - R.x) / R.w;
+      const fy = 1 - (ev.clientY - r.top - R.y) / R.h;
+      S.px = clamp(Math.round(fx * NG), EDGE, NG - 1 - EDGE);
+      // the header is a vertical section, so it fixes east-west only
+      if (!xOnly) S.py = clamp(Math.round(fy * NG), EDGE, NG - 1 - EDGE);
+      drawAll(); saveState();
+    };
+    c.addEventListener('pointerdown', (e) => {
+      down = true; if (c.setPointerCapture) c.setPointerCapture(e.pointerId);
+      e.preventDefault(); go(e);
+    });
+    c.addEventListener('pointermove', (e) => { if (down) go(e); });
+    c.addEventListener('pointerup', () => { down = false; });
+    c.addEventListener('pointercancel', () => { down = false; });
+  }
+  attachProbe('cMap', true);
+  ['c2map', 'c3k1', 'c3k2', 'c3st', 'c4k1', 'c4kp', 'c4df', 'c5a', 'c5b']
+    .forEach((q) => attachProbe(q));
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  recompute();
+  buildRatioCurve();
+  buildOpCurve();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

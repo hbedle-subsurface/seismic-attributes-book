@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuning in map view — What Can You REALLY See in Seismic?</title>
+<meta name="description" content="A sand thinning updip onto a salt dome, turned into an amplitude extraction. Is the bright rim a fluid, or is it tuning?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>What can you <b>really</b> see in seismic?</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="#notes">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 07 &nbsp;·&nbsp; Tuning in map view</p>
+    <h1>Does bright mean thick — or does it mean gas?</h1>
+    <p class="sub">A minibasin sand, thinning updip as it laps onto the flank of a salt dome. Extract the
+      amplitude and a bright rim appears around the dome. That rim is the oldest question in amplitude
+      interpretation: is it hydrocarbon, or is it the bed passing through tuning thickness on its way to
+      pinching out? Both produce a bright rim. The two are distinguished by what the rim follows.</p>
+  </div>
+
+  <!-- ============================ THE IDEA FIRST =========================== -->
+  <div class="teach" style="padding-top:6px">
+    <div class="tryit">
+      <h3>Why a bright rim appears at all</h3>
+      <p style="margin-top:0;font-size:14.5px">The sand is thickest out in the basin and thins to nothing
+        against the dome. Somewhere on that flank it passes through <b>tuning thickness</b>, where the
+        reflections from its top and base line up and reinforce. That happens at one particular thickness,
+        and because thickness is laid out in rings around the dome, the bright spot is a <b>ring</b>.</p>
+      <p style="font-size:14.5px;margin-bottom:0">The rock and the fluid are the same all the way round the
+        dome. The rim is an interference effect.</p>
+    </div>
+    <div class="takeaway">
+      <h3>Why a fluid effect looks the same</h3>
+      <p style="margin-top:0;font-size:14.5px">Hydrocarbon in the same sand would <em>also</em> brighten it,
+        and it would also collect updip near the dome. Two different causes, one bright rim.</p>
+      <p style="font-size:14.5px;margin-bottom:0">The test is what the bright edge follows. A fluid
+        sits below a contact, so its limit follows a <b>structural contour</b>: a line of constant depth,
+        and it is flat. Tuning follows a <b>thickness contour</b>. With regional dip on the section those
+        two are no longer the same line, and the map shape separates them.</p>
+    </div>
+  </div>
+
+  <!-- ============================== CONTROLS ============================== -->
+  <section class="controls">
+    <div class="ctl-col">
+      <h2>The sand</h2>
+      <div class="ctl">
+        <label for="hmax">Thickness out in the basin <span class="val" id="hmaxV">55 m</span></label>
+        <input type="range" id="hmax" min="10" max="150" step="1" value="55">
+      </div>
+      <div class="ctl">
+        <label for="taper">How far it takes to thin out <span class="val" id="taperV">1800 m</span></label>
+        <input type="range" id="taper" min="300" max="4000" step="50" value="1800">
+      </div>
+      <div class="ctl">
+        <label for="pinch">Pinch-out against the salt <span class="val" id="pinchV">1100 m</span></label>
+        <input type="range" id="pinch" min="400" max="2500" step="50" value="1100">
+      </div>
+    </div>
+
+    <div class="ctl-col">
+      <h2>The structure</h2>
+      <div class="ctl">
+        <label for="relief">Dome relief <span class="val" id="reliefV">600 m</span></label>
+        <input type="range" id="relief" min="100" max="1200" step="25" value="600">
+      </div>
+      <div class="ctl">
+        <label for="dip">Regional dip <span class="val" id="dipV">34 m/km</span></label>
+        <input type="range" id="dip" min="0" max="80" step="1" value="34">
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0">
+        With no regional dip the structure is a perfect dome and the two rims coincide, which is exactly the
+        case you cannot resolve. Add dip and they separate.</p>
+    </div>
+
+    <div class="ctl-col">
+      <h2>The fluid</h2>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="What fills the sand">
+          <button type="button" id="fBrine" aria-pressed="true">Brine only</button>
+          <button type="button" id="fGas" aria-pressed="false">Gas updip</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label for="contact">Contact depth <span class="val" id="contactV">2660 m</span></label>
+        <input type="range" id="contact" min="2000" max="3200" step="10" value="2660">
+      </div>
+      <label class="check"><input type="checkbox" id="showTune"> Draw the tuning ring</label>
+      <label class="check"><input type="checkbox" id="showCon"> Draw the fluid contact</label>
+    </div>
+
+    <div class="ctl-col">
+      <h2>The data</h2>
+      <div class="ctl">
+        <label for="freq">Peak frequency <span class="val" id="freqV">25 Hz</span></label>
+        <input type="range" id="freq" min="8" max="60" step="1" value="25">
+      </div>
+      <div class="ctl">
+        <label for="vel">Sand velocity <span class="val" id="velV">2700 m/s</span></label>
+        <input type="range" id="vel" min="1800" max="4200" step="50" value="2700">
+      </div>
+      <div class="ctl">
+        <label for="cmap">Amplitude colors</label>
+        <select id="cmap">
+          <option value="viridis" selected>Viridis</option>
+          <option value="cividis">Cividis</option>
+          <option value="warm">Warm</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="units">Units</label>
+        <select id="units"><option value="m">Meters</option><option value="ft">Feet</option></select>
+      </div>
+      <button class="btn ghost small" id="copyBtn" type="button">Copy link to this setup</button>
+      <button class="btn ghost small" id="pngBtn" type="button">Save the amplitude map as PNG</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset</button>
+    </div>
+  </section>
+
+  <!-- =============================== MAPS ================================= -->
+  <section class="plot" style="margin-top:18px">
+    <div class="plot-head">
+      <h3>Three maps of the same sand</h3>
+      <span class="hint">Click any map to move the crosshair and the section line</span>
+    </div>
+    <div class="sec-row" id="mapRow">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Thickness
+          <span class="note">rings around the dome</span></p>
+        <canvas id="thkCanvas" aria-label="Map of sand thickness thinning onto the dome"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Structure
+          <span class="note">depth to the top of the sand</span></p>
+        <canvas id="strCanvas" aria-label="Structure map on the top of the sand"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> Amplitude
+          <span class="note" id="ampNote">what you would be handed</span></p>
+        <canvas id="ampCanvas" aria-label="Amplitude extraction map"></canvas>
+      </div>
+    </div>
+    <div class="legend" id="mapLegend"></div>
+  </section>
+
+  <section class="plot" style="margin-top:18px">
+    <div class="sec-row">
+      <div class="panel-col">
+        <p class="sublabel"><b>4</b> Section through the dome flank
+          <span class="note">the wedge you are really looking at</span></p>
+        <canvas id="secCanvas" aria-label="Cross-section from the dome out into the basin"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>5</b> The tuning curve behind it</p>
+        <canvas id="curveCanvas" aria-label="Amplitude against thickness"></canvas>
+      </div>
+    </div>
+    <div class="legend" id="secLegend"></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><span>Wavelength λ = V / f</span><b id="rLam">— m</b></div>
+    <div class="stat"><span>Tuning thickness</span><b id="rTune">— m</b></div>
+    <div class="stat"><span>Where the sand tunes</span><b id="rRing">—</b></div>
+    <div class="stat"><span>At the crosshair: thickness</span><b id="rThk">— m</b></div>
+    <div class="stat"><span>At the crosshair: depth</span><b id="rDep">— m</b></div>
+    <div class="stat"><span>At the crosshair: fluid</span><b id="rFlu">—</b></div>
+    <div class="stat key"><span>At the crosshair: amplitude</span><b id="rAmp">—</b></div>
+    <div class="stat wide"><span>So is the bright rim a fluid or is it tuning?</span><b id="rVerdict">—</b></div>
+  </div>
+
+  <!-- ============================== TEACHING ============================== -->
+  <div class="teach-head">
+    <button class="btn ghost small" id="popBtn" type="button">Open the exercises in a second window</button>
+    <span class="hint" id="popNote"></span>
+  </div>
+  <div class="teach" id="teach">
+    <div class="tryit">
+      <h3>Try this — and what to watch for</h3>
+      <ol>
+        <li><b>Look at the three maps before touching anything.</b> <em>The point: the amplitude map on its own supports the wrong conclusion.</em> There is no hydrocarbon anywhere in
+          the model — the sand is full of water from edge to edge — and no lines have been drawn on it yet.
+          <span class="ans">There is still a bright rim around the dome on the amplitude map. Check the bar
+            beneath it: that really is the loud end of the scale. If you had been handed only this map, the
+            rim would look like the most promising thing on it, and it is a thickness effect and nothing
+            else.</span></li>
+        <li><b>Check where the rim sits.</b> <em>The point: it proves the rim is thickness, not fluid, before any gas exists in the model.</em> Turn on the tuning ring and compare it with the bright rim.
+          <span class="ans">They are the same line. The rim traces the contour where the sand passes through
+            tuning thickness, which is a thickness contour, so it closes in a ring around the dome
+            regardless of which way the structure dips.</span></li>
+        <li><b>Now put gas in it.</b> <em>The point: now there are two bright things on one map, and you have to tell them apart.</em> Switch to gas updip and watch panel 3 change.
+          <span class="ans">A second bright area appears, and this one is cut off along a straight edge —
+            the fluid contact. Because there is regional dip, that edge runs across the thickness rings
+            rather than following them.</span></li>
+        <li><b>Learn the test.</b> <em>The point: this is the check behind the phrase "conformable to structure", and it is the most useful thing on this page.</em> Compare the shape of the bright rim with panel 1 and then with panel 2.
+          <span class="ans">Tuning follows a thickness contour. A fluid follows a structural contour and
+            stops at a flat, level edge — the flat spot. When somebody says an amplitude anomaly is
+            "conformable to structure", this is the check they have done.</span></li>
+        <li><b>Take the dip out.</b> <em>The point: it shows you the case the map genuinely cannot settle, so you know when to stop arguing and go and get more data.</em> Set regional dip to zero with gas still in.
+          <span class="ans">The structure is now a perfect dome, so structural and thickness contours are
+            both circles and the two effects become indistinguishable on the map. This is the genuinely hard
+            case, and it is why the check needs dip, well control, or an independent attribute rather than
+            the amplitude map alone.</span></li>
+        <li><b>Move tuning instead.</b> <em>The point: it is a real test you can run on real data by reprocessing at a different bandwidth.</em> Back to brine, and sweep frequency from 12 Hz to 50 Hz.
+          <span class="ans">The bright ring migrates up the flank as tuning thickness falls. A fluid contact
+            would not move an inch, because it is set by the rocks and the pressure regime, not by your
+            bandwidth. Reprocessing at a different bandwidth and watching whether an anomaly moves is a
+            genuinely useful test.</span></li>
+        <li><b>Thin the sand until the whole thing tunes.</b> <em>The point: it is the one regime where reading amplitude as thickness is defensible.</em> Take the basinal thickness below the tuning
+          value.
+          <span class="ans">Now the ring stops being a ring: the entire sand is below tuning, so amplitude
+            rises steadily with thickness everywhere and the map looks like a thickness map. That is the one
+            regime where reading amplitude as thickness is safe, and you have to establish you are in it
+            rather than assume it.</span></li>
+      </ol>
+    </div>
+
+    <div class="takeaway">
+      <h3>If you remember nothing else</h3>
+      <ul>
+        <li><b>A bright rim around a dome is what tuning looks like in map view.</b> Beds thinning onto a
+          high must pass through tuning thickness on their way out, and that contour closes as a ring.</li>
+        <li><b>Fluid effects follow structure; tuning follows thickness.</b> If those two are not parallel,
+          the map shape distinguishes them.</li>
+        <li><b>A fluid limit is flat and it is level.</b> A tuning limit is not — it tracks whatever shape
+          the thickness happens to have.</li>
+        <li><b>Tuning moves when your bandwidth changes.</b> Contacts do not.</li>
+        <li><b>Below tuning, amplitude tracks thickness</b>, and only there is a thickness map from amplitude
+          defensible.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="notes" id="notes">
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>The sand pinches out against the salt at a fixed radius and thickens outward into the basin over the
+      taper distance you set. The top of the sand is a regional dip plus a smooth dome uplift, so structural
+      contours and thickness contours are deliberately not parallel. At every map cell the thickness becomes
+      a two-way time with the sand velocity, and the response is the top and base reflection coefficients
+      convolved with a zero-phase Ricker wavelet. Amplitude is the extremum matching the sign of the top
+      reflection, which is what a horizon-based extraction picks up. That is the wedge of module 02 evaluated
+      cell by cell, which is all a tuning artifact ever is.</p>
+    <p>Brine sand is taken as slightly softer than the surrounding shale and gas sand as considerably softer,
+      which is the usual Gulf of Mexico case and gives the familiar bright soft-top response. The contact is
+      treated as a horizontal surface, so gas is present wherever the top of the sand is shallower than the
+      contact and the sand is present at all.</p>
+    <p>Left out, and every one of them makes the real problem harder: amplitude variation with offset, which
+      is the attribute that actually resolves this question in practice; lateral change in the sand and in the
+      overburden; velocity pull-up beneath the dome; imaging problems on a steep salt flank, which are severe;
+      residual gas, which brightens almost as well as commercial gas; and any noise at all. The color maps
+      are perceptually uniform and safe for color-vision deficiency, deliberately, because rainbow scales
+      invent edges in amplitude maps that the data does not contain.</p>
+    <ul>
+      <li>Brown, A.R., 2011, <em>Interpretation of Three-Dimensional Seismic Data</em>, 7th ed.:
+        AAPG Memoir 42 / SEG Investigations in Geophysics No. 9.</li>
+      <li>Widess, M.B., 1973, How thin is a thin bed?: <em>Geophysics</em>, 38, 1176–1180.</li>
+      <li>Simm, R., and Bacon, M., 2014, <em>Seismic Amplitude: An Interpreter's Handbook</em>: Cambridge.</li>
+      <li>Rowan, M.G., Jackson, M.P.A., and Trudgill, B.D., 1999, Salt-related fault families and fault
+        welds in the northern Gulf of Mexico: <em>AAPG Bulletin</em>, 83, 1454–1484.</li>
+      <li>For anything unfamiliar, the SEG Wiki hosts Sheriff's <em>Encyclopedic Dictionary of Applied
+        Geophysics</em> free at <a href="https://wiki.seg.org/wiki/Dictionary">wiki.seg.org/wiki/Dictionary</a>.</li>
+    </ul>
+  </details>
+
+  <section class="nextup">
+    <p class="eyebrow">Next up — the last one</p>
+    <h3><a href="phase.html">08 · Am I picking the top of the sand, or near it?</a></h3>
+    <p>Every module so far has assumed the peak of an event sits exactly on the boundary that produced it.
+      The last one removes that assumption, rotates the wavelet, and follows the horizon as it moves away
+      from the boundary while its shape stays unchanged.</p>
+    <a class="btn" href="phase.html">Open module 08 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager">
+    <a class="btn ghost" href="mapres.html">← Resolution in map view</a>
+    <a class="btn" href="phase.html">Next: phase, polarity &amp; well ties →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:46ch">
+        <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma,
+          with the <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+        <p>To cite: H. Bedle and A. Moreno-Ward, 2026, <i>What Can You REALLY See in Seismic? A Set of
+          Browser-Based Interactive Modules for Teaching Seismic Resolution</i>: SSRN working paper,
+          University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to
+          use, adapt and share, including in teaching, provided the source is credited and any adaptation
+          is released under the same license. If you use it in a course or a talk, a credit line and a
+          link back are all that is asked.</p>
+        <p>Nothing you do in this module leaves your browser. The only thing recorded is that
+          the page was opened, so that the university can see these are being used &mdash; no cookie, no
+          account, nothing about you.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/seismic.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DEF = {
+    hmax: 55, taper: 1800, pinch: 1100,
+    relief: 600, dip: 34, fluid: 'brine', contact: 2660,
+    f: 25, v: 2700, cmap: 'viridis', tune: false, con: false,
+    units: 'm', px: 0.62, py: 0.50,
+  };
+  let S = SEIS.readState(DEF);
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const CRIMSON = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', OCHRE = '#8A6D1F';
+
+  const XD = 7000, YD = 4600;          // map extent, meters
+  const XC = 2500, YC = YD / 2;        // where the salt sits
+  const RD = 1500;                     // how wide the dome's uplift is
+  const ZREF = 2600;                   // regional depth at the dome center
+  const NXM = 190, NYM = 125, NLUT = 400;
+
+  // shale over sand. Brine sand is a little softer than the shale; gas sand is a
+  // lot softer, which is the usual Gulf of Mexico bright soft-top response.
+  const ROCK = {
+    brine: { r1: -0.055, r2: 0.055 },
+    gas:   { r1: -0.200, r2: 0.200 },
+  };
+
+  const U = () => SEIS.UNITS[S.units];
+  const uL = (m) => m * U().len;
+  const fmtL = (m, d) => uL(m).toFixed(d === undefined ? 0 : d) + ' ' + U().lab;
+
+  // The color ramps are defined here rather than pulled from the shared file.
+  // If this module is updated on its own and the shared file is not, importing
+  // them would leave every ramp undefined and every panel blank, with nothing
+  // on screen to say why. Keeping them local means the module always draws.
+  function ramp(stops) {
+    return function (u) {
+      const v = Math.max(0, Math.min(1, u)) * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(v)), f = v - i;
+      const a = stops[i], b = stops[i + 1];
+      return [Math.round(a[0] + (b[0] - a[0]) * f),
+              Math.round(a[1] + (b[1] - a[1]) * f),
+              Math.round(a[2] + (b[2] - a[2]) * f)];
+    };
+  }
+  // green: how much sand there is
+  const THICK_MAP = ramp([
+    [250,253,246],[215,238,205],[168,220,175],[112,196,155],
+    [58,166,140],[24,124,120],[12,80,90],
+  ]);
+  // shallow red through cream to deep blue-purple, the structure-map
+  // convention, and safe for color-vision deficiency because the awkward pair
+  // is red against green rather than red against blue
+  const STRUCT_MAP = ramp([
+    [124,24,10],[168,60,18],[205,112,35],[232,175,95],[243,222,175],
+    [196,220,205],[120,180,200],[52,120,175],[30,66,135],[40,30,90],
+  ]);
+  const AMP_MAPS = {
+    viridis: ramp([
+      [68,1,84],[72,40,120],[62,74,137],[49,104,142],[38,130,142],
+      [31,158,137],[53,183,121],[109,205,89],[180,222,44],[253,231,37],
+    ]),
+    cividis: ramp([
+      [0,32,76],[0,67,88],[0,89,100],[62,109,105],[95,127,98],
+      [128,146,89],[165,166,76],[203,187,60],[243,209,39],[255,233,69],
+    ]),
+    warm: ramp([
+      [252,250,246],[253,231,160],[247,190,90],[233,131,60],[196,60,45],[110,16,20],
+    ]),
+  };
+  const ampMap = () => AMP_MAPS[S.cmap] || AMP_MAPS.viridis;
+
+  // A map without a scale beside it is just a pattern. Each panel carries its
+  // own bar so "bright" has a number attached to it.
+  function colorBar(ctx, rect, rampFn, lo, hi, fmtV, flip) {
+    const bw = Math.min(rect.w, 168), bx = rect.x, by = rect.y - 27, bh = 9;
+    for (let i = 0; i < bw; i++) {
+      const u = i / (bw - 1);
+      const c = rampFn(flip ? 1 - u : u);
+      ctx.fillStyle = 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      ctx.fillRect(bx + i, by, 1.3, bh);
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.45)'; ctx.lineWidth = 1;
+    ctx.strokeRect(bx + 0.5, by + 0.5, bw, bh);
+    ctx.font = '9.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = SLATE; ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';  ctx.fillText(fmtV(flip ? hi : lo), bx, by + bh + 2);
+    ctx.textAlign = 'right'; ctx.fillText(fmtV(flip ? lo : hi), bx + bw, by + bh + 2);
+    ctx.restore();
+  }
+
+  /* ------------------------------- the model --------------------------- */
+
+  const radius = (x, y) => Math.hypot(x - XC, y - YC);
+
+  // sand thins onto the salt: nothing inside the pinch-out, full thickness once
+  // it is a taper-width out into the basin
+  function thicknessAt(x, y) {
+    const r = radius(x, y);
+    if (r <= S.pinch) return 0;
+    return S.hmax * Math.min(1, (r - S.pinch) / Math.max(S.taper, 1));
+  }
+
+  // regional dip plus a smooth dome, so structure and thickness contours are
+  // deliberately not the same shape
+  function depthAt(x, y) {
+    const r = radius(x, y);
+    return ZREF + (S.dip / 1000) * (x - XC) - S.relief * Math.exp(-(r * r) / (RD * RD));
+  }
+
+  const isGas = (x, y) => S.fluid === 'gas' && thicknessAt(x, y) > 0.5 && depthAt(x, y) < S.contact;
+
+  let CACHE = {};
+
+  function compute() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: S.f });
+    const lam = S.v / S.f;
+    const hTop = Math.max(S.hmax, lam / 2) * 1.05;
+
+    // amplitude against thickness, once per fluid
+    const luts = {};
+    ['brine', 'gas'].forEach((k) => {
+      const R = ROCK[k], arr = new Float32Array(NLUT + 1);
+      for (let i = 0; i <= NLUT; i++) {
+        const gap = 2 * ((i / NLUT) * hTop) / S.v;
+        const sp = [{ t: 0, r: R.r1 }, { t: gap, r: R.r2 }];
+        let best = 0;
+        for (let t = -wav.halfLength; t <= gap + wav.halfLength; t += 0.0001) {
+          const v = SEIS.traceValue(sp, t, wav.fn);
+          if (Math.sign(v) === Math.sign(R.r1) && Math.abs(v) > Math.abs(best)) best = v;
+        }
+        arr[i] = Math.abs(best);
+      }
+      luts[k] = arr;
+    });
+    const ampOf = (h, k) => {
+      const p = clamp(h / hTop, 0, 1) * NLUT;
+      const i = Math.min(NLUT - 1, Math.floor(p)), fr = p - i;
+      return luts[k][i] + (luts[k][i + 1] - luts[k][i]) * fr;
+    };
+    let tunH = 0, tunA = 0;
+    for (let i = 1; i <= NLUT; i++) {
+      if (luts.brine[i] > tunA) { tunA = luts.brine[i]; tunH = (i / NLUT) * hTop; }
+    }
+    // the radius at which the sand is exactly tuning thickness
+    const ringR = tunH < S.hmax ? S.pinch + (tunH / S.hmax) * S.taper : null;
+
+    const thk = new Float32Array(NXM * NYM);
+    const dep = new Float32Array(NXM * NYM);
+    const amp = new Float32Array(NXM * NYM);
+    const gas = new Uint8Array(NXM * NYM);
+    for (let iy = 0; iy < NYM; iy++) {
+      for (let ix = 0; ix < NXM; ix++) {
+        const x = ((ix + 0.5) / NXM) * XD, y = ((iy + 0.5) / NYM) * YD;
+        const k = iy * NXM + ix;
+        const h = thicknessAt(x, y);
+        thk[k] = h; dep[k] = depthAt(x, y);
+        const g = isGas(x, y);
+        gas[k] = g ? 1 : 0;
+        amp[k] = h > 0.5 ? ampOf(h, g ? 'gas' : 'brine') : 0;
+      }
+    }
+    CACHE = { wav, lam, luts, ampOf, hTop, tunH, tunA, ringR, thk, dep, amp, gas };
+  }
+
+  /* -------------------------------- layout ----------------------------- */
+
+  function layout(sel, n) {
+    const box = $(sel).closest('.plot');
+    const W = Math.max(300, box.clientWidth - 28);
+    const stacked = W < 760;
+    return { stacked, each: stacked ? W : Math.floor((W - 10 * (n - 1)) / n), W };
+  }
+
+  /* ------------------------------- drawing ----------------------------- */
+
+  function grid(ctx, rect, data, rampFn, vmin, vmax, mask) {
+    const off = document.createElement('canvas');
+    off.width = NXM; off.height = NYM;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(NXM, NYM);
+    for (let i = 0; i < NXM * NYM; i++) {
+      if (mask && !mask(i)) {
+        img.data[i * 4] = 236; img.data[i * 4 + 1] = 236; img.data[i * 4 + 2] = 233;
+      } else {
+        const c = rampFn((data[i] - vmin) / ((vmax - vmin) || 1));
+        img.data[i * 4] = c[0]; img.data[i * 4 + 1] = c[1]; img.data[i * 4 + 2] = c[2];
+      }
+      img.data[i * 4 + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+  }
+
+  const px = (rect, x) => rect.x + (x / XD) * rect.w;
+  const py = (rect, y) => rect.y + (y / YD) * rect.h;
+
+  function salt(ctx, rect) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.strokeStyle = 'rgba(22,25,28,.7)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(px(rect, XC), py(rect, YC), (S.pinch / XD) * rect.w, (S.pinch / YD) * rect.h, 0, 0, 6.284);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(22,25,28,.6)';
+    ctx.font = '10px "IBM Plex Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('salt', px(rect, XC), py(rect, YC));
+    ctx.restore();
+  }
+
+  // a contour, walked row by row: enough for one smooth closed level
+  function contour(ctx, rect, valueAt, level, color, dash, width) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = width || 1.6;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    const N = 260;
+    for (let iy = 0; iy <= N; iy++) {
+      const y = ((iy + 0.5) / N) * YD;
+      let prev = null;
+      for (let ix = 0; ix <= N; ix++) {
+        const x = ((ix + 0.5) / N) * XD;
+        const v = valueAt(x, y);
+        if (prev !== null && (prev.v - level) * (v - level) < 0) {
+          const f = (level - prev.v) / (v - prev.v);
+          const xc = prev.x + (x - prev.x) * f;
+          ctx.moveTo(px(rect, xc), py(rect, y) - 0.9);
+          ctx.lineTo(px(rect, xc), py(rect, y) + 0.9);
+        }
+        prev = { x, v };
+      }
+    }
+    ctx.stroke(); ctx.restore();
+  }
+
+  function overlays(ctx, rect, which) {
+    if (S.tune && CACHE.ringR !== null && (which === 'thk' || which === 'amp')) {
+      contour(ctx, rect, (x, y) => thicknessAt(x, y), CACHE.tunH, CRIMSON, null, 2);
+    }
+    if (S.con && S.fluid === 'gas' && (which === 'str' || which === 'amp')) {
+      contour(ctx, rect, (x, y) => (thicknessAt(x, y) > 0.5 ? depthAt(x, y) : 1e9),
+              S.contact, '#16191C', null, 2);
+    }
+    salt(ctx, rect);
+    // section line and crosshair
+    const cx = px(rect, S.px * XD), cy = py(rect, S.py * YD);
+    ctx.save();
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(rect.x, cy); ctx.lineTo(rect.x + rect.w, cy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = CRIMSON; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 6.284); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMap(id, which, L) {
+    const w = L.each, h = clamp(Math.round(w * 0.62), 190, 300);
+    const ctx = SEIS.fitCanvas($(id), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 48, r: 10, t: 40, b: 40 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    const { thk, dep, amp } = CACHE;
+    const present = (i) => thk[i] > 0.5;
+
+    if (which === 'thk') {
+      const hi = Math.max(S.hmax, 1);
+      grid(ctx, rect, thk, THICK_MAP, 0, hi, present);
+      colorBar(ctx, rect, THICK_MAP, 0, hi, (v) => fmtL(v));
+    } else if (which === 'str') {
+      let lo = 1e9, hi = -1e9;
+      for (let i = 0; i < dep.length; i++) { lo = Math.min(lo, dep[i]); hi = Math.max(hi, dep[i]); }
+      // shallow red, deep purple: the convention on every structure map
+      grid(ctx, rect, dep, STRUCT_MAP, lo, hi, null);
+      colorBar(ctx, rect, STRUCT_MAP, lo, hi, (v) => fmtL(v));
+    } else {
+      let mx = 1e-9;
+      for (let i = 0; i < amp.length; i++) mx = Math.max(mx, amp[i]);
+      grid(ctx, rect, amp, ampMap(), 0, mx, present);
+      colorBar(ctx, rect, ampMap(), 0, 1, (v) => (v === 0 ? 'dim' : 'bright'));
+    }
+    overlays(ctx, rect, which);
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, 0, uL(XD), 'Distance (' + U().lab + ')', (v) => v.toFixed(0), { ticks: 3 });
+    SEIS.axisLeft(ctx, rect, 0, uL(YD), '', (v) => v.toFixed(0), { ticks: 3 });
+    CACHE[which + 'Rect'] = rect;
+  }
+
+  function drawSection(L) {
+    const w = L.each, h = 260;
+    const ctx = SEIS.fitCanvas($('secCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 56, r: 12, t: 10, b: 42 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    const { wav } = CACHE;
+
+    const y = S.py * YD;
+    const NXs = 200, NT = 260;
+    // a time window that follows the structure along the line
+    let tMin = 1e9, tMax = -1e9;
+    for (let i = 0; i < NXs; i++) {
+      const x = ((i + 0.5) / NXs) * XD;
+      const tt = 2 * depthAt(x, y) / S.v;
+      tMin = Math.min(tMin, tt); tMax = Math.max(tMax, tt + 2 * thicknessAt(x, y) / S.v);
+    }
+    const pad = 3 / S.f;
+    const t0 = tMin - pad, t1 = tMax + pad, dt = (t1 - t0) / NT;
+
+    const fld = new Float32Array(NXs * NT);
+    for (let i = 0; i < NXs; i++) {
+      const x = ((i + 0.5) / NXs) * XD;
+      const hh = thicknessAt(x, y);
+      if (hh <= 0.5) continue;
+      const R = ROCK[isGas(x, y) ? 'gas' : 'brine'];
+      const tt = 2 * depthAt(x, y) / S.v;
+      const sp = [{ t: tt, r: R.r1 }, { t: tt + 2 * hh / S.v, r: R.r2 }];
+      fld.set(SEIS.traceFromSpikes(sp, t0, dt, NT, wav), i * NT);
+    }
+    SEIS.drawVarDensity(ctx, fld, NXs, NT, rect, { cmap: SEIS.COLORMAPS.bwr, clip: 0.26 });
+
+    const yOf = (t) => rect.y + ((t - t0) / (t1 - t0)) * rect.h;
+
+    // The salt itself. Without it on the section the geometry does not explain
+    // itself: it just looks like a bed that thins for no reason. The dome is
+    // the thing the sand is lapping onto, so it has to be visible.
+    const halfChord = Math.abs(y - YC) < S.pinch
+      ? Math.sqrt(S.pinch * S.pinch - (y - YC) * (y - YC)) : 0;
+    if (halfChord > 0) {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= NXs; i++) {
+        const x = (i / NXs) * XD;
+        if (Math.abs(x - XC) > halfChord) { continue; }
+        const tt = 2 * depthAt(x, y) / S.v;
+        const xx = rect.x + (x / XD) * rect.w;
+        started ? ctx.lineTo(xx, yOf(tt)) : ctx.moveTo(xx, yOf(tt));
+        started = true;
+      }
+      // close the body down to the bottom of the panel
+      ctx.lineTo(rect.x + ((XC + halfChord) / XD) * rect.w, rect.y + rect.h);
+      ctx.lineTo(rect.x + ((XC - halfChord) / XD) * rect.w, rect.y + rect.h);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(244,243,238,.94)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(22,25,28,.75)'; ctx.lineWidth = 1.6;
+      ctx.stroke();
+      // a light stipple, the way salt is usually ornamented
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(22,25,28,.16)'; ctx.lineWidth = 1;
+      for (let d = -rect.h; d < rect.w; d += 11) {
+        ctx.beginPath();
+        ctx.moveTo(rect.x + d, rect.y + rect.h);
+        ctx.lineTo(rect.x + d + rect.h, rect.y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(22,25,28,.75)';
+      ctx.font = '11px "IBM Plex Sans", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText('SALT', rect.x + (XC / XD) * rect.w,
+                   yOf(2 * depthAt(XC, y) / S.v) + 12);
+      ctx.restore();
+    }
+
+    // the true top and base of the sand
+    [['top', 0], ['base', 1]].forEach(([, isBase]) => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(22,25,28,.8)'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      let pen = false;
+      for (let i = 0; i < NXs; i++) {
+        const x = ((i + 0.5) / NXs) * XD, hh = thicknessAt(x, y);
+        if (hh <= 0.5) { if (pen) { ctx.stroke(); ctx.beginPath(); pen = false; } continue; }
+        const tt = 2 * depthAt(x, y) / S.v + (isBase ? 2 * hh / S.v : 0);
+        const xx = rect.x + (x / XD) * rect.w;
+        pen ? ctx.lineTo(xx, yOf(tt)) : ctx.moveTo(xx, yOf(tt));
+        pen = true;
+      }
+      ctx.stroke(); ctx.restore();
+    });
+
+    // the contact: flat and level, which is the whole point
+    if (S.fluid === 'gas' && S.con) {
+      const tC = 2 * S.contact / S.v;
+      SEIS.dashedLine(ctx, rect.x, yOf(tC), rect.x + rect.w, yOf(tC), '#16191C', [6, 4], 1.8);
+      SEIS.tag(ctx, rect.x + 5, yOf(tC) - 9, 'contact — flat', '#16191C');
+    }
+    if (S.tune && CACHE.ringR !== null) {
+      [XC - CACHE.ringR, XC + CACHE.ringR].forEach((xr) => {
+        if (xr < 0 || xr > XD) return;
+        const xx = rect.x + (xr / XD) * rect.w;
+        SEIS.dashedLine(ctx, xx, rect.y, xx, rect.y + rect.h, CRIMSON, [4, 3], 1.6);
+      });
+    }
+    const cx = rect.x + S.px * rect.w;
+    ctx.save();
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx, rect.y); ctx.lineTo(cx, rect.y + rect.h); ctx.stroke();
+    ctx.restore();
+
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, 0, uL(XD), 'Distance (' + U().lab + ')', (v) => v.toFixed(0), { ticks: 4 });
+    SEIS.axisLeft(ctx, rect, t0 * 1000, t1 * 1000, 'Two-way time (ms)', (v) => v.toFixed(0));
+  }
+
+  function drawCurve(L) {
+    const w = L.each, h = 260;
+    const ctx = SEIS.fitCanvas($('curveCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 56, r: 12, t: 10, b: 42 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    const { luts, hTop, tunH, ampOf } = CACHE;
+
+    const hShow = Math.min(hTop, Math.max(S.hmax * 1.2, tunH * 2.6));
+    let aMax = 1e-9;
+    for (let i = 0; i <= NLUT; i++) {
+      if ((i / NLUT) * hTop > hShow) break;
+      aMax = Math.max(aMax, luts.gas[i], luts.brine[i]);
+    }
+    const xOf = (hh) => rect.x + (hh / hShow) * rect.w;
+    const yOf = (a) => rect.y + rect.h - (a / (aMax * 1.1)) * rect.h;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(11,114,133,.12)';
+    ctx.fillRect(xOf(0), rect.y, xOf(Math.min(S.hmax, hShow)) - xOf(0), rect.h);
+    ctx.restore();
+    if (S.tune) SEIS.dashedLine(ctx, xOf(tunH), rect.y, xOf(tunH), rect.y + rect.h, CRIMSON, [4, 3], 1.4);
+
+    [['brine', SLATE, 2], ['gas', CRIMSON, 2.4]].forEach(([k, col, wid]) => {
+      if (k === 'gas' && S.fluid !== 'gas') return;
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = wid; ctx.beginPath();
+      for (let i = 0; i <= NLUT; i++) {
+        const hh = (i / NLUT) * hTop;
+        if (hh > hShow) break;
+        const x = xOf(hh), yy = yOf(luts[k][i]);
+        i === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+      }
+      ctx.stroke(); ctx.restore();
+    });
+
+    const hP = thicknessAt(S.px * XD, S.py * YD);
+    if (hP > 0.5 && hP <= hShow) {
+      const k = isGas(S.px * XD, S.py * YD) ? 'gas' : 'brine';
+      ctx.save();
+      ctx.fillStyle = k === 'gas' ? CRIMSON : SLATE;
+      ctx.beginPath(); ctx.arc(xOf(hP), yOf(ampOf(hP, k)), 4.5, 0, 6.284); ctx.fill();
+      ctx.restore();
+    }
+
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, 0, uL(hShow), 'Sand thickness (' + U().lab + ')', (v) => v.toFixed(0));
+    SEIS.axisLeft(ctx, rect, 0, aMax * 1.1, 'Amplitude', (v) => v.toFixed(2), { flip: true });
+  }
+
+  /* ------------------------------- readouts ---------------------------- */
+
+  function updateLegend() {
+    const bits = [];
+    if (S.tune) bits.push('<span><i style="border-color:' + CRIMSON + '"></i>tuning ring — a thickness contour</span>');
+    if (S.con && S.fluid === 'gas') bits.push('<span><i style="border-color:#16191C"></i>fluid contact — a structural contour</span>');
+    bits.push('<span><i style="border-color:' + TEAL + ';border-top-style:dashed"></i>section line</span>');
+    $('mapLegend').innerHTML = bits.join('');
+    $('secLegend').innerHTML =
+      '<span><i style="border-color:#5C6670"></i>brine sand</span>' +
+      (S.fluid === 'gas' ? '<span><i style="border-color:' + CRIMSON + '"></i>gas sand</span>' : '') +
+      '<span><i style="border-color:#16191C"></i>true top and base of the sand</span>';
+    $('ampNote').textContent = S.fluid === 'gas'
+      ? 'a tuning ring and a fluid, together' : 'brine everywhere — so what is the rim?';
+  }
+
+  function updateStats() {
+    const { lam, tunH, ringR, ampOf } = CACHE;
+    $('rLam').textContent = fmtL(lam);
+    $('rTune').textContent = fmtL(tunH, 1);
+    $('rRing').textContent = ringR === null
+      ? 'nowhere — the sand never reaches tuning thickness'
+      : fmtL(ringR) + ' from the dome center';
+
+    const x = S.px * XD, y = S.py * YD;
+    const h = thicknessAt(x, y), z = depthAt(x, y), g = isGas(x, y);
+    $('rThk').textContent = h > 0.5 ? fmtL(h, 1) : 'sand absent — on the salt';
+    $('rDep').textContent = fmtL(z);
+    $('rFlu').textContent = h <= 0.5 ? '—' : (g ? 'gas' : 'brine');
+    const a = h > 0.5 ? ampOf(h, g ? 'gas' : 'brine') : 0;
+    const aTune = ampOf(tunH, 'brine');
+    $('rAmp').textContent = h > 0.5 ? (a / aTune).toFixed(2) + ' of the brine tuning peak' : '—';
+
+    if (h <= 0.5) {
+      $('rVerdict').textContent = 'Crosshair is on the salt, where there is no sand. Move it out into the basin.';
+      return;
+    }
+    const nearTune = Math.abs(h - tunH) < 0.18 * tunH;
+    $('rVerdict').textContent = g && nearTune
+      ? 'Both at once here — gas sand that also happens to be near tuning thickness. This is the ' +
+        'combination that makes prospects look far better than they are'
+      : g
+        ? 'Gas here, away from tuning. The brightness is a fluid effect, and its limit will follow structure'
+        : nearTune
+          ? 'Brine here, at tuning thickness. Everything bright about this spot is interference — same ' +
+            'sand, same water, no hydrocarbon anywhere'
+          : 'Brine, away from tuning. This is the dull background the rim stands out against';
+  }
+
+  /* ----------------------------- interaction --------------------------- */
+
+  function attachPick(id, key) {
+    const c = $(id);
+    const go = (ev) => {
+      const r = c.getBoundingClientRect(), q = CACHE[key];
+      if (!q) return;
+      S.px = clamp((ev.clientX - r.left - q.x) / q.w, 0, 1);
+      S.py = clamp((ev.clientY - r.top - q.y) / q.h, 0, 1);
+      render(); SEIS.writeState(S, DEF);
+    };
+    let down = false;
+    c.addEventListener('pointerdown', (e) => { down = true; c.setPointerCapture(e.pointerId); e.preventDefault(); go(e); });
+    c.addEventListener('pointermove', (e) => { if (down) go(e); });
+    c.addEventListener('pointerup', () => { down = false; });
+    c.addEventListener('pointercancel', () => { down = false; });
+  }
+
+  /* ------------------------------- plumbing ---------------------------- */
+
+  function render() {
+    const L1 = layout('thkCanvas', 3);
+    $('mapRow').querySelectorAll('.panel-col').forEach((c) => { c.style.width = L1.each + 'px'; });
+    drawMap('thkCanvas', 'thk', L1);
+    drawMap('strCanvas', 'str', L1);
+    drawMap('ampCanvas', 'amp', L1);
+    const L2 = layout('secCanvas', 2);
+    $('secCanvas').parentElement.style.width = L2.each + 'px';
+    $('curveCanvas').parentElement.style.width = L2.each + 'px';
+    drawSection(L2); drawCurve(L2);
+    updateLegend(); updateStats();
+  }
+  function refresh() { compute(); render(); SEIS.writeState(S, DEF); }
+
+  function syncLabels() {
+    $('hmaxV').textContent = fmtL(S.hmax);
+    $('taperV').textContent = fmtL(S.taper);
+    $('pinchV').textContent = fmtL(S.pinch);
+    $('reliefV').textContent = fmtL(S.relief);
+    $('dipV').textContent = S.dip + (S.units === 'm' ? ' m/km' : ' ft/kft');
+    $('contactV').textContent = fmtL(S.contact);
+    $('freqV').textContent = S.f + ' Hz';
+    $('velV').textContent = Math.round(uL(S.v)) + ' ' + U().vlab;
+    $('fBrine').setAttribute('aria-pressed', S.fluid === 'brine');
+    $('fGas').setAttribute('aria-pressed', S.fluid === 'gas');
+  }
+  function pushToInputs() {
+    $('hmax').value = S.hmax; $('taper').value = S.taper; $('pinch').value = S.pinch;
+    $('relief').value = S.relief; $('dip').value = S.dip; $('contact').value = S.contact;
+    $('freq').value = S.f; $('vel').value = S.v;
+    $('cmap').value = S.cmap; $('units').value = S.units;
+    $('showTune').checked = S.tune; $('showCon').checked = S.con;
+  }
+  function bump() { syncLabels(); refresh(); }
+
+  const slide = (id, key) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value); bump();
+  });
+  slide('hmax', 'hmax'); slide('taper', 'taper'); slide('pinch', 'pinch');
+  slide('relief', 'relief'); slide('dip', 'dip'); slide('contact', 'contact');
+  slide('freq', 'f'); slide('vel', 'v');
+
+  $('fBrine').addEventListener('click', () => { S.fluid = 'brine'; bump(); });
+  $('fGas').addEventListener('click', () => { S.fluid = 'gas'; bump(); });
+  $('cmap').addEventListener('change', () => { S.cmap = $('cmap').value; bump(); });
+  $('units').addEventListener('change', () => { S.units = $('units').value; bump(); });
+  $('showTune').addEventListener('change', () => { S.tune = $('showTune').checked; render(); });
+  $('showCon').addEventListener('change', () => { S.con = $('showCon').checked; render(); });
+  $('pngBtn').addEventListener('click', () => SEIS.savePNG($('ampCanvas'), 'tuning-in-map-view'));
+  $('resetBtn').addEventListener('click', () => { S = Object.assign({}, DEF); pushToInputs(); bump(); });
+  $('copyBtn').addEventListener('click', (e) => SEIS.copyLink(e.currentTarget));
+
+  attachPick('thkCanvas', 'thkRect');
+  attachPick('strCanvas', 'strRect');
+  attachPick('ampCanvas', 'ampRect');
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+
+  pushToInputs(); syncLabels(); refresh();
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+<script src="../assets/panelout.js"></script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizontal resolution — What Can You REALLY See in Seismic?</title>
+<meta name="description" content="Why one seismic trace sees a patch instead of a point, what migration does about it, and how close two features can be before they look like one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>What can you <b>really</b> see in seismic?</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="#notes">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 04 &nbsp;·&nbsp; Horizontal resolution</p>
+    <h1>How small a feature can I map in plan view?</h1>
+    <p class="sub">Modules 01 to 03 asked how thin a bed you can see. This one asks how <em>small</em> a
+      feature you can see, looking down on a map. The answer is set by the same wavelength and by one
+      processing step, migration.</p>
+  </div>
+
+  <!-- ============================ THE IDEA FIRST =========================== -->
+  <div class="teach" style="padding-top:6px">
+    <div class="tryit">
+      <h3>One trace does not see one point</h3>
+      <p style="margin-top:0;font-size:14.5px">The pulse spreads laterally as it travels down. When it reaches
+        the reflector it illuminates a circular patch rather than a single spot, and the recorded echo is
+        <b>the sum of the returns from that whole patch</b>.</p>
+      <p style="font-size:14.5px">The patch is as wide as it is because echoes from slightly off to the side
+        travel only slightly further, arrive at nearly the same moment, and pile onto the same part of the
+        trace. The patch has a name — the <b>Fresnel zone</b> — and at ordinary depths it is
+        <b>hundreds of meters across</b>, usually bigger than whatever you are trying to map.</p>
+      <p style="font-size:14.5px;margin-bottom:0">A single unmigrated trace therefore reports one number for an
+        area the size of several football fields.</p>
+    </div>
+    <div class="takeaway">
+      <h3>What migration does</h3>
+      <p style="margin-top:0;font-size:14.5px"><b>Migration</b> is the processing step that undoes the
+        spreading. It takes the energy recorded across the Fresnel zone and returns it to the position it
+        came from. When data is described as migrated, this is what has been done to it.</p>
+      <p style="font-size:14.5px">The optical comparison is a defocused lens. A point source images as a
+        broad disc, no energy has been lost, and focusing gathers it back into a small spot. Migration does
+        the same with recorded seismic energy.</p>
+      <p style="font-size:14.5px">Panels 3 and 4 below show it on the section. Unmigrated, each
+        feature draws a curved <b>diffraction arc</b> across many traces, and arcs from neighboring features
+        overlap. Migration collapses each arc back to a point.</p>
+      <p style="font-size:14.5px;margin-bottom:0">The comparison holds at the limit as well. A lens cannot
+        focus a point below its own diffraction limit, and migration cannot shrink a feature below about
+        <b>a quarter of a wavelength</b> — the same λ/4 that limited bed thickness in module 02.</p>
+    </div>
+  </div>
+
+  <!-- ============================== CONTROLS ============================== -->
+  <section class="controls">
+    <div class="ctl-col">
+      <h2>Two small features</h2>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px">
+        Two small bright spots sitting on the same horizon, some distance apart.</p>
+      <div class="ctl">
+        <label for="sep">How far apart they are <span class="val" id="sepV">300 m</span></label>
+        <input type="range" id="sep" min="0" max="600" step="2" value="300">
+      </div>
+      <button class="btn small" id="animBtn" type="button">Slide them together</button>
+    </div>
+
+    <div class="ctl-col">
+      <h2>Where and what</h2>
+      <div class="ctl">
+        <label for="t0">Depth, in two-way time <span class="val" id="t0V">1.20 s</span></label>
+        <input type="range" id="t0" min="0.2" max="3" step="0.05" value="1.2">
+      </div>
+      <div class="ctl">
+        <label for="freq">Peak frequency <span class="val" id="freqV">25 Hz</span></label>
+        <input type="range" id="freq" min="8" max="70" step="1" value="25">
+      </div>
+      <div class="ctl">
+        <label for="vel">Velocity <span class="val" id="velV">2600 m/s</span></label>
+        <input type="range" id="vel" min="1500" max="5000" step="50" value="2600">
+      </div>
+    </div>
+
+    <div class="ctl-col">
+      <h2>Migration — the focus step</h2>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Migration state">
+          <button type="button" id="mNone" aria-pressed="true">Unmigrated</button>
+          <button type="button" id="m2D" aria-pressed="false">2D</button>
+          <button type="button" id="m3D" aria-pressed="false">3D</button>
+        </div>
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px">
+        <b>Migration is the processing step that does the focusing.</b> 3D focuses in every direction. 2D
+        focuses along the line only, because a single line samples only one direction.</p>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px">
+        Nearly everything handed to you today is migrated. Older vintages and some legacy 2D lines are not,
+        so if you ever work a survey from the tape library, set this to <b>Unmigrated</b> and see what you
+        would be interpreting.</p>
+      <label class="check"><input type="checkbox" id="showField" checked> Show a football field for scale</label>
+    </div>
+
+    <div class="ctl-col">
+      <h2>Display</h2>
+      <div class="ctl">
+        <label for="ap">Migration aperture, either side <span class="val" id="apV">3000 m</span></label>
+        <input type="range" id="ap" min="200" max="8000" step="100" value="3000">
+      </div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:0 0 10px">
+        Migration gathers energy from traces on either side of the target, so this is the half-width of the
+        recorded aperture rather than the full survey. The less of it there is to work with, the softer the
+        focus.</p>
+      <div class="ctl">
+        <label for="units">Units</label>
+        <select id="units"><option value="m">Meters</option><option value="ft">Feet</option></select>
+      </div>
+      <button class="btn ghost small" id="copyBtn" type="button">Copy link to this setup</button>
+      <button class="btn ghost small" id="pngBtn" type="button">Save the map panel as PNG</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset</button>
+    </div>
+  </section>
+
+  <!-- =============================== PANELS =============================== -->
+  <section class="plot" style="margin-top:18px">
+    <div class="plot-head">
+      <h3>Looking down on the two features</h3>
+    </div>
+    <p class="hint-line" id="hintLine">Left: how big a patch each one smears into. Right: the map you would actually be handed.</p>
+    <div class="sec-row" id="mapRow">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The size of the blur
+          <span class="note">drawn to scale</span></p>
+        <canvas id="mapCanvas" aria-label="Plan view showing the Fresnel zone and the focused spot, to scale"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> What the map looks like
+          <span class="note" id="mapNote">two features, or one?</span></p>
+        <canvas id="imgCanvas" aria-label="Map view of the two features as imaged"></canvas>
+      </div>
+    </div>
+    <div class="legend" id="mainLegend"></div>
+  </section>
+
+  <section class="plot" id="secWrap" style="margin-top:18px">
+    <div class="plot-head">
+      <h3>Where the blur comes from, on the section</h3>
+    </div>
+    <p class="hint-line">A single small feature does not put its echo on one trace. It puts a little energy on
+      every trace that can see it, which draws the curved arc on the left. The two arcs cross each other:
+      energy from both features arrives on the same traces, mixed together. That overlap is the Fresnel zone
+      seen in section, and it is why the unmigrated map is a smear. Migration gathers each arc back to the
+      point that produced it.</p>
+    <div class="sec-row" id="secRow">
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> Unmigrated
+          <span class="note">each feature spreads into an arc</span></p>
+        <canvas id="rawCanvas" aria-label="Unmigrated section"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>4</b> Migrated
+          <span class="note">each arc collapses to a point</span></p>
+        <canvas id="migCanvas" aria-label="Migrated section"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="plot" style="margin-top:18px">
+    <div class="plot-head">
+      <h3>A slice through the middle</h3>
+      <span class="hint">Two bumps means two features. One bump means you would map one.</span>
+    </div>
+    <canvas id="profCanvas" aria-label="Amplitude across the two features"></canvas>
+    <div class="legend" id="profLegend"></div>
+  </section>
+
+
+
+  <div class="stats">
+    <div class="stat"><span>Wavelength λ = V / f</span><b id="rLam">— m</b></div>
+    <div class="stat"><span>Depth to the horizon</span><b id="rZ">— m</b></div>
+    <div class="stat"><span>Unfocused, one trace samples a patch</span><b id="rFres">— m across</b></div>
+    <div class="stat"><span>That is about</span><b id="rFields">— football fields</b></div>
+    <div class="stat key"><span>Two features must be at least this far apart</span><b id="rRes">— m</b></div>
+    <div class="stat wide"><span>At the moment</span><b id="rVerdict">—</b></div>
+  </div>
+
+  <!-- ============================== TEACHING ============================== -->
+  <div class="teach-head">
+    <button class="btn ghost small" id="popBtn" type="button">Open the exercises in a second window</button>
+    <span class="hint" id="popNote"></span>
+  </div>
+  <div class="teach" id="teach">
+    <div class="tryit">
+      <h3>Try this — and what to watch for</h3>
+      <ol>
+        <li><b>Migrate the data.</b> <em>The point: it is the largest single improvement processing makes to a map in plan view.</em> The page opens unmigrated.
+          Click <em>3D</em> and watch panels 1 and 4.
+          <span class="ans">The blur drops from a few hundred meters across to a few tens. Everything you
+            believe about the shape of a feature in map view — a channel edge, the limit of a sand, the trace
+            of a fault — depends on that one step having worked.</span></li>
+        <li><b>Slide them together.</b> <em>The point: it is the same λ/4 you met vertically, now acting sideways.</em> Press the button and watch panel 2 and the slice below it.
+          <span class="ans">They stay two until the gap closes to about a quarter of a wavelength, then merge
+            into one blob that gets brighter rather than wider. Two gas pockets become one. Two channels
+            become one channel. Nothing in the map tells you which it was.</span></li>
+        <li><b>Ask what the unfocused panel could ever tell you.</b> <em>The point: it shows what migration
+          is actually for.</em> Back on <em>Unmigrated</em>, separate the two features by 300 m and try to
+          convince yourself there are two.
+          <span class="ans">They cannot be separated. Both sit inside the same Fresnel patch, and no amount of
+            gain or color choice will resolve them. Lateral interpretation depends on migration having been
+            done.</span></li>
+        <li><b>Go deeper.</b> <em>The point: feature sizes are not comparable between a shallow field and a deep one.</em> Take the horizon from 1.2 s down to 3 s.
+          <span class="ans">The unfocused patch grows and the focused limit worsens too, though more slowly.
+            The deeper the target, the more you are relying on migration having done its job.</span></li>
+        <li><b>Shrink the survey.</b> <em>The point: it is why surveys are shot larger than the prospect, and why the edges of one are less trustworthy.</em> Pull the survey width down to 600 m.
+          <span class="ans">The image degrades. Migration gathers energy across the recorded aperture, so a
+            narrow aperture focuses poorly. This is why surveys are shot larger than the prospect, and why
+            features near the edge of a survey are less reliable than those in the middle.</span></li>
+        <li><b>Switch to 2D.</b> <em>The point: on a 2D grid, the shape of what you map is set partly by the direction you shot it.</em> Look at the shape of the blur in panel 1.
+          <span class="ans">It becomes an elongated ellipse rather than a circle — sharp along the line, still smeared
+            across it. Whether you can separate two features now depends on which way they happen to lie
+            relative to your line. That is a geological conclusion being decided by the survey
+            direction.</span></li>
+      </ol>
+    </div>
+
+    <div class="takeaway">
+      <h3>If you remember nothing else</h3>
+      <ul>
+        <li><b>Unmigrated, a trace reports one number for a patch hundreds of meters across.</b> The Fresnel
+          zone is <span class="k">(V/2)·√(t/f)</span> in radius.</li>
+        <li><b>Migration does most of the work</b>, often a tenfold improvement in the horizontal
+          resolution length. Almost all modern data is migrated; older vintages may not be, and it is worth
+          checking rather than assuming.</li>
+        <li><b>λ/4 is the floor, not a promise.</b> A narrow survey or a poor velocity model leaves you well
+          short of it.</li>
+        <li><b>Two features closer than that image as one</b>, and the merged blob is brighter, which makes
+          it look more real rather than less.</li>
+        <li><b>Vertical and horizontal resolution end up in the same place.</b> Both are a quarter of a
+          wavelength, and both improve only with bandwidth.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="notes" id="notes">
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>The section panels are computed rather than sketched: each small feature produces a diffraction arc at
+      <span class="k">τ(x) = √(t₀² + (2Δx/V)²)</span>, convolved with a zero-phase Ricker wavelet and weighted
+      by obliquity. That is exactly what a zero-offset section over a small feature looks like, and it is why
+      migration has arcs to collapse.</p>
+    <p>The focused panels are not a full migration. They are the band-limited response that a successful
+      migration produces: each feature images as a spot whose two-feature resolving distance is
+      <span class="k">λ/(4 sin θ)</span>, with <span class="k">θ = arctan(aperture / depth)</span> measured
+      from the vertical at the target, so the aperture here is the distance to one side. This
+      is the standard resolution result. It is used here in preference to running a real migration operator
+      because a real one brings its own artifacts, which would distract from the point. The trade-off is that
+      these panels show what migration is trying to achieve rather than the ways it can fail.</p>
+    <p>The spot shape is calibrated numerically so that two features exactly the quoted distance apart are on
+      the point of separating — otherwise the picture and the number in the stat strip would disagree, which
+      they did by a factor of nearly three before the calibration was added.</p>
+    <p>The Fresnel zone quoted is the first Fresnel zone at zero offset, equivalently
+      <span class="k">r ≈ √(λz/2)</span>. Left out: velocity error, dip, 3D acquisition footprint, and the
+      fact that migration only focuses correctly when the velocity model is right. A football field is taken
+      as 100 yards, about 91 m.</p>
+    <ul>
+      <li>Lindsey, J.P., 1989, The Fresnel zone and its interpretive significance:
+        <em>The Leading Edge</em>, 8, 33–39.</li>
+      <li>Sheriff, R.E., 1980, Nomogram for Fresnel-zone calculation: <em>Geophysics</em>, 45, 968–972.</li>
+      <li>Chen, J., and Schuster, G.T., 1999, Resolution limits of migrated images:
+        <em>Geophysics</em>, 64, 1046–1053.</li>
+      <li>Brown, A.R., 2011, <em>Interpretation of Three-Dimensional Seismic Data</em>, 7th ed.:
+        AAPG Memoir 42 / SEG Investigations in Geophysics No. 9.</li>
+      <li>For anything unfamiliar, the SEG Wiki hosts Sheriff's <em>Encyclopedic Dictionary of Applied
+        Geophysics</em> free at <a href="https://wiki.seg.org/wiki/Dictionary">wiki.seg.org/wiki/Dictionary</a>.</li>
+    </ul>
+  </details>
+
+  <section class="nextup">
+    <p class="eyebrow">Next up</p>
+    <h3><a href="depth.html">05 · Resolution with depth</a></h3>
+    <p>You have now met the λ/4 limit twice, downward and sideways. The next module asks what happens to it
+      as you go deeper, where velocity climbs, the earth removes the high frequencies, and the thinnest
+      bed you can see grows by about a factor of five between the shallow section and the deep one.</p>
+    <a class="btn" href="depth.html">Open module 05 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager">
+    <a class="btn ghost" href="faults.html">← Can you see the fault?</a>
+    <a class="btn" href="depth.html">Next: resolution with depth →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:46ch">
+        <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma,
+          with the <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+        <p>To cite: H. Bedle and A. Moreno-Ward, 2026, <i>What Can You REALLY See in Seismic? A Set of
+          Browser-Based Interactive Modules for Teaching Seismic Resolution</i>: SSRN working paper,
+          University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to
+          use, adapt and share, including in teaching, provided the source is credited and any adaptation
+          is released under the same license. If you use it in a course or a talk, a credit line and a
+          link back are all that is asked.</p>
+        <p>Nothing you do in this module leaves your browser. The only thing recorded is that
+          the page was opened, so that the university can see these are being used &mdash; no cookie, no
+          account, nothing about you.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/seismic.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DEF = {
+    sep: 300, t0: 1.2, f: 25, v: 2600, ap: 3000,
+    mig: 'none', field: true, units: 'm',
+  };
+  let S = SEIS.readState(DEF);
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const CRIMSON = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', OCHRE = '#8A6D1F';
+  const FIELD_LEN = 91.44, FIELD_WID = 48.8;   // an American football field, in meters
+
+  const U = () => SEIS.UNITS[S.units];
+  const uL = (m) => m * U().len;
+  const fmtL = (m, d) => uL(m).toFixed(d === undefined ? 0 : d) + ' ' + U().lab;
+
+  const HOT = [[252,250,246],[253,231,160],[247,190,90],[233,131,60],[196,60,45],[110,16,20]];
+  function hot(u) {
+    const p = clamp(u, 0, 1) * (HOT.length - 1);
+    const i = Math.min(HOT.length - 2, Math.floor(p)), f = p - i;
+    const a = HOT[i], b = HOT[i + 1];
+    return [Math.round(a[0] + (b[0] - a[0]) * f),
+            Math.round(a[1] + (b[1] - a[1]) * f),
+            Math.round(a[2] + (b[2] - a[2]) * f)];
+  }
+
+  /* ------------------------------- physics ----------------------------- */
+
+  function physics() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: S.f });
+    const lam = S.v / S.f;
+    const z = S.v * S.t0 / 2;
+    const fres = (S.v / 2) * Math.sqrt(S.t0 / S.f);        // Fresnel zone radius
+    const theta = Math.atan(S.ap / z);
+    const rMig = Math.max(lam / 4, lam / (4 * Math.max(Math.sin(theta), 1e-3)));
+    const inl = S.mig === 'none' ? fres : rMig;            // along the line
+    const crs = S.mig === '3d' ? rMig : fres;              // across it
+    return { wav, lam, z, fres, theta, rMig, inl, crs };
+  }
+
+  // How far apart two copies of the wavelet shape must be before the dip
+  // between them opens up. Used to stretch the spot so that the picture and the
+  // number in the stat strip agree.
+  let SR = null;
+  function twoPeakSeparation(wav) {
+    const N = 401, span = 2.4 * wav.halfLength;
+    const splits = (s) => {
+      const p = [];
+      for (let i = 0; i < N; i++) {
+        const u = -span + (2 * span * i) / (N - 1);
+        p.push(wav.fn(u - s / 2) + wav.fn(u + s / 2));
+      }
+      const pk = [];
+      for (let i = 1; i < N - 1; i++) if (p[i] > p[i - 1] && p[i] >= p[i + 1] && p[i] > 0) pk.push(i);
+      if (pk.length < 2) return false;
+      pk.sort((a, b) => p[b] - p[a]);
+      const pr = [pk[0], pk[1]].sort((a, b) => a - b);
+      if (p[pr[1]] < 0.5 * p[pr[0]]) return false;
+      let dip = Infinity;
+      for (let i = pr[0]; i <= pr[1]; i++) dip = Math.min(dip, p[i]);
+      return dip < 0.8 * Math.min(p[pr[0]], p[pr[1]]);
+    };
+    let lo = 0, hi = wav.halfLength;
+    if (!splits(hi)) return hi;
+    for (let i = 0; i < 36; i++) {
+      const m = (lo + hi) / 2;
+      if (splits(m)) hi = m; else lo = m;
+    }
+    return hi;
+  }
+
+  let CACHE = {};
+
+  function compute() {
+    const P = physics();
+    SR = twoPeakSeparation(P.wav);
+    const half = S.sep / 2;
+    const xs = [-half, half];
+
+    // an elliptical spot, so 2D migration reads as a cigar without a special case
+    const spot = (dx, dy) => {
+      const u = Math.hypot(dx / P.inl, dy / P.crs);
+      return P.wav.fn(SR * u);
+    };
+
+    const span = Math.max(2.4 * Math.max(P.fres, P.inl, P.crs), 3.2 * S.sep, 260);
+    const NG = 150;
+    const grid = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      const y = -span + (2 * span * (iy + 0.5)) / NG;
+      for (let ix = 0; ix < NG; ix++) {
+        const x = -span + (2 * span * (ix + 0.5)) / NG;
+        let v = 0;
+        for (const x0 of xs) v += spot(x - x0, y);
+        grid[iy * NG + ix] = v;
+      }
+    }
+    const prof = [];
+    for (let ix = 0; ix < NG; ix++) {
+      const x = -span + (2 * span * (ix + 0.5)) / NG;
+      let v = 0;
+      for (const x0 of xs) v += spot(x - x0, 0);
+      prof.push(v);
+    }
+    CACHE = { P, xs, span, NG, grid, prof };
+  }
+
+  function resolved() {
+    const p = CACHE.prof;
+    let mx = 0; p.forEach((v) => { if (Math.abs(v) > Math.abs(mx)) mx = v; });
+    const q = mx < 0 ? p.map((v) => -v) : p;
+    const pk = [];
+    for (let i = 1; i < q.length - 1; i++) if (q[i] > q[i - 1] && q[i] >= q[i + 1] && q[i] > 0) pk.push(i);
+    if (pk.length < 2) return false;
+    pk.sort((a, b) => q[b] - q[a]);
+    const pr = [pk[0], pk[1]].sort((a, b) => a - b);
+    if (q[pr[1]] < 0.5 * q[pr[0]]) return false;
+    let dip = Infinity;
+    for (let i = pr[0]; i <= pr[1]; i++) dip = Math.min(dip, q[i]);
+    return dip < 0.8 * Math.min(q[pr[0]], q[pr[1]]);
+  }
+
+  /* ------------------------------- layout ------------------------------ */
+
+  function layout(sel) {
+    const box = $(sel).closest('.plot');
+    const W = Math.max(300, box.clientWidth - 28);
+    const stacked = W < 720;
+    return { stacked, each: stacked ? W : Math.floor((W - 10) / 2), W };
+  }
+
+  /* ------------------------------ drawing ------------------------------ */
+
+  function drawMap(L) {
+    const w = L.each, h = clamp(Math.round(w * 0.82), 240, 380);
+    const ctx = SEIS.fitCanvas($('mapCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 48, r: 12, t: 10, b: 40 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    const { P, xs, span } = CACHE;
+
+    const sc = Math.min(rect.w, rect.h) / (2 * span);
+    const cx = rect.x + rect.w / 2, cy = rect.y + rect.h / 2;
+    const px = (v) => cx + v * sc, py = (v) => cy + v * sc;
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+
+    // the unfocused patch, always shown so the comparison is visible
+    xs.forEach((x0) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(138,109,31,.12)';
+      ctx.strokeStyle = OCHRE; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.ellipse(px(x0), cy, P.fres * sc, P.fres * sc, 0, 0, 6.284);
+      ctx.fill(); ctx.stroke(); ctx.restore();
+    });
+    // the focused spot
+    xs.forEach((x0) => {
+      ctx.save();
+      ctx.fillStyle = 'rgba(132,22,23,.34)';
+      ctx.strokeStyle = CRIMSON; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(px(x0), cy, P.inl * sc, P.crs * sc, 0, 0, 6.284);
+      ctx.fill(); ctx.stroke(); ctx.restore();
+      ctx.save();
+      ctx.fillStyle = '#16191C';
+      ctx.beginPath(); ctx.arc(px(x0), cy, 2.6, 0, 6.284); ctx.fill(); ctx.restore();
+    });
+
+    // something everyone can size by eye
+    if (S.field) {
+      const fx = rect.x + 12, fy = rect.y + rect.h - 12 - FIELD_WID * sc;
+      ctx.save();
+      ctx.fillStyle = 'rgba(31,111,67,.16)';
+      ctx.strokeStyle = 'rgba(31,111,67,.9)'; ctx.lineWidth = 1.2;
+      ctx.fillRect(fx, fy, FIELD_LEN * sc, FIELD_WID * sc);
+      ctx.strokeRect(fx, fy, FIELD_LEN * sc, FIELD_WID * sc);
+      for (let i = 1; i < 10; i++) {
+        ctx.beginPath();
+        ctx.moveTo(fx + (i / 10) * FIELD_LEN * sc, fy);
+        ctx.lineTo(fx + (i / 10) * FIELD_LEN * sc, fy + FIELD_WID * sc);
+        ctx.stroke();
+      }
+      ctx.font = '9.5px "IBM Plex Mono", monospace';
+      ctx.fillStyle = 'rgba(31,111,67,1)';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('football field', fx, fy - 3);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, -uL(span), uL(span), 'Distance (' + U().lab + ')', (v) => v.toFixed(0));
+    SEIS.axisLeft(ctx, rect, -uL(span), uL(span), '', (v) => v.toFixed(0));
+  }
+
+  function drawImage(L) {
+    const w = L.each, h = clamp(Math.round(w * 0.82), 240, 380);
+    const ctx = SEIS.fitCanvas($('imgCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 48, r: 12, t: 10, b: 40 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    const { grid, NG, span, xs } = CACHE;
+
+    let mx = 1e-9;
+    for (let i = 0; i < grid.length; i++) mx = Math.max(mx, grid[i]);
+    const off = document.createElement('canvas');
+    off.width = NG; off.height = NG;
+    const octx = off.getContext('2d');
+    const im = octx.createImageData(NG, NG);
+    for (let i = 0; i < NG * NG; i++) {
+      const c = hot(grid[i] / mx);
+      im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1];
+      im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255;
+    }
+    octx.putImageData(im, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, rect.x, rect.y, rect.w, rect.h);
+    ctx.restore();
+
+    const sc = rect.w / (2 * span);
+    xs.forEach((x0) => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(22,25,28,.75)'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(rect.x + rect.w / 2 + x0 * sc, rect.y + rect.h / 2, 3.2, 0, 6.284);
+      ctx.stroke(); ctx.restore();
+    });
+
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, -uL(span), uL(span), 'Distance (' + U().lab + ')', (v) => v.toFixed(0));
+    SEIS.axisLeft(ctx, rect, -uL(span), uL(span), '', (v) => v.toFixed(0));
+  }
+
+  function drawProfile() {
+    const w = Math.max(300, $('profCanvas').closest('.plot').clientWidth - 28);
+    const h = 170;
+    const ctx = SEIS.fitCanvas($('profCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const m = { l: 58, r: 14, t: 10, b: 42 };
+    const rect = { x: m.l, y: m.t, w: w - m.l - m.r, h: h - m.t - m.b };
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    const { prof, NG, span, xs } = CACHE;
+
+    let mx = 1e-9;
+    prof.forEach((v) => { mx = Math.max(mx, Math.abs(v)); });
+    const xOf = (i) => rect.x + (i / (NG - 1)) * rect.w;
+    const yOf = (v) => rect.y + rect.h * (0.88 - 0.78 * v);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(92,102,112,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rect.x, yOf(0)); ctx.lineTo(rect.x + rect.w, yOf(0)); ctx.stroke();
+    ctx.restore();
+
+    xs.forEach((x0) => {
+      const x = rect.x + ((x0 + span) / (2 * span)) * rect.w;
+      SEIS.dashedLine(ctx, x, rect.y, x, rect.y + rect.h, 'rgba(22,25,28,.55)', [3, 4], 1.2);
+    });
+
+    ctx.save();
+    ctx.strokeStyle = CRIMSON; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    prof.forEach((v, i) => {
+      const x = xOf(i), y = yOf(v / mx);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.restore();
+
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, -uL(span), uL(span), 'Distance (' + U().lab + ')', (v) => v.toFixed(0));
+    SEIS.axisLeft(ctx, rect, -0.15, 1.1, 'Brightness', (v) => v.toFixed(1), { flip: true });
+  }
+
+  /* ------------------------- the optional section ----------------------- */
+
+  function drawSections() {
+    const L = layout('rawCanvas');
+    $('secRow').querySelectorAll('.panel-col').forEach((c) => { c.style.width = L.each + 'px'; });
+    const { P, xs } = CACHE;
+    const XW = Math.max(8 * P.fres, 6 * S.sep, 900);
+    const NXs = 200, dx = XW / NXs;
+    const tEdge = Math.sqrt(S.t0 * S.t0 + Math.pow(2 * (XW / 2) / S.v, 2));
+    const tStart = Math.max(0.01, S.t0 - 3 / S.f);
+    const tEnd = S.t0 + 0.75 * (tEdge - S.t0) + 3 / S.f;
+    const nt = clamp(Math.round((tEnd - tStart) / 0.002), 60, 380);
+    const dt = (tEnd - tStart) / nt;
+
+    const raw = new Float32Array(NXs * nt), mig = new Float32Array(NXs * nt);
+    for (let ix = 0; ix < NXs; ix++) {
+      const x = -XW / 2 + (ix + 0.5) * dx;
+      for (const x0 of xs) {
+        const tau = Math.sqrt(S.t0 * S.t0 + Math.pow(2 * (x - x0) / S.v, 2));
+        const amp = S.t0 / tau;
+        const hl = P.wav.halfLength;
+        let i0 = Math.max(0, Math.ceil((tau - hl - tStart) / dt));
+        let i1 = Math.min(nt - 1, Math.floor((tau + hl - tStart) / dt));
+        for (let i = i0; i <= i1; i++) raw[ix * nt + i] += amp * P.wav.fn(tStart + i * dt - tau);
+        const lat = P.wav.fn(SR * (x - x0) / P.inl);
+        if (Math.abs(lat) > 1e-4) {
+          i0 = Math.max(0, Math.ceil((S.t0 - hl - tStart) / dt));
+          i1 = Math.min(nt - 1, Math.floor((S.t0 + hl - tStart) / dt));
+          for (let i = i0; i <= i1; i++) mig[ix * nt + i] += lat * P.wav.fn(tStart + i * dt - S.t0);
+        }
+      }
+    }
+    [['rawCanvas', raw], ['migCanvas', mig]].forEach(([id, fld]) => {
+      const h = clamp(Math.round(L.each * 0.62), 200, 320);
+      const ctx = SEIS.fitCanvas($(id), L.each, h);
+      ctx.clearRect(0, 0, L.each, h);
+      const mm = { l: 46, r: 12, t: 8, b: 40 };
+      const rr = { x: mm.l, y: mm.t, w: L.each - mm.l - mm.r, h: h - mm.t - mm.b };
+      let peak = 1e-9;
+      for (let i = 0; i < fld.length; i++) peak = Math.max(peak, Math.abs(fld[i]));
+      SEIS.drawVarDensity(ctx, fld, NXs, nt, rr, { cmap: SEIS.COLORMAPS.bwr, clip: peak });
+      // The seismic underneath runs from deep blue to deep red, so a marker in
+      // any single color disappears against one end of it. A white ring with a
+      // dark ring inside reads against both.
+      xs.forEach((x0) => {
+        const x = rr.x + ((x0 + XW / 2) / XW) * rr.w;
+        const y = rr.y + ((S.t0 - tStart) / (tEnd - tStart)) * rr.h;
+        ctx.save();
+        ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(255,255,255,.95)';
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 6.284); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x, y + 9); ctx.stroke();
+        ctx.lineWidth = 1.5; ctx.strokeStyle = '#16191C';
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 6.284); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x, y + 9); ctx.stroke();
+        ctx.restore();
+      });
+      SEIS.frame(ctx, rr);
+      SEIS.axisBottom(ctx, rr, -uL(XW / 2), uL(XW / 2), 'Distance (' + U().lab + ')', (v) => v.toFixed(0));
+      SEIS.axisLeft(ctx, rr, tStart * 1000, tEnd * 1000, 'Two-way time (ms)', (v) => v.toFixed(0));
+    });
+  }
+
+  /* ------------------------------ readouts ----------------------------- */
+
+  function updateLegend() {
+    $('mainLegend').innerHTML =
+      '<span><i style="border-color:' + OCHRE + ';border-top-style:dashed"></i>the patch one trace sees, unfocused</span>' +
+      '<span><i style="border-color:' + CRIMSON + '"></i>' +
+        (S.mig === 'none' ? 'same again — nothing has been focused' : 'after focusing') + '</span>' +
+      '<span><i style="border-color:#16191C"></i>where the features really are</span>';
+    $('profLegend').innerHTML =
+      '<span><i style="border-color:' + CRIMSON + '"></i>brightness across the middle</span>' +
+      '<span><i style="border-color:#16191C;border-top-style:dashed"></i>where the features really are</span>';
+    $('mapNote').textContent = resolved() ? 'two features' : 'they have merged into one';
+  }
+
+  function updateStats() {
+    const { P } = CACHE;
+    $('rLam').textContent = fmtL(P.lam);
+    $('rZ').textContent = fmtL(P.z);
+    $('rFres').textContent = fmtL(2 * P.fres) + ' across';
+    $('rFields').textContent = (2 * P.fres / FIELD_LEN).toFixed(1) + ' football fields';
+    $('rRes').textContent = S.mig === '2d'
+      ? fmtL(P.inl) + ' along the line, ' + fmtL(P.crs) + ' across'
+      : fmtL(P.inl);
+    const ok = resolved();
+    $('rVerdict').textContent = S.sep === 0
+      ? 'The two features are sitting on top of each other'
+      : ok
+        ? 'You would map two separate features here, correctly'
+        : (S.mig === 'none'
+            ? 'You would map one feature. They are inside the same unfocused patch, and no amount of ' +
+              'staring at the amplitude will separate them'
+            : 'You would map one feature. They are ' + fmtL(S.sep) + ' apart but need ' + fmtL(P.inl) +
+              ', so they merge — and the merged blob is brighter, which makes it look more convincing');
+  }
+
+  /* ------------------------------ plumbing ----------------------------- */
+
+  function render() {
+    const L = layout('mapCanvas');
+    $('mapRow').querySelectorAll('.panel-col').forEach((c) => { c.style.width = L.each + 'px'; });
+    drawMap(L); drawImage(L); drawProfile(); drawSections();
+    updateLegend(); updateStats();
+  }
+  function refresh() { compute(); render(); SEIS.writeState(S, DEF); }
+
+  function syncLabels() {
+    $('sepV').textContent = fmtL(S.sep);
+    $('t0V').textContent = S.t0.toFixed(2) + ' s';
+    $('freqV').textContent = S.f + ' Hz';
+    $('velV').textContent = Math.round(uL(S.v)) + ' ' + U().vlab;
+    $('apV').textContent = fmtL(S.ap);
+    $('mNone').setAttribute('aria-pressed', S.mig === 'none');
+    $('m2D').setAttribute('aria-pressed', S.mig === '2d');
+    $('m3D').setAttribute('aria-pressed', S.mig === '3d');
+  }
+  function pushToInputs() {
+    $('sep').value = S.sep; $('t0').value = S.t0; $('freq').value = S.f;
+    $('vel').value = S.v; $('ap').value = S.ap;
+    $('units').value = S.units; $('showField').checked = S.field;
+  }
+  function bump() { syncLabels(); refresh(); }
+
+  const slide = (id, key) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value); bump();
+  });
+  slide('sep', 'sep'); slide('t0', 't0'); slide('freq', 'f');
+  slide('vel', 'v'); slide('ap', 'ap');
+
+  const toggle = (id, val) => $(id).addEventListener('click', () => { S.mig = val; bump(); });
+  toggle('mNone', 'none'); toggle('m2D', '2d'); toggle('m3D', '3d');
+
+  $('units').addEventListener('change', () => { S.units = $('units').value; bump(); });
+  $('showField').addEventListener('change', () => { S.field = $('showField').checked; render(); });
+  $('pngBtn').addEventListener('click', () => SEIS.savePNG($('mapCanvas'), 'horizontal-resolution'));
+  $('resetBtn').addEventListener('click', () => { S = Object.assign({}, DEF); pushToInputs(); bump(); });
+  $('copyBtn').addEventListener('click', (e) => SEIS.copyLink(e.currentTarget));
+
+  let anim = null;
+  $('animBtn').addEventListener('click', () => {
+    if (anim) { cancelAnimationFrame(anim); anim = null; $('animBtn').textContent = 'Slide them together'; return; }
+    $('animBtn').textContent = 'Stop';
+    let dir = -1;
+    const step = () => {
+      S.sep = clamp(S.sep + dir * 4, 0, 600);
+      if (S.sep <= 0) dir = 1;
+      if (S.sep >= 600) dir = -1;
+      $('sep').value = S.sep;
+      bump();
+      anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+
+  pushToInputs(); syncLabels(); refresh();
+  document.fonts && document.fonts.ready.then(render);
+})();
+</script>
+<script src="../assets/panelout.js"></script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

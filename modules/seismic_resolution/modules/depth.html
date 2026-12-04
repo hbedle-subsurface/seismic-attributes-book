@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolution with depth — What Can You REALLY See in Seismic?</title>
+<meta name="description" content="Why the same physical bed reads as a clean two-reflector event near the surface and a single smeared kick at depth: velocity growth and intrinsic attenuation, both stretching your wavelength.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>What can you <b>really</b> see in seismic?</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="#notes">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 05 &nbsp;·&nbsp; Vertical resolution in practice</p>
+    <h1>Resolution with depth</h1>
+    <p class="sub">The λ/4 limit is not one number for a whole survey. It gets worse all the way down, for
+      two reasons at once, and the same bed can be a clean pair of reflections at the top of a section and a
+      single weak event at the bottom of it, with no change in the rock itself.</p>
+  </div>
+
+  <!-- ============================ THE IDEA FIRST =========================== -->
+  <div class="teach" style="padding-top:6px">
+    <div class="tryit">
+      <h3>Two effects act together</h3>
+      <p style="margin-top:0;font-size:14.5px">Resolution is set by wavelength,
+        <span class="k">λ = V / f</span>, and increasing depth lengthens the wavelength through both terms
+        of that fraction.</p>
+      <p style="font-size:14.5px"><b>Velocity climbs.</b> Rocks compact under their own weight, so the wave
+        speeds up as it goes down. Bigger V on top of the fraction means a longer wavelength.</p>
+      <p style="font-size:14.5px;margin-bottom:0"><b>Frequency falls.</b> The earth absorbs energy, and it
+        takes the high frequencies first. Smaller f underneath means a longer wavelength again. The number
+        describing how much the rock absorbs is called <b>Q</b>; a low Q means strong absorption.</p>
+    </div>
+    <div class="takeaway">
+      <h3>The size of the effect</h3>
+      <p style="margin-top:0;font-size:14.5px">The two terms multiply, and the thinnest bed that can be
+        resolved typically grows <b>five-fold</b> between the shallow section and four kilometers down. Ten
+        meters becomes fifty.</p>
+      <p style="font-size:14.5px">The cause is the earth rather than the processing or the interpretation,
+        and reprocessing does not fully undo it.</p>
+      <p style="font-size:14.5px;margin-bottom:0">A λ/4 value carried over from a shallow field therefore
+        does not apply to a deep one. The number that matters is λ/4 <em>at the target depth</em>, in the
+        target rock, with the bandwidth that survives to that depth.</p>
+    </div>
+  </div>
+
+  <!-- ============================== CONTROLS ============================== -->
+  <section class="controls">
+
+    <div class="ctl-col">
+      <h2>The source wavelet</h2>
+      <div class="ctl">
+        <label for="f0">Peak frequency sent <span class="val" id="f0V">40 Hz</span></label>
+        <input type="range" id="f0" min="10" max="90" step="1" value="40">
+      </div>
+      <div class="ctl">
+        <label for="qslide">Quality factor Q <span class="val" id="qV">80</span></label>
+        <input type="range" id="qslide" min="15" max="500" step="5" value="80">
+      </div>
+      <p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">Low Q is a lossy earth — shale, gas sands,
+        near-surface weathering. High Q is closer to competent carbonate or basement, where the source spectrum
+        survives further before it changes shape.</p>
+    </div>
+
+    <div class="ctl-col">
+      <h2>The earth</h2>
+      <div class="ctl">
+        <label for="v0">Velocity at the surface <span class="val" id="v0V">2000 m/s</span></label>
+        <input type="range" id="v0" min="1500" max="3000" step="50" value="2000">
+      </div>
+      <div class="ctl">
+        <label for="vmax">Velocity at the base of the section <span class="val" id="vmaxV">4800 m/s</span></label>
+        <input type="range" id="vmax" min="2000" max="6500" step="50" value="4800">
+      </div>
+      <div class="ctl">
+        <label for="units">Units</label>
+        <select id="units"><option value="m">Meters</option><option value="ft">Feet</option></select>
+      </div>
+      <p style="font-size:12px;color:var(--ink-soft);margin:8px 0 0">Velocity is grown smoothly between these
+        two numbers, the way it does over a compacting basin. Set them equal to switch the gradient off and
+        isolate what attenuation alone is doing.</p>
+    </div>
+
+    <div class="ctl-col">
+      <h2>The test bed</h2>
+      <div class="ctl">
+        <label for="thick">Bed thickness, held constant with depth <span class="val" id="thickV">30 m</span></label>
+        <input type="range" id="thick" min="5" max="300" step="1" value="60">
+      </div>
+      <div class="ctl">
+        <label for="probe">Inspect this depth <span class="val" id="probeV">1.80 s</span></label>
+        <input type="range" id="probe" min="0.1" max="3.1" step="0.02" value="1.8">
+      </div>
+      <div class="ctl">
+        <label for="snr">Signal-to-noise near the surface <span class="val" id="snrV">10 : 1</span></label>
+        <input type="range" id="snr" min="1" max="20" step="0.5" value="10">
+      </div>
+      <button class="btn ghost small" id="newLayers" type="button">New random background</button>
+    </div>
+
+    <div class="ctl-col">
+      <h2>Display</h2>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="Display style">
+          <button type="button" id="dVD" aria-pressed="true">Color</button>
+          <button type="button" id="dBoth" aria-pressed="false">Both</button>
+          <button type="button" id="dWig" aria-pressed="false">Wiggle</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label for="cmap">Color map</label>
+        <select id="cmap">
+          <option value="bwr">Blue – white – red</option>
+          <option value="cbsafe">Blue – white – orange (colorblind safe)</option>
+          <option value="gray">Grayscale</option>
+        </select>
+      </div>
+      <div class="ctl">
+        <label for="gain">Gain <span class="val" id="gainV">1.0×</span></label>
+        <input type="range" id="gain" min="0.4" max="4" step="0.1" value="1">
+      </div>
+      <div class="ctl">
+        <label>Polarity <span class="val" id="polV">SEG normal</span></label>
+        <div class="seg" role="group" aria-label="Display polarity">
+          <button type="button" id="pNorm" aria-pressed="true">Normal</button>
+          <button type="button" id="pRev" aria-pressed="false">Reverse</button>
+        </div>
+      </div>
+      <button class="btn ghost small" id="copyBtn" type="button">Copy link to this setup</button>
+      <button class="btn ghost small" id="pngBtn" type="button">Save section as PNG</button>
+      <button class="btn ghost small" id="resetBtn" type="button">Reset</button>
+    </div>
+
+  </section>
+
+  <!-- =============================== SECTION ============================== -->
+  <section class="plot" style="margin-top:18px">
+    <div class="plot-head">
+      <h3>From the surface to the probe depth</h3>
+    </div>
+    <p class="hint-line">Drag <b>Inspect this depth</b> and watch every panel move together. Panels 2 to 5
+      share one two-way time axis, so you can read straight across from the rock to the seismic.</p>
+    <p class="hint-line" style="margin-top:-6px">The thickness slider sets the <b>two marked beds only</b> —
+      one at the reference depth, one at your probe depth. Everything else in panel 4 is random background
+      between 15 and 70 m, there so you can watch the whole column lose character, not just the test bed.
+      Panel 4 is drawn in time like the seismic beside it, so the same thickness in meters looks thinner the
+      deeper it sits: 60 m is 54 ms at the reference and 26 ms at 3 s.</p>
+
+    <div class="sec-row" id="pulseRow">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The pulse, broadening with depth</p>
+        <canvas id="wavCanvas" aria-label="Wavelet shape and spectrum at the reference and probe depths"></canvas>
+      </div>
+    </div>
+
+    <div class="sec-row" id="logRow">
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Velocity</p>
+        <canvas id="velCanvas" aria-label="Velocity against two-way time"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> λ/4 vs your bed</p>
+        <canvas id="lamCanvas" aria-label="Quarter wavelength against two-way time, with the bed thickness marked"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>4</b> The rock</p>
+        <canvas id="lithoCanvas" aria-label="One-dimensional earth model beside the seismic"></canvas>
+      </div>
+      <div class="panel-col" id="secCol">
+        <p class="sublabel"><b>5</b> The seismic
+          <span class="note" id="polNote">what you get to look at</span></p>
+        <canvas id="secCanvas" aria-label="Synthetic seismic column showing loss of character with depth"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>6</b> Same bed, two depths</p>
+        <canvas id="cmpCanvas" aria-label="The reference bed and the probe-depth bed, drawn to their own local time axis"></canvas>
+      </div>
+    </div>
+    <div class="legend" id="secLegend"></div>
+    <div class="legend" id="cmpLegend"></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><span>Wavelength at the surface, λ₀ = V₀ / f₀</span><b id="rLam0">50 m</b></div>
+    <div class="stat"><span>Surface λ/4 — the shallow limit</span><b id="rQ40">12.5 m</b></div>
+    <div class="stat"><span>Probe — two-way time</span><b id="rProbeT">1800 ms</b></div>
+    <div class="stat"><span>Probe — approximate depth</span><b id="rDepth">2900 m</b></div>
+    <div class="stat"><span>Probe — interval velocity</span><b id="rVprobe">3270 m/s</b></div>
+    <div class="stat"><span>Probe — effective frequency</span><b id="rFprobe">21 Hz</b></div>
+    <div class="stat"><span>Probe — wavelength λ</span><b id="rLamProbe">155 m</b></div>
+    <div class="stat"><span>Probe — λ/4</span><b id="rQ4probe">39 m</b></div>
+    <div class="stat key"><span>Bed thickness as a fraction of λ, at probe</span><b id="rRatio">λ/5.2</b></div>
+    <div class="stat wide"><span>Verdict at probe</span><b id="rVerdict">Detectable — visible, not measurable</b></div>
+  </div>
+
+  <!-- ============================== TEACHING ============================== -->
+  <div class="teach-head">
+    <button class="btn ghost small" id="popBtn" type="button">Open the exercises in a second window</button>
+    <span class="hint" id="popNote"></span>
+  </div>
+  <div class="teach" id="teach">
+    <div class="tryit">
+      <h3>Try this — and what to watch for</h3>
+      <ol>
+        <li><b>Turn attenuation off.</b> <em>The point: it isolates the velocity effect, so you can see how much of the damage is compaction alone.</em> Push Q to 500, then drag the probe from the top of the section to the
+          bottom.
+          <span class="ans">The verdict still degrades. Velocity growth alone stretches λ enough to lose a
+            thin bed by depth, even in a nearly lossless earth. This is the part of the story that is pure
+            geometry, not absorption.</span></li>
+        <li><b>Now turn it back on.</b> <em>The point: this is the other half, and usually the larger half.</em> Drop Q to 20 and repeat the same drag.
+          <span class="ans">The bed is lost much shallower. Attenuation compounds the velocity effect instead
+            of replacing it — real sections lose resolution faster than a velocity-only argument would
+            predict.</span></li>
+        <li><b>Raise the source frequency.</b> <em>The point: it shows the limit of what extra source bandwidth can achieve at depth.</em> Raise the peak frequency from 25 Hz to 80 Hz and compare
+          the surface λ/4 stat against the probe λ/4 stat.
+          <span class="ans">Surface resolution improves considerably while the probe value barely moves. The
+            high frequencies are the ones the earth removes fastest, so extra source bandwidth improves
+            shallow resolution far more than deep resolution.</span></li>
+        <li><b>Find the crossing.</b> <em>The point: it turns the whole module into one number you can look up for your own target.</em> Set the bed to 15 m and drag the probe until the verdict flips from
+          Resolved to Below detection. Read the two-way time off the stat strip, then look for the same
+          crossing on panel 3, where the teal λ/4 curve crosses the dashed line marking your bed.
+          <span class="ans">The two should agree. Panel 3 is the readout stat turned into a curve, so you can
+            see the whole depth range at once instead of one point at a time, and it draws a marker across the
+            panel at the depth where your bed stops being resolvable.</span></li>
+        <li><b>Isolate the velocity term.</b> <em>The point: it separates two causes that are easy to blame on each other.</em> Set the base velocity equal to the surface velocity, so the
+          gradient is zero, and drag the probe.
+          <span class="ans">Resolution still gets worse with depth from attenuation alone. Set Q back up near
+            500 with the flat velocity and the verdict should barely change at all — that is the closest this
+            module gets to an earth with no depth-dependent resolution loss.</span></li>
+        <li><b>Watch panel 6 directly.</b> <em>The point: same rock, same thickness, two depths — the cleanest comparison on the page.</em> With a fairly thin bed and a mid-range Q, compare the reference trace
+          against the probe trace. Both are drawn to the same scale.
+          <span class="ans">Same reflection coefficients, same physical thickness, same convolution machinery —
+            only the local wavelet differs. The reference stays two clean kicks; the probe blurs into one, and
+            it is weaker as well as broader, which is why the two share one scale rather than each being
+            stretched to fill its own box.</span></li>
+        <li><b>Compare panels 4 and 5, side by side.</b> <em>The point: it is the gap between the geology and the picture, drawn on one time axis.</em> The rock is on the left, the seismic on the right, on
+          the same time axis.
+          <span class="ans">Read straight across at any depth. Near the top, almost every bed in the rock has
+            its own reflection. Deep down, whole groups of beds have collapsed into single events, and some
+            have vanished entirely. That gap between the two panels is the whole subject of this module, and
+            it widens the further down you look.</span></li>
+        <li><b>Read panel 5 as an interpreter would.</b> <em>The point: it is how deep sections actually look, and why they feel vaguer.</em> Look at the background reflectivity above and below the
+          dashed PROBE line, not just at the marked bed.
+          <span class="ans">The whole column loses character with depth, not only the highlighted test bed.
+            That washed-out look on the lower part of a real section is usually this effect, not necessarily
+            worse geology.</span></li>
+      </ol>
+    </div>
+
+    <div class="takeaway">
+      <h3>If you remember nothing else</h3>
+      <ul>
+        <li><b>λ/4 is not a fixed number for a survey.</b> It grows with two-way time because both the terms in
+          λ = V/f are moving against you: V goes up, and the earth's absorption pulls f down.</li>
+        <li><b>The two mechanisms are independent and they add.</b> Velocity growth is pure geometry and would
+          matter even for a lossless earth. Attenuation is a separate, physical loss of high-frequency energy,
+          and it does not need a velocity gradient to hurt you.</li>
+        <li><b>More source bandwidth mostly buys shallow resolution.</b> The frequencies you add at acquisition
+          are the ones absorbed fastest, so the deep section converges toward the same answer regardless
+          of the source bandwidth.</li>
+        <li><b>A resolution floor moving up a trace does not mean the geology changed.</b> The same physical bed
+          can cross from resolved to below detection purely by getting deeper, which is why two closely spaced
+          faults or beds can be obvious at 500 ms and invisible at 2500 ms.</li>
+      </ul>
+    </div>
+  </div>
+
+  <details class="notes" id="notes">
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>Interval velocity is grown smoothly between the surface value and the base value you set, using
+      V(t) = V₀ · (V<sub>max</sub>/V₀)^(t / T<sub>max</sub>), where t is two-way time. This is the closed form
+      that falls out of a constant fractional velocity gradient with depth — the usual V₀–k model of refraction
+      seismology — reparameterized by its endpoints so the two sliders stay physically direct. Depth is then the
+      numerical integral of that velocity, halved for one-way travel, and is only meant to be read as an
+      order-of-magnitude figure.</p>
+    <p>Attenuation follows the standard constant-Q amplitude law: a frequency component f loses amplitude as
+      exp(−π f t / Q) after travel time t. The source wavelet's amplitude spectrum is treated as proportional to
+      f² exp(−(f/f₀)²), which is the shape that gives a Ricker wavelet its peak at f₀. Multiplying the two and
+      solving for the new peak analytically gives the effective frequency used to build the wavelet at every
+      depth in the section — the earth acts as a time-variant low-pass filter, and this is the peak of what
+      survives. The same exponential also sets how much amplitude the reflection keeps, so deep events are both
+      broader and weaker, the way real deep data actually looks.</p>
+    <p>Bed thickness is fixed in meters and held constant with depth; only its expression on the trace changes,
+      through the local velocity, the local effective frequency, and the local amplitude. The reference bed near
+      the top of the section and the bed at your probe depth are the same construction evaluated at two different
+      times, so panel 6 is a true apples-to-apples comparison. The background reflectivity around them is random,
+      seeded, and regenerated with the button provided; each layer's thickness is drawn in meters and converted
+      to time with the local velocity as the column is built, so it also compacts realistically going down.</p>
+    <p>This is a 1-D, normal-incidence, single-well cartoon. It leaves out geometric spreading, transmission
+      losses at each interface, multiples, NMO stretch, and the frequency-dependent dispersion that a physically
+      consistent constant-Q medium also produces alongside the amplitude loss modeled here. None of those change
+      the direction of the story, and several of them would only make the deep section look worse than this
+      module shows it.</p>
+    <p>The λ/4 and λ/8 thresholds and their "Resolved / Detectable / Below detection" labels are the same ones
+      used in the wedge and fault modules, applied here to a wavelength that is itself a function of depth
+      instead of a single fixed number.</p>
+    <ul>
+      <li>Kjartansson, E., 1979, Constant Q-wave propagation and attenuation: <em>Journal of Geophysical
+        Research</em>, 84, 4737–4748.</li>
+      <li>Futterman, W.I., 1962, Dispersive body waves: <em>Journal of Geophysical Research</em>, 67, 5279–5291.</li>
+      <li>Yilmaz, Ö., 2001, <em>Seismic Data Analysis: Processing, Inversion, and Interpretation of Seismic
+        Data</em>: SEG.</li>
+      <li>Kallweit, R.S., and Wood, L.C., 1982, The limits of resolution of zero-phase wavelets:
+        <em>Geophysics</em>, 47, 1035–1046.</li>
+    </ul>
+  </details>
+
+  <section class="nextup">
+    <p class="eyebrow">Next up</p>
+    <h3><a href="mapres.html">06 · Resolution in map view</a></h3>
+    <p>Take the horizontal limit from module 04 and point it at something you would actually map: a channel
+      that narrows and splits in two. Watch where it appears to end — and find out that the ending is in the
+      acquisition rather than in the geology.</p>
+    <a class="btn" href="mapres.html">Open module 06 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager">
+    <a class="btn ghost" href="fresnel.html">← Horizontal resolution</a>
+    <a class="btn" href="mapres.html">Next: resolution in map view →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:46ch">
+        <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma,
+          with the <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+        <p>To cite: H. Bedle and A. Moreno-Ward, 2026, <i>What Can You REALLY See in Seismic? A Set of
+          Browser-Based Interactive Modules for Teaching Seismic Resolution</i>: SSRN working paper,
+          University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to
+          use, adapt and share, including in teaching, provided the source is credited and any adaptation
+          is released under the same license. If you use it in a course or a talk, a credit line and a
+          link back are all that is asked.</p>
+        <p>Nothing you do in this module leaves your browser. The only thing recorded is that
+          the page was opened, so that the university can see these are being used &mdash; no cookie, no
+          account, nothing about you.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/seismic.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const DEF = {
+    f0: 40, Q: 80, v0: 2000, vmax: 4800, thick: 60, probe: 1.8, snr: 10, seed: 11,
+    disp: 'vd', cmap: 'bwr', gain: 1, pol: 'normal', units: 'm',
+  };
+  let S = SEIS.readState(DEF);
+
+  const $ = (id) => document.getElementById(id);
+
+  const NX = 130;
+  const T0 = 0.04, TEND = 3.2, DT = 0.0015;
+  const NT = Math.round((TEND - T0) / DT);
+  const refT = T0 + 0.10 * (TEND - T0);
+
+  const CRIMSON = '#841617', TEAL = '#0B7285', SLATE = '#5C6670';
+  const C_REF = '#16191C', C_PROBE = '#B02418';
+
+  const U = () => SEIS.UNITS[S.units];
+  const uL = (m) => m * U().len;
+  const fmtL = (m, d) => uL(m).toFixed(d === undefined ? 1 : d) + ' ' + U().lab;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  let CACHE = { noiseKey: '' };
+
+  /* ------------------------------ physics -------------------------------- */
+
+  // Interval velocity, grown smoothly between the two endpoints the user set.
+  // This is the closed form of a constant fractional velocity gradient with
+  // depth, reparameterized by its two endpoints so the sliders stay direct.
+  function velAt(t) {
+    const p = clamp(t, 0, TEND) / TEND;
+    return S.v0 * Math.pow(S.vmax / S.v0, p);
+  }
+
+  // The peak of [source spectrum] x [constant-Q attenuation], solved in
+  // closed form. Source spectrum shape is f^2 * exp(-(f/f0)^2), the shape
+  // that gives a Ricker wavelet its peak at f0. Attenuation multiplies that
+  // by exp(-pi*f*t/Q). Setting d/df of the log of the product to zero and
+  // solving the resulting quadratic in f gives the new peak.
+  function effFreq(t) {
+    if (t <= 0) return S.f0;
+    const a = 2 / (S.f0 * S.f0), b = Math.PI * t / S.Q, c = -2;
+    const disc = b * b - 4 * a * c;
+    return (-b + Math.sqrt(disc)) / (2 * a);
+  }
+
+  // Fraction of amplitude the dominant frequency component keeps after
+  // travel time t, from the same constant-Q law.
+  function ampDecay(t) {
+    if (t <= 0) return 1;
+    return Math.exp(-Math.PI * effFreq(t) * t / S.Q);
+  }
+
+  function lamAt(t) { return velAt(t) / effFreq(t); }
+  function dtBedAt(t) { return 2 * S.thick / velAt(t); }
+  function probeT() { return clamp(S.probe, T0 + 0.01, TEND - 0.02); }
+
+  // Depth is a numerical integral of the velocity function, halved for
+  // one-way travel. Only meant to be read as an order-of-magnitude figure.
+  function buildDepthTable() {
+    const N = 240, dt = TEND / N;
+    const tt = new Float32Array(N + 1), zz = new Float32Array(N + 1);
+    let z = 0;
+    for (let i = 0; i <= N; i++) {
+      const t = i * dt;
+      tt[i] = t; zz[i] = z;
+      if (i < N) z += velAt(t + dt / 2) * (dt / 2);
+    }
+    return { tt, zz, N, dt };
+  }
+  function depthAt(table, t) {
+    const p = clamp(t, 0, TEND) / table.dt;
+    const i0 = Math.min(table.N - 1, Math.floor(p)), f = p - i0;
+    return table.zz[i0] + (table.zz[i0 + 1] - table.zz[i0]) * f;
+  }
+
+  // Background reflectivity. Bed thickness is drawn in meters and converted
+  // to time with the local velocity as the column is built, so it compacts
+  // the same way real interval thickness does.
+  function buildLayers(seed) {
+    const rnd = SEIS.mulberry32(seed >>> 0);
+    const out = [];
+    // The cap has to allow for the whole column: beds are 15-70 m thick and a
+    // 40 m bed is only about 20 ms at depth, so filling 3.2 s takes well over a
+    // hundred of them. A cap of 46 ran the model out at roughly 1.6 s and left
+    // the deep half of the section empty.
+    let t = T0 + 0.02, sign = 1;
+    while (t < TEND - 0.03 && out.length < 300) {
+      const thickM = 15 + rnd() * 55;
+      out.push({ t, r: sign * (0.045 + rnd() * 0.09) });
+      sign = rnd() < 0.8 ? -sign : sign;
+      t += 2 * thickM / velAt(t);
+    }
+    return out;
+  }
+
+  function testPair(tC, amp) {
+    const dt = dtBedAt(tC);
+    return [{ t: tC, r: amp }, { t: tC + dt, r: -amp }];
+  }
+
+  function compute() {
+    CACHE.depthTable = buildDepthTable();
+    const pT = probeT();
+    CACHE.probeT = pT;
+
+    const raw = buildLayers(S.seed);
+    const PROT = 0.055;
+    const bg = raw.filter((L) => Math.abs(L.t - refT) > PROT && Math.abs(L.t - pT) > PROT);
+    const spikes = bg.concat(testPair(refT, 0.22), testPair(pT, 0.22));
+
+    // Non-stationary convolution: every spike gets the wavelet the earth has
+    // turned the source into by the time it gets back from that depth, both
+    // broader and weaker with increasing two-way time.
+    const base = new Float32Array(NT);
+    for (let s = 0; s < spikes.length; s++) {
+      const sp = spikes[s];
+      const wav = SEIS.makeWavelet({ type: 'ricker', f: effFreq(sp.t) });
+      const amp = sp.r * ampDecay(sp.t);
+      const half = wav.halfLength;
+      const i0 = Math.max(0, Math.ceil((sp.t - half - T0) / DT));
+      const i1 = Math.min(NT - 1, Math.floor((sp.t + half - T0) / DT));
+      for (let i = i0; i <= i1; i++) base[i] += amp * wav.fn(T0 + i * DT - sp.t);
+    }
+
+    // Every trace in the section is the same modeled column; only the noise
+    // differs, the way repeat lines shot over one location would differ.
+    const noiseWav = SEIS.makeWavelet({ type: 'ricker', f: S.f0 });
+    const dtn = 0.003, ntn = Math.round((TEND - T0) / dtn);
+    const key = S.f0 + '|' + ntn + '|' + NX;
+    if (CACHE.noiseKey !== key) {
+      CACHE.noise = SEIS.bandLimitedNoise(NX, ntn, dtn, noiseWav, 552031, 3);
+      CACHE.noiseKey = key; CACHE.ntn = ntn; CACHE.dtn = dtn;
+    }
+    const namp = 0.10 / S.snr;
+    const field = new Float32Array(NX * NT);
+    for (let ix = 0; ix < NX; ix++) {
+      for (let it = 0; it < NT; it++) {
+        const p = (it * DT) / CACHE.dtn;
+        const i0 = Math.min(CACHE.ntn - 2, Math.floor(p)), fr = p - i0;
+        const n0 = CACHE.noise[ix * CACHE.ntn + i0], n1 = CACHE.noise[ix * CACHE.ntn + i0 + 1];
+        field[ix * NT + it] = base[it] + namp * (n0 + (n1 - n0) * fr);
+      }
+    }
+    // an impedance profile for the lithology column, integrated back up from
+    // the reflection coefficients that built the model
+    const seq = spikes.slice().sort((a, b) => a.t - b.t);
+    const imp = [1];
+    seq.forEach((sp) => {
+      const prev = imp[imp.length - 1];
+      const r = Math.max(-0.45, Math.min(0.45, sp.r));
+      imp.push(prev * (1 + r) / (1 - r));
+    });
+    CACHE.seq = seq; CACHE.imp = imp;
+    CACHE.field = field; CACHE.nx = NX; CACHE.nLayers = bg.length + 2;
+  }
+
+  /* ------------------------------ geometry ------------------------------- */
+
+  function layout() {
+    const box = $('secCanvas').closest('.plot');
+    const W = Math.max(320, box.clientWidth - 28);
+    const stacked = W < 860;
+    if (stacked) {
+      return { stacked, W, h: 420, topH: 170, pulseW: W, secW: W, cmpW: W,
+               w: { vel: W, lam: W, litho: W, sec: W, cmp: W } };
+    }
+    const avail = W - 40;
+    const w = {
+      vel:   Math.round(avail * 0.16),
+      lam:   Math.round(avail * 0.17),
+      litho: Math.round(avail * 0.08),
+      cmp:   Math.round(avail * 0.25),
+    };
+    w.sec = avail - w.vel - w.lam - w.litho - w.cmp;
+    return { stacked, W, w, secW: w.sec, cmpW: w.cmp,
+             pulseW: clamp(Math.round(W * 0.46), 340, 560),
+             h: clamp(Math.round(W * 0.44), 380, 580),
+             topH: 175 };
+  }
+
+  /* ------------------------------ drawing --------------------------------- */
+
+  // Depth runs down the page in every panel from here on, so the curves, the
+  // rock and the seismic can be read across at the same two-way time. The
+  // earlier version had these two curves on their sides, which meant the one
+  // panel on the page that was really about depth was the only one not drawn
+  // with depth downward.
+  const yOfT = (rect, t) => rect.y + ((t - T0) / (TEND - T0)) * rect.h;
+
+  // Panels 2 to 5 are all two-way time, so they share one geometry: identical
+  // top and bottom margins, identical plot height, and the time axis drawn once
+  // on the left of the first of them. Anything else and the eye cannot read
+  // straight across from the rock to the seismic.
+  const TM = { t: 10, b: 46 };
+  function timeRect(w, h, leftMargin) {
+    return { x: leftMargin, y: TM.t, w: w - leftMargin - 12, h: h - TM.t - TM.b };
+  }
+  function timeAxis(ctx, rect, withLabels) {
+    SEIS.axisLeft(ctx, rect, T0 * 1000, TEND * 1000,
+                  withLabels ? 'Two-way time (ms)' : '',
+                  withLabels ? (v) => v.toFixed(0) : () => '',
+                  { ticks: 8 });
+  }
+
+  function markerLines(ctx, rect) {
+    [[refT, C_REF], [CACHE.probeT, C_PROBE]].forEach(([t, color]) => {
+      const y = yOfT(rect, t);
+      SEIS.dashedLine(ctx, rect.x, y, rect.x + rect.w, y, color, [3, 3], 1.3);
+    });
+  }
+
+  function drawVel(L) {
+    const w = L.w.vel, h = L.h;
+    const ctx = SEIS.fitCanvas($('velCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const rect = timeRect(w, h, 62);
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+    // km/s rather than m/s: "2.4" fits a narrow panel, "2400" does not
+    const N = 160;
+    let vMin = 1e9, vMax = 0;
+    const arr = [];
+    for (let i = 0; i <= N; i++) {
+      const t = T0 + (i / N) * (TEND - T0), v = uL(velAt(t)) / 1000;
+      arr.push({ t, v }); vMin = Math.min(vMin, v); vMax = Math.max(vMax, v);
+    }
+    const pad = (vMax - vMin) * 0.10 || 1;
+    const lo = vMin - pad, hi = vMax + pad;
+    const xOf = (v) => rect.x + ((v - lo) / (hi - lo)) * rect.w;
+
+    ctx.save(); ctx.strokeStyle = '#16191C'; ctx.lineWidth = 2.2; ctx.beginPath();
+    arr.forEach((p2, i) => {
+      const x = xOf(p2.v), y = yOfT(rect, p2.t);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.restore();
+
+    markerLines(ctx, rect);
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, lo, hi,
+      'Velocity (' + (S.units === 'm' ? 'km/s' : 'kft/s') + ')',
+      (v) => v.toFixed(1), { ticks: 2 });
+    timeAxis(ctx, rect, true);
+  }
+
+  function drawLam(L) {
+    const w = L.w.lam, h = L.h;
+    const ctx = SEIS.fitCanvas($('lamCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const rect = timeRect(w, h, L.stacked ? 62 : 10);
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+    const N = 160;
+    const arr = [];
+    let qMax = S.thick * 1.15;
+    for (let i = 0; i <= N; i++) {
+      const t = T0 + (i / N) * (TEND - T0), q4 = uL(lamAt(t) / 4);
+      arr.push({ t, q4 }); qMax = Math.max(qMax, q4);
+    }
+    const hi = qMax * 1.06;
+    const xOf = (v) => rect.x + (v / hi) * rect.w;
+
+    // everything to the left of the curve is a bed you could resolve
+    ctx.save();
+    ctx.fillStyle = 'rgba(11,114,133,.10)';
+    ctx.beginPath();
+    ctx.moveTo(rect.x, rect.y);
+    arr.forEach((p2) => ctx.lineTo(xOf(p2.q4), yOfT(rect, p2.t)));
+    ctx.lineTo(rect.x, rect.y + rect.h); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 2.2; ctx.beginPath();
+    arr.forEach((p2, i) => {
+      const x = xOf(p2.q4), y = yOfT(rect, p2.t);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.restore();
+
+    const bx = xOf(uL(S.thick));
+    if (bx <= rect.x + rect.w) {
+      SEIS.dashedLine(ctx, bx, rect.y, bx, rect.y + rect.h, CRIMSON, [4, 3], 1.6);
+      SEIS.tag(ctx, Math.min(bx + 4, rect.x + rect.w - 60), rect.y + 11,
+               'your bed', CRIMSON);
+    }
+    // where the bed stops being resolvable
+    let cross = null;
+    for (let i = 1; i <= N; i++) {
+      if ((arr[i - 1].q4 - uL(S.thick)) * (arr[i].q4 - uL(S.thick)) < 0) { cross = arr[i].t; break; }
+    }
+    if (cross !== null) {
+      const y = yOfT(rect, cross);
+      SEIS.dashedLine(ctx, rect.x, y, rect.x + rect.w, y, CRIMSON, [2, 3], 1.4);
+      SEIS.tag(ctx, rect.x + 3, y - 9, 'lost below here', CRIMSON);
+    }
+    CACHE.crossT = cross;
+
+    markerLines(ctx, rect);
+    SEIS.frame(ctx, rect);
+    SEIS.axisBottom(ctx, rect, 0, hi, 'λ/4 (' + U().lab + ')', (v) => v.toFixed(0), { ticks: 3 });
+    timeAxis(ctx, rect, L.stacked);
+  }
+
+  // The rock the seismic is trying to show, drawn on the same time axis so it
+  // can be read straight across against panel 5.
+  function drawLitho(L) {
+    const w = L.w.litho, h = L.h;
+    const ctx = SEIS.fitCanvas($('lithoCanvas'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const rect = timeRect(w, h, L.stacked ? 62 : 8);
+    const seq = CACHE.seq || [], imp = CACHE.imp || [1];
+
+    const lg = imp.map(Math.log);
+    const lo = Math.min.apply(null, lg), hi = Math.max.apply(null, lg);
+    const shade = (i) => earthTone((lg[Math.min(i, lg.length - 1)] - lo) / ((hi - lo) || 1));
+
+    let yPrev = rect.y;
+    for (let i = 0; i < seq.length; i++) {
+      const y = clamp(yOfT(rect, seq[i].t), rect.y, rect.y + rect.h);
+      if (y > yPrev) { ctx.fillStyle = shade(i); ctx.fillRect(rect.x, yPrev, rect.w, y - yPrev); }
+      yPrev = y;
+    }
+    if (rect.y + rect.h > yPrev) {
+      ctx.fillStyle = shade(seq.length);
+      ctx.fillRect(rect.x, yPrev, rect.w, rect.y + rect.h - yPrev);
+    }
+
+    // the two test beds, the things the module is asking you to resolve
+    // The slider sets these two beds only; everything else in the column is
+    // random background 15-70 m thick. Marking them keeps that clear.
+    [[refT, C_REF], [CACHE.probeT, C_PROBE]].forEach(([t, color]) => {
+      const y0 = yOfT(rect, t), y1 = yOfT(rect, t + dtBedAt(t));
+      ctx.save();
+      ctx.fillStyle = 'rgba(132,22,23,.34)';
+      ctx.fillRect(rect.x, y0, rect.w, Math.max(y1 - y0, 1));
+      ctx.strokeStyle = color; ctx.lineWidth = 1.8;
+      ctx.strokeRect(rect.x, y0, rect.w, Math.max(y1 - y0, 1));
+      ctx.restore();
+      SEIS.tag(ctx, rect.x + 3, clamp((y0 + y1) / 2, rect.y + 8, rect.y + rect.h - 8),
+               fmtL(S.thick, 0), color);
+    });
+
+    SEIS.frame(ctx, rect);
+    timeAxis(ctx, rect, L.stacked);
+    ctx.save();
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('impedance', rect.x + rect.w / 2, rect.y + rect.h + 8);
+    ctx.restore();
+  }
+
+  const EARTH_STOPS = [[238,227,197],[212,189,145],[172,149,113],[126,109,88],[78,68,58]];
+  function earthTone(u) {
+    const p2 = clamp(u, 0, 1) * (EARTH_STOPS.length - 1);
+    const i = Math.min(EARTH_STOPS.length - 2, Math.floor(p2)), f = p2 - i;
+    const a = EARTH_STOPS[i], b = EARTH_STOPS[i + 1];
+    return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' +
+                    Math.round(a[1] + (b[1] - a[1]) * f) + ',' +
+                    Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+  }
+
+  function drawPulses(L) {
+    const ctx = SEIS.fitCanvas($('wavCanvas'), L.pulseW, L.topH);
+    ctx.clearRect(0, 0, L.pulseW, L.topH);
+    const m = { l: 16, r: 12, t: 6, b: 14 }, gap = 20;
+    const each = (L.topH - m.t - m.b - gap) / 2;
+    const rW = { x: m.l, y: m.t, w: L.pulseW - m.l - m.r, h: each };
+    const rS = { x: m.l, y: m.t + each + gap, w: rW.w, h: each };
+    ctx.fillStyle = '#fff'; ctx.fillRect(rW.x, rW.y, rW.w, rW.h); ctx.fillRect(rS.x, rS.y, rS.w, rS.h);
+
+    const rows = [{ t: refT, color: C_REF }, { t: CACHE.probeT, color: C_PROBE }];
+    const wavs = rows.map((row) => ({ wav: SEIS.makeWavelet({ type: 'ricker', f: effFreq(row.t) }), color: row.color }));
+
+    ctx.save(); ctx.strokeStyle = 'rgba(92,102,112,.4)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(rW.x, rW.y + rW.h / 2); ctx.lineTo(rW.x + rW.w, rW.y + rW.h / 2); ctx.stroke();
+    ctx.restore();
+
+    const span = Math.max.apply(null, wavs.map((w) => w.wav.halfLength));
+    wavs.forEach(({ wav, color }) => {
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const tt = -span + (i / 150) * 2 * span;
+        const x = rW.x + (i / 150) * rW.w;
+        const y = rW.y + rW.h / 2 - wav.fn(tt) * rW.h * 0.40;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    });
+
+    const fmax = 100;
+    wavs.forEach(({ wav, color }) => {
+      const sp = SEIS.spectrum(wav, 0.001, 48, fmax);
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath();
+      sp.forEach((q, i) => {
+        const x = rS.x + (q.f / fmax) * rS.w, y = rS.y + rS.h - q.a * rS.h * 0.88;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke(); ctx.restore();
+    });
+
+    SEIS.frame(ctx, rW); SEIS.frame(ctx, rS);
+    ctx.save();
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('pulse shape, broadening with depth', rW.x + rW.w / 2, rW.y + rW.h + 3);
+    ctx.fillText(effFreq(refT).toFixed(0) + ' vs ' + effFreq(CACHE.probeT).toFixed(0) + ' Hz peak',
+      rS.x + rS.w / 2, rS.y + rS.h + 3);
+    ctx.restore();
+  }
+
+  function drawSection(L) {
+    const ctx = SEIS.fitCanvas($('secCanvas'), L.secW, L.h);
+    ctx.clearRect(0, 0, L.secW, L.h);
+    const rect = timeRect(L.secW, L.h, L.stacked ? 62 : 10);
+    CACHE.rect = rect;
+    const clip = 0.16;
+
+    if (S.disp !== 'wiggle') {
+      SEIS.drawVarDensity(ctx, CACHE.field, CACHE.nx, NT, rect, { cmap: SEIS.COLORMAPS[S.cmap], gain: S.gain, clip });
+    } else {
+      ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+    }
+    if (S.disp !== 'vd') {
+      SEIS.drawWiggle(ctx, CACHE.field, CACHE.nx, NT, rect, {
+        step: Math.max(1, Math.round(CACHE.nx / (S.disp === 'wiggle' ? 55 : 24))),
+        clip: clip / S.gain, excursion: 1.5,
+        stroke: S.disp === 'both' ? 'rgba(22,25,28,.5)' : 'rgba(22,25,28,.9)',
+        fill: S.disp === 'both' ? 'rgba(22,25,28,.26)' : 'rgba(22,25,28,.78)',
+      });
+    }
+
+    const yOf = (t) => rect.y + ((t - T0) / (TEND - T0)) * rect.h;
+    [[refT, C_REF, 'REF'], [CACHE.probeT, C_PROBE, 'PROBE']].forEach(([t, color, label]) => {
+      const y = yOf(t);
+      SEIS.dashedLine(ctx, rect.x, y, rect.x + rect.w, y, color, [7, 5], 1.6);
+      SEIS.tag(ctx, rect.x + 4, Math.max(rect.y + 9, y - 10), label, color);
+    });
+
+    SEIS.frame(ctx, rect);
+    timeAxis(ctx, rect, L.stacked);
+    ctx.save();
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('one modeled column, repeated; only the noise differs',
+      rect.x + rect.w / 2, rect.y + rect.h + 8);
+    ctx.restore();
+  }
+
+  function drawCompare(L) {
+    const ctx = SEIS.fitCanvas($('cmpCanvas'), L.cmpW, L.h);
+    ctx.clearRect(0, 0, L.cmpW, L.h);
+    const m = { l: 18, r: 12, t: 24, b: 10 };
+    const rect = { x: m.l, y: m.t, w: L.cmpW - m.l - m.r, h: L.h - m.t - m.b };
+    ctx.fillStyle = '#fff'; ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+
+    const rows = [
+      { t: refT, color: C_REF, label: 'Reference · ' + refT.toFixed(2) + ' s' },
+      { t: CACHE.probeT, color: C_PROBE, label: 'Probe · ' + CACHE.probeT.toFixed(2) + ' s' },
+    ];
+    const rowH = rect.h / 2, padTop = 6, padBot = 20;
+
+    // Both rows are drawn to ONE scale, set by the stronger of the two.
+    // Scaling each to its own peak would hide the thing being compared, which
+    // is that the deep bed comes back weaker as well as broader.
+    let common = 1e-6;
+    rows.forEach((row) => {
+      const dt = dtBedAt(row.t);
+      const wav = SEIS.makeWavelet({ type: 'ricker', f: effFreq(row.t) });
+      const amp = ampDecay(row.t), half = wav.halfLength;
+      for (let i = 0; i < 200; i++) {
+        const tt = -half * 1.1 + (i / 199) * (dt + 2.2 * half);
+        common = Math.max(common, Math.abs(amp * wav.fn(tt) - amp * wav.fn(tt - dt)));
+      }
+    });
+
+    rows.forEach((row, ri) => {
+      const dt = dtBedAt(row.t);
+      const fE = effFreq(row.t);
+      const wav = SEIS.makeWavelet({ type: 'ricker', f: fE });
+      const amp = ampDecay(row.t);
+      const sp = [{ t: 0, r: amp }, { t: dt, r: -amp }];
+      const half = wav.halfLength;
+      const t0 = -half * 1.1, t1 = dt + half * 1.1;
+
+      const rr = { x: rect.x, y: rect.y + ri * rowH + (ri ? 6 : 0), w: rect.w, h: rowH - padTop - padBot - (ri ? 6 : 0) };
+      const NT2 = 200;
+      const vals = new Float32Array(NT2);
+      let peak = 1e-6;
+      for (let i = 0; i < NT2; i++) {
+        const tt = t0 + (i / (NT2 - 1)) * (t1 - t0);
+        let v = 0;
+        for (let s = 0; s < sp.length; s++) v += sp[s].r * wav.fn(tt - sp[s].t);
+        vals[i] = v; peak = Math.max(peak, Math.abs(v));
+      }
+      // centered, and never wider than the panel: the old version put the zero
+      // line a third of the way across but allowed a wider swing than that,
+      // so troughs ran off the left-hand edge
+      const cx = rr.x + rr.w * 0.5;
+      const sc = (rr.w * 0.44) / common;
+      const yOf = (i) => rr.y + (i / (NT2 - 1)) * rr.h;
+
+      ctx.save(); ctx.strokeStyle = 'rgba(92,102,112,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx, rr.y); ctx.lineTo(cx, rr.y + rr.h); ctx.stroke(); ctx.restore();
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(rr.x, rr.y, rr.w, rr.h); ctx.clip();
+      ctx.strokeStyle = row.color; ctx.lineWidth = 1.8; ctx.beginPath();
+      for (let i = 0; i < NT2; i++) {
+        const x = cx + vals[i] * sc, y = yOf(i);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+
+      SEIS.frame(ctx, rr);
+      ctx.save();
+      ctx.font = '10.5px "IBM Plex Mono", monospace'; ctx.fillStyle = row.color;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(row.label, rr.x + 2, rr.y - 2);
+      ctx.restore();
+      ctx.save();
+      ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('Δt ' + (dt * 1000).toFixed(1) + ' ms  ·  λ/4 ' + fmtL(lamAt(row.t) / 4) +
+        '  ·  peak ' + (peak / common).toFixed(2), rr.x + 2, rr.y + rr.h + 3);
+      ctx.restore();
+    });
+
+    SEIS.frame(ctx, rect);
+  }
+
+  /* -------------------------- legend and readout -------------------------- */
+
+  function updateLegend() {
+    const cmap = SEIS.COLORMAPS[S.cmap];
+    const rgb = (v) => { const c = cmap(v); return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; };
+    const bits = [];
+    bits.push('<span><i class="sw" style="background:' + rgb(0.85) + '"></i>positive RC (peak)</span>');
+    bits.push('<span><i class="sw" style="background:' + rgb(-0.85) + '"></i>negative RC (trough)</span>');
+    bits.push('<span><i style="border-color:' + C_REF + '"></i>reference bed</span>');
+    bits.push('<span><i style="border-color:' + C_PROBE + '"></i>probe depth</span>');
+    $('secLegend').innerHTML = bits.join('');
+    $('cmpLegend').innerHTML =
+      '<span><i style="border-color:' + C_REF + '"></i>reference</span>' +
+      '<span><i style="border-color:' + C_PROBE + '"></i>probe</span>';
+    $('polNote').textContent = S.pol === 'reverse' ? 'reverse polarity' : 'normal polarity';
+  }
+
+  const verdictOf = (ratio) => ratio >= 0.25 ? 'Resolved — reads as a clean step'
+    : ratio >= 0.125 ? 'Detectable — visible, but not measurable'
+    : 'Below detection — look to attributes, not your eye';
+
+  function updateReadout() {
+    const lam0 = S.v0 / S.f0;
+    $('rLam0').textContent = fmtL(lam0, 0);
+    $('rQ40').textContent = fmtL(lam0 / 4);
+
+    const pT = CACHE.probeT;
+    $('rProbeT').textContent = Math.round(pT * 1000) + ' ms';
+    $('rDepth').textContent = fmtL(depthAt(CACHE.depthTable, pT), 0);
+
+    const vP = velAt(pT), fP = effFreq(pT), lamP = vP / fP;
+    $('rVprobe').textContent = Math.round(uL(vP)) + ' ' + U().vlab;
+    $('rFprobe').textContent = fP.toFixed(1) + ' Hz (of ' + S.f0 + ' Hz sent)';
+    $('rLamProbe').textContent = fmtL(lamP, 0);
+    $('rQ4probe').textContent = fmtL(lamP / 4);
+
+    const ratioP = S.thick / lamP, ratio0 = S.thick / lam0;
+    $('rRatio').textContent = 'λ/' + (lamP / S.thick).toFixed(1);
+    $('rVerdict').textContent = verdictOf(ratioP) + '  (surface: ' + verdictOf(ratio0) + ')';
+  }
+
+  /* ------------------------------- plumbing -------------------------------- */
+
+  function render(recompute) {
+    if (recompute !== false) compute();
+    const L = layout();
+    $('wavCanvas').parentElement.style.width = L.pulseW + 'px';
+    [['velCanvas', 'vel'], ['lamCanvas', 'lam'], ['lithoCanvas', 'litho'],
+     ['secCanvas', 'sec'], ['cmpCanvas', 'cmp']].forEach(([id, k]) => {
+      $(id).parentElement.style.width = L.w[k] + 'px';
+    });
+    drawPulses(L); drawVel(L); drawLam(L); drawLitho(L);
+    drawSection(L); drawCompare(L); updateLegend(); updateReadout();
+  }
+  function save() { SEIS.writeState(S, DEF); }
+
+  function syncLabels() {
+    $('f0V').textContent = S.f0 + ' Hz';
+    $('qV').textContent = S.Q.toFixed(0);
+    $('v0V').textContent = Math.round(uL(S.v0)) + ' ' + U().vlab;
+    $('vmaxV').textContent = Math.round(uL(S.vmax)) + ' ' + U().vlab;
+    $('thickV').textContent = fmtL(S.thick, 0);
+    $('probeV').textContent = S.probe.toFixed(2) + ' s';
+    $('snrV').textContent = S.snr.toFixed(1) + ' : 1';
+    $('gainV').textContent = S.gain.toFixed(1) + '×';
+    $('dVD').setAttribute('aria-pressed', S.disp === 'vd');
+    $('dBoth').setAttribute('aria-pressed', S.disp === 'both');
+    $('dWig').setAttribute('aria-pressed', S.disp === 'wiggle');
+    $('pNorm').setAttribute('aria-pressed', S.pol === 'normal');
+    $('pRev').setAttribute('aria-pressed', S.pol === 'reverse');
+    $('polV').textContent = S.pol === 'reverse' ? 'SEG reverse' : 'SEG normal';
+  }
+  function pushToInputs() {
+    $('f0').value = S.f0; $('qslide').value = S.Q; $('v0').value = S.v0; $('vmax').value = S.vmax;
+    $('thick').value = S.thick; $('probe').value = S.probe; $('snr').value = S.snr;
+    $('gain').value = S.gain; $('cmap').value = S.cmap; $('units').value = S.units;
+  }
+  function bump() { syncLabels(); render(); save(); }
+
+  const slide = (id, key) => $(id).addEventListener('input', () => { S[key] = parseFloat($(id).value); bump(); });
+  slide('f0', 'f0'); slide('qslide', 'Q'); slide('v0', 'v0'); slide('vmax', 'vmax');
+  slide('thick', 'thick'); slide('probe', 'probe'); slide('snr', 'snr'); slide('gain', 'gain');
+
+  const toggle = (id, key, val) => $(id).addEventListener('click', () => { S[key] = val; bump(); });
+  toggle('dVD', 'disp', 'vd'); toggle('dBoth', 'disp', 'both'); toggle('dWig', 'disp', 'wiggle');
+  toggle('pNorm', 'pol', 'normal'); toggle('pRev', 'pol', 'reverse');
+
+  $('cmap').addEventListener('change', () => { S.cmap = $('cmap').value; bump(); });
+  $('units').addEventListener('change', () => { S.units = $('units').value; bump(); });
+  $('newLayers').addEventListener('click', () => { S.seed = Math.floor(Math.random() * 1e6); bump(); });
+
+  $('resetBtn').addEventListener('click', () => { S = Object.assign({}, DEF); pushToInputs(); bump(); });
+  $('copyBtn').addEventListener('click', (e) => SEIS.copyLink(e.currentTarget));
+  $('pngBtn').addEventListener('click', () => SEIS.savePNG($('secCanvas'), 'depth-section'));
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => render(false), 120); });
+
+  pushToInputs(); syncLabels(); render();
+  document.fonts && document.fonts.ready.then(() => render(false));
+})();
+</script>
+<script src="../assets/panelout.js"></script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

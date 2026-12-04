@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coherence, similarity and variance | How Geometric Attributes Actually Work</title>
+<meta name="description" content="What coherence actually measures: semblance, variance, eigenstructure, energy-ratio and Sobel-filter similarity computed on the same data, following the AASPI similarity3d documentation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="dipsteer.html">Module 03</a>
+      <a href="#tabs" data-tab="pt">Terminology</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 04 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Coherence is not one calculation</h1>
+    <p class="sub">Module <a href="dipsteer.html">03</a> got the analysis window lying along the bed, so
+      the traces inside it can finally be compared with each other. The next question is what "compared"
+      means. At least five different calculations all get called coherence. They measure different things, and on the same piece of data they can disagree completely: one will report a window as fully coherent where another reports an edge. Which calculation produced a volume has to be known before the volume can be read.</p>
+  </div>
+
+  <div class="labhead">
+    <div class="labgrid">
+      <div>
+        <p class="cap">The analysis window <span>&mdash; the same data every step uses</span></p>
+        <canvas id="c2win" aria-label="An analysis window of several traces"></canvas>
+      </div>
+      <div>
+        <p class="cap">Change the traces <span>&mdash; results update as you drag</span></p>
+        <div class="controls" id="winControls">
+      <div class="ctl-col">
+        <h2>How the traces differ</h2>
+        <div class="ctl">
+          <label for="amp">Amplitude changes sideways <span class="val" data-val="amp" id="ampV">none</span></label>
+          <input type="range" data-key="amp" id="amp" min="0" max="90" step="2" value="0">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">The shape of the wavelet stays exactly the same;
+          only how big it is changes from trace to trace. This happens constantly in real data — a bed
+          thins, porosity changes, the reflection gets weaker.</p>
+        <div class="ctl">
+          <label for="phase">The shape itself changes <span class="val" data-val="phase" id="phaseV">none</span></label>
+          <input type="range" data-key="phase" id="phase" min="0" max="180" step="5" value="0">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Now the wavelet is rotated a little more on each
+          trace, so the traces are genuinely different shapes rather than different sizes. Watch which attributes respond to this and which responded to the slider above.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>Noise and gain</h2>
+        <div class="ctl">
+          <label for="noise">Noise <span class="val" data-val="noise" id="noiseV">none</span></label>
+          <input type="range" data-key="noise" id="noise" min="0" max="60" step="2" value="0">
+        </div>
+        <div class="ctl">
+          <label for="gain">Overall amplitude <span class="val" data-val="gain" id="gainV">1.0 ×</span></label>
+          <input type="range" data-key="gain" id="gain" min="0.2" max="3" step="0.1" value="1">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Turns the whole window up or down together. Nothing
+          about the traces' agreement changes, so watch which numbers stay put and which move.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>The window itself</h2>
+        <div class="ctl">
+          <label for="half">Traces used <span class="val" data-val="half" id="halfV">5 traces</span></label>
+          <input type="range" data-key="half" id="half" min="1" max="5" step="1" value="2">
+        </div>
+        <div class="ctl">
+          <label for="kHalf">Window height <span class="val" data-val="kHalf" id="kHalfV">± 16 ms</span></label>
+          <input type="range" data-key="kHalf" id="kHalf" min="3" max="20" step="1" value="8">
+        </div>
+        <div class="ctl">
+          <label>Draw traces as</label>
+          <div class="seg" role="group" aria-label="Display style">
+            <button type="button" id="dWig" aria-pressed="true">Wiggle</button>
+            <button type="button" id="dCol" aria-pressed="false">Color</button>
+          </div>
+        </div>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset everything</button>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tabhint">Work through the six steps in order, <b>then try the exercises</b>.
+    Terminology and method are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · Two traces</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · A window</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · Matrix</button>
+    <button role="tab" data-tab="p4" aria-selected="false">4 · Equation</button>
+    <button role="tab" data-tab="p5" aria-selected="false">5 · Sobel</button>
+    <button role="tab" data-tab="p6" aria-selected="false">6 · Compare</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pt" aria-selected="false">Terms</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>How similar are two traces?</h3>
+      <span class="hint">Before any equation, decide what your eye says</span>
+    </div>
+
+        <p class="lede">
+      Four pairs of traces. Look at each one and decide, before you read a single number, whether you would
+      call them similar. Case 3 is the one to weigh: the shape is identical and only the size differs. Whether that counts as similar has no single answer, and the answer a reader gives decides which attribute suits their purpose.</p>
+
+    <div class="ctl" style="margin-bottom:14px">
+      <label>The case</label>
+      <div class="seg" role="group" aria-label="Which pair of traces">
+        <button type="button" data-case="0">1 · Identical</button>
+        <button type="button" data-case="1">2 · Different shape</button>
+        <button type="button" data-case="2">3 · Same shape, half the size</button>
+        <button type="button" data-case="3">4 · Unrelated</button>
+      </div>
+    </div>
+
+    <canvas id="c1" aria-label="Two seismic traces drawn on the same axis for comparison"></canvas>
+    <p class="hint-line" style="margin:8px 0 0">Both traces are drawn on the same axis so you can see the
+      answer rather than work it out. Where the two lines lie on top of each other the traces agree; where
+      they come apart they do not.</p>
+
+    <div class="stats">
+      <div class="stat"><span>Normalized crosscorrelation at zero lag</span><b id="s1a">—</b></div>
+      <div class="stat"><span>Semblance of the pair</span><b id="s1b">—</b></div>
+      <div class="stat wide"><span>What the two numbers disagree about</span><b id="s1c">—</b></div>
+    </div>
+    <div class="legend prose">
+      <span>Crosscorrelation is normalized by the energy of each trace separately, so it ignores a change of
+        scale. Semblance is not, so it does not. Neither is right; they answer different questions, and that difference runs through everything below.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>From two traces to a window</h3>
+      <span class="hint">The question becomes: are these one event?</span>
+    </div>
+
+        <p class="lede">
+      Real attributes do not work on pairs of traces. They work on a window of several at once, laid along
+      the bed using the dip field from modules 01 to 03. The question becomes: can this whole window be
+      described as one seismic event? Two long-standing ways of answering that are below, and the sliders
+      above let you change the window in different ways to see how each one responds.</p>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Amplitude changes sideways.</b> The shape of the wavelet stays exactly the same; only how big
+        it is changes from trace to trace. This happens constantly in real data — a bed thins, porosity
+        changes, the reflection gets weaker.</li>
+      <li><b>The shape itself changes.</b> Now the wavelet is rotated a little more on each trace, so the traces are genuinely different shapes rather than different sizes. Watch which attributes respond to this and which responded to the slider above.</li>
+      <li><b>Noise</b>, because real traces never match perfectly, and it is worth knowing how much of the
+        disagreement is only noise.</li>
+      <li><b>Overall amplitude</b> turns the whole window up or down together. Nothing about how well the
+        traces agree has changed, so watch which numbers stay put and which move.</li>
+      <li><b>Traces used</b> and <b>window height</b> set how much data each answer rests on.</li>
+    </ul>
+
+    <div class="sec-row" id="row2">
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Semblance and variance
+          <span class="note">the same information, stated two ways round</span></p>
+        <canvas id="c2bar" aria-label="Semblance and variance for the window"></canvas>
+      </div>
+    </div>
+
+
+    <div class="stats">
+      <div class="stat key"><span>Semblance</span><b id="s2a">—</b></div>
+      <div class="stat"><span>Variance (the normalized form, 1 − semblance)</span><b id="s2b">—</b></div>
+      <div class="stat"><span>Raw variance about the mean trace</span><b id="s2c">—</b></div>
+      <div class="stat wide"><span>Why the raw number is a problem</span><b id="s2d">—</b></div>
+    </div>
+    <div class="legend prose">
+      <span><b>A note on the word.</b> Semblance and variance here are two ways of saying the same thing:
+        variance is what is left over when semblance is subtracted from one, so a coherent window has high
+        semblance and low variance. Packages that display a "variance" attribute display this normalized
+        form. The raw statistical variance shown above is a different quantity — it depends on how loud the
+        data is, not just on how well the traces match — which is why it is not used directly.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>One matrix underneath all of it</h3>
+      <span class="hint">The covariance matrix and its eigenvalues</span>
+    </div>
+
+        <p class="lede">
+      Here is the idea that ties nearly all of these attributes together. Except for the Sobel filter, every
+      one of them is built from a single object: a covariance matrix. Entry <span class="k">C(m,n)</span> is trace m multiplied by trace n, sample by sample, summed
+      down the window. A window of J traces gives a J-by-J table of those products, and the diagonal
+      <span class="k">C(m,m)</span> is simply the energy of trace m. Two traces that rise and fall together
+      give a large positive entry; two that are unrelated give an entry near zero. The matrix is built from
+      the <b>analytic trace</b>, meaning the amplitude together with its Hilbert transform, which keeps the
+      estimate steady where the amplitude happens to pass through zero.</p>
+    <p class="lede">
+      <b>What an eigenvector is, for this purpose.</b> Ask a different question: is there a single waveform
+      that, scaled up or down trace by trace, could account for the whole window? An eigenvector is a
+      candidate set of those scale factors — one weight per trace. The <b>first eigenvector</b> is the set
+      of weights that accounts for as much of the window's energy as any set can, and it is what panel 3
+      draws: read it as "trace 1 needs this much of the common waveform, trace 2 this much", and so on.</p>
+    <p class="lede">
+      <b>And an eigenvalue is how much that explained.</b> Each eigenvector comes with a number saying how
+      much of the total energy it accounts for, and the numbers add up to the total. So if one waveform
+      really does describe the window, λ₁ takes nearly everything and the rest are near zero. If the traces
+      are unrelated, no single waveform helps much and the energy is spread across all of them. Panel 2
+      shows each eigenvalue as a share of the total, which is why the bars always sum to 1.</p>
+
+    <div class="sec-row" id="row3">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The covariance matrix
+          <span class="note">J × J, one cell per pair of traces</span></p>
+        <canvas id="c3mat" aria-label="The covariance matrix of the analysis window"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Its eigenvalues
+          <span class="note">how the energy is distributed</span></p>
+        <canvas id="c3eig" aria-label="Eigenvalues of the covariance matrix"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> The first eigenvector
+          <span class="note">the common pattern across the traces</span></p>
+        <canvas id="c3vec" aria-label="The first eigenvector of the covariance matrix"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Total energy in the window</span><b id="s3a">—</b></div>
+      <div class="stat key"><span>λ₁ as a share of the total</span><b id="s3b">—</b></div>
+      <div class="stat"><span>λ₂ as a share</span><b id="s3c">—</b></div>
+      <div class="stat wide"><span>Reading the eigenvalues</span><b id="s3d">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p4" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">4</span>One equation, three named attributes</h3>
+      <span class="hint">The difference is a single vector</span>
+    </div>
+
+        <p class="lede">
+      AASPI defines <b>outer-product similarity</b> as <span class="k">c = rᵀ C r / E</span>, where C is the
+      covariance matrix from step 3, E is the total energy in the window, and r is a <b>test vector</b>: one
+      weight per trace, the same shape as an eigenvector.</p>
+    <p class="lede">
+      Read it as a question. You are proposing a set of weights and asking how much of the window's energy
+      that proposal accounts for. The quantity <span class="k">rᵀ C r</span> is the energy explained by your
+      proposal; dividing by E turns it into a fraction between 0 and 1. So the answer is always "this share
+      of the window is described by the pattern I suggested".</p>
+    <p class="lede">Several attributes that were published separately, under different names and in
+      different decades, turn out to be this one equation with different proposals for r.</p>
+    <ul style="margin:0 0 14px;padding-left:20px;font-size:15px;color:var(--ink-soft);">
+      <li style="margin-bottom:6px">Propose that every trace contributes equally — r a constant vector —
+        and the answer is a <b>semblance</b> estimate of coherence. You are asking how much of the window is
+        explained by the traces simply being the same as each other.</li>
+      <li style="margin-bottom:6px">Propose the first eigenvector, which step 3 showed is the best possible
+        set of weights, and the answer is <b>eigenstructure coherence</b>. Since no proposal can explain
+        more, this is the largest value the equation can return, and it works out to λ₁ divided by the sum
+        of the eigenvalues.</li>
+      <li>Propose the <b>center sample vector</b> and you get the third option AASPI offers. That name
+        needs unpacking. Pick the one sample you are actually computing the attribute at, and read the
+        amplitude of every trace in the window at that instant — five traces gives five numbers. Those
+        numbers are the center sample vector. Using them as r asks a pointed question: how much of the whole
+        window looks like this one instant across the traces? It costs nothing to compute, because you
+        already have those amplitudes, whereas the first eigenvector has to be solved for.</li>
+      <li>Try each in turn and watch the weights in panel 1 change shape. On clean data all three land in
+        much the same place; it is when the window is noisy or the amplitudes vary that they separate.</li>
+    </ul>
+
+    <div class="ctl" style="margin-bottom:14px">
+      <label>Test vector r</label>
+      <div class="seg" role="group" aria-label="Which test vector">
+        <button type="button" data-r="const">Constant → semblance</button>
+        <button type="button" data-r="eig">First eigenvector → eigenstructure</button>
+        <button type="button" data-r="center">Center sample vector</button>
+      </div>
+    </div>
+
+    <div class="sec-row" id="row4">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The test vector you chose
+          <span class="note">one weight per trace</span></p>
+        <canvas id="c4r" aria-label="The test vector currently selected"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> The whole family on this window
+          <span class="note">same data, same window, same matrix</span></p>
+        <canvas id="c4bars" aria-label="All similarity attributes computed on the current window"></canvas>
+      </div>
+    </div>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="npc">Principal components kept, L <span class="val" data-val="npc" id="npcV">1</span></label>
+      <input type="range" data-key="npc" id="npc" min="1" max="5" step="1" value="1">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 12px;">
+      <b>Energy-ratio coherence</b> is the energy of the Karhunen–Loève filtered data over the total energy.
+      The Karhunen–Loève filter rebuilds the window from its first L eigenvectors alone and throws the rest
+      away, so it is a way of keeping only the part of the window that several traces have in common.
+      Because the eigenvectors are orthonormal, keeping L components retains exactly the first L
+      eigenvalues, so with L = 1 it is numerically identical to eigenstructure coherence. Raise L and
+      everything starts to look coherent, because you are keeping more of the window as "signal".</p>
+
+    <div class="stats">
+      <div class="stat"><span>Outer product with your r</span><b id="s4a">—</b></div>
+      <div class="stat"><span>Semblance</span><b id="s4b">—</b></div>
+      <div class="stat key"><span>Eigenstructure</span><b id="s4c">—</b></div>
+      <div class="stat key"><span>Energy ratio at this L</span><b id="s4d">—</b></div>
+      <div class="stat wide"><span>Where they disagree</span><b id="s4e">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p5" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">5</span>Sobel: the one that is not a covariance</h3>
+      <span class="hint">An image-processing edge detector, steered along dip</span>
+    </div>
+
+        <p class="lede">
+      This one is the odd one out, and it is worth knowing why. The Sobel filter comes from image
+      processing, not from seismic statistics. AASPI describes its version as the magnitude of the inline and crossline derivatives of amplitude along structural dip,
+      normalized by the same derivatives taken on absolute values. It never builds a covariance matrix and
+      it has no concept of a common waveform. It simply asks how fast amplitude is changing sideways, which
+      makes it respond strongly to a change in size that the eigenvalue-based attributes ignore entirely.</p>
+
+    <canvas id="c5" aria-label="Sobel edge response compared with the covariance-based attributes"></canvas>
+
+    <div class="legend prose">
+      <span><b>Sign convention.</b> Written out as an edge detector, the equation gives a value near 0
+        where the traces are identical and near 1 across an edge. Displayed as a similarity, where 1 means
+        coherent, it is one minus that. Both are shown here because either can turn up under the name
+        <span class="k">sobel_filter_similarity</span>, and reading a map with the sign the wrong way round
+        turns every fault into a background and every background into a fault. This 2D page implements the
+        inline term only; a 3D implementation uses inline and crossline.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p6" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">6</span>The same data, five problems, five attributes</h3>
+      <span class="hint">Where the algorithms part company</span>
+    </div>
+
+        <p class="lede">
+      One synthetic line, flat-lying so that steering is not a factor, divided into five
+      zones of forty traces each. The zones are boxed and named along the top. Every zone has a sharp edge down its
+      middle — vertical in zones 2, 3 and 4, and a realistically dipping fault plane in zone 5 — and every edge is a different kind of problem: zone 1 has no problem at all and is the
+      control, zone 2 changes amplitude across the edge without changing the waveform, zone 3 changes the
+      waveform without changing its size, zone 4 has noise added to its right-hand half, and zone 5 is a
+      fault with 16 ms of throw. Every attribute is computed at every sample with the same window.</p>
+
+    <canvas id="c6seis" aria-label="The five-zone synthetic line"></canvas>
+
+    <div class="ctl" style="margin:16px 0 10px">
+      <label>Draw the seismic as</label>
+      <div class="seg" role="group" aria-label="Display style for the zone panel">
+        <button type="button" id="zWig" aria-pressed="true">Wiggle</button>
+        <button type="button" id="zCol" aria-pressed="false">Color</button>
+      </div>
+    </div>
+
+    <p class="lede" style="margin-top:12px"><b>A note on the L slider before you reach for it.</b> The
+      window here holds five traces, so five principal components describe it completely. Keeping all five
+      reconstructs the window exactly and the energy ratio is 1.000 everywhere by definition; keeping four
+      is already within half a percent of that across the whole line. The panel goes uniformly white, and
+      that is the attribute reporting that it has stopped distinguishing anything rather than the display
+      failing. The readout under the panel gives the range, so the collapse can be watched as a number
+      rather than guessed at from a blank rectangle. L = 1 and L = 2 are where the attribute does
+      something.</p>
+
+    <div class="ctl" style="margin:16px 0 10px;max-width:520px">
+      <label for="npc6">Principal components kept, L
+        <span class="val" data-val="npc" id="npc6V">1 of 5</span></label>
+      <input type="range" data-key="npc" id="npc6" min="1" max="5" step="1" value="1">
+    </div>
+
+    <div class="ctl" style="margin:16px 0 10px">
+      <label>Attribute displayed</label>
+      <div class="seg" role="group" aria-label="Which attribute to display">
+        <button type="button" data-attr="semb">Semblance</button>
+        <button type="button" data-attr="eig">Eigenstructure</button>
+        <button type="button" data-attr="er">Energy ratio</button>
+        <button type="button" data-attr="var">Variance</button>
+        <button type="button" data-attr="sob">Sobel edge</button>
+      </div>
+    </div>
+
+    <canvas id="c6attr" aria-label="The selected attribute over the five-zone line"></canvas>
+
+    <div class="stats">
+      <div class="stat"><span>Range of the displayed attribute across the line</span><b id="s6d">&mdash;</b></div>
+      <div class="stat"><span>What the panel is showing</span><b id="s6e">&mdash;</b></div>
+    </div>
+
+
+    <div class="legend prose">
+      <span><b>Two of these five are copies, and that is the point.</b> Variance here is defined as one
+        minus semblance, so it correlates with semblance at exactly &minus;1.000: the same volume with the
+        sign flipped, adding no information whatever. Energy ratio at <b>L = 1</b> is mathematically
+        identical to eigenstructure &mdash; not similar, identical, agreeing to the last bit at every one of
+        the 8,500 samples on this line. Raise L above 1 with the slider above and they separate: at the fault,
+        energy ratio climbs toward 1 as L goes 1, 2, 3 while eigenstructure stays where it was, and across
+        the whole line their correlation falls to around two thirds. Zone 2 is the exception and worth pausing on
+        &mdash; its covariance matrix is rank one, so there is no second eigenvalue for a second component
+        to keep, and no value of L changes anything. Sobel is the interesting near-copy: allowing for its
+        opposite sign it tracks semblance at about 0.95, because both are amplitude-sensitive, so on this
+        data it carries almost the same information by a completely different route. The genuinely
+        independent pair is semblance against eigenstructure, which correlate at around 0.85 — high, but
+        the lowest figure on the page. Running five of them does not give five independent measurements.</span>
+    </div>
+
+    <div class="legend prose">
+      <span>This step has its own model and its own controls, which is why the analysis-window panel at the
+        top of the module is not shown here: amplitude change, phase rotation and the rest describe the
+        single window of steps 2 to 5, and there is no single window on this line. The two controls above
+        the panel are the ones that apply.
+        Semblance, eigenstructure and energy ratio run 0 to 1 and share a gray scale, so they can be
+        compared directly. Variance runs the other way, dark where the others are light, because it is what
+        is left when semblance is taken from one. The Sobel panel cannot: it is an edge response, high where the others
+        are low, and it is plotted on its own scale. Putting a common color bar on attributes that do not
+        share a range or a sign is one of the easiest ways to mislead yourself.</span>
+    </div>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat wide"><span>At the amplitude step, zone 2</span><b id="s6a">—</b></div>
+      <div class="stat wide"><span>At the fault, zone 5</span><b id="s6b">—</b></div>
+      <div class="stat wide"><span>What that means when you choose one</span><b id="s6c">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why the choice of algorithm is yours to make</h3>
+      <span class="hint">What these attributes are used for, and how they mislead</span>
+    </div>
+    <p class="lede">Coherence is the most heavily used discontinuity attribute in structural interpretation. It is what turns a volume into
+      a fault map, and on a time slice it does something no vertical section can: it shows a fault's
+      <em>trace</em>, the line it makes in map view, so you can follow it, see where it branches, and see
+      how it relates to its neighbors.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What it is used for</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Faults.</b> Mapping them, counting them, and feeding them to an automatic fault extractor. Most
+        fault-surface software takes a discontinuity volume as its input, so the quality of your coherence
+        sets the ceiling on the quality of the fault framework.</li>
+      <li><b>Channels, fans and reef margins.</b> A channel edge is a discontinuity even where there is no
+        structural relief at all, which is why a coherence time slice can show a meander belt in a single
+        picture.</li>
+      <li><b>Data quality control.</b> Several processing and acquisition problems show up as coherence
+        anomalies: acquisition footprint (a regular pattern left by the shot and receiver geometry), bad
+        traces, migration smiles (arcs left where migration was run with the wrong velocity) and statics
+        problems (trace-to-trace time shifts from the near surface). They show up in patterns — regular
+        stripes, survey-edge effects, a single dark trace — that geology does not make.</li>
+      <li><b>As an input to other things.</b> Coherent energy from the same calculation drives amplitude
+        curvature in module 07, and coherence is a standard input to fault-likelihood volumes and to
+        structure-oriented filtering.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      Which one to run</h2>
+    <p class="lede">The practical question is which one to run. The dividing line is
+      <b>amplitude</b>. Energy ratio and eigenstructure are blind to a pure change of amplitude; semblance
+      and Sobel are not. So:</p>
+    <ul class="lede" style="padding-left:20px">
+      <li>Mapping <b>faults</b>, especially where reflection strength fades into the fault zone: the
+        eigenvalue-based attributes hold the edge together where semblance blurs it.</li>
+      <li>Mapping <b>internal architecture</b> in a thin channel, where the waveform is constant and only
+        the amplitude changes: energy ratio will show you nothing and semblance will show you the edges.
+        Step 6 has energy ratio reading exactly 1.000 at an amplitude edge that semblance calls about 0.8.</li>
+      <li>Not sure: run two and compare. Where they agree you have a discontinuity in both waveform and
+        amplitude; where they disagree, the disagreement itself tells you which one it is.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      And the discipline that goes with it</h2>
+    <p class="lede">Low coherence means one thing only: the traces in this window stopped looking alike.
+      Zone 4 in step 6 shows why: every attribute goes dark there, and there is no fault,
+      no stratigraphic edge and no geology of any kind, only noise. Nothing in the number distinguishes it
+      from the fault two zones along.</p>
+    <p class="lede">So a dark lineament earns its interpretation from context rather than from its value:
+      whether it is planar, whether it persists across many time slices, whether it lines up with structure
+      you can see on the section, and whether it behaves the way the different algorithms predict it should.
+      A number without its algorithm, its window and its dip field is not interpretable.</p>
+    <div class="legend prose">
+      <span>None of these attributes finds faults. They find places where neighboring
+        traces disagree. Deciding which of those places are faults is the interpretation, and it is
+        yours.</span>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+<div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Make the two attributes disagree completely.</b> In step 2, set the amplitude change to 65%
+          and leave the waveform change at zero. Then read semblance and eigenstructure in step 4.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Eigenstructure and energy ratio read exactly 1.000 while semblance reads about
+            0.9. Push the amplitude change to 80% and semblance falls further while the other two do not
+            move at all.
+            This is not a bug in either. If every trace is the same waveform at a different size, the whole
+            window is one pattern scaled trace by trace, so the covariance matrix has a single non-zero
+            eigenvalue and the eigenvalue-based attributes correctly report one coherent event. Semblance
+            compares each trace with the average trace, and a half-size trace is not the average trace.
+            AASPI states this explicitly: energy ratio measures lateral changes in waveform but is
+            independent of amplitude, while semblance is sensitive to both.</span></details></li>
+        <li><b>Watch the eigenvalues collapse to one.</b> With the amplitude change still at 65%, look at
+          the eigenvalue panel in step 3.
+          <details class="reveal"><summary>Hint</summary><span class="ans">λ₁ holds essentially all the energy and λ₂ onwards are at the level of rounding
+            error: the readout shows λ₁ holding 100.00% of the energy and λ₂ holding 0.00%. The matrix is
+            rank one. That is the mathematical statement of "same waveform, different size", and it is why
+            the ratio λ₁ / Σλ cannot see the amplitude change. Now add a waveform change and a second eigenvalue becomes non-zero immediately.</span></details></li>
+        <li><b>Turn the gain up and down.</b> First set the waveform change to about 40°, so that there is
+          something for the variance to measure. Then move the overall amplitude slider from 0.2 to 3 and
+          watch the three numbers underneath.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Semblance does not move, and neither does the normalized variance, because both
+            are ratios of energies and the scale cancels exactly. The raw variance changes by a factor of
+            225 over the sweep, which is 15 squared — the gain slider spans a factor of 15, and variance
+            goes as the square of amplitude. That is why raw statistical
+            variance is not usable as a seismic attribute and why packages displaying "variance" display a
+            normalized form. It is also the reminder that a bright reflector and a dim one can be equally
+            coherent.</span></details></li>
+        <li><b>Raise L and watch coherence appear from nowhere.</b> In step 4, set the noise in step 2 to
+          about 40% and then move L from 1 to 3.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Energy ratio climbs from under 0.8 at L = 1 to nearly 1 by L = 3, without the
+            data changing at all. Keeping more principal components means calling more of the window "signal", so of course
+            more of it looks coherent. AASPI notes that for small windows of 5 or 9 traces the first
+            component usually represents more than 95% of the variability, and that L = 2 or 3 is intended
+            for windows of 25 traces or more. Using a large L on a small window removes the anomaly being looked for.</span></details></li>
+        <li><b>Find the case where they rank the opposite way round.</b> In step 6, compare zone 2 with
+          zone 5 across all five attributes.
+          <details class="reveal"><summary>Hint</summary><span class="ans">At the amplitude edge semblance reads about 0.8 and energy ratio exactly 1.00:
+            semblance sees an edge, energy ratio sees nothing at all. At the fault semblance drops below 0.5
+            while energy ratio stays above 0.8: both see something, but semblance far more strongly. So the two attributes do not simply differ
+            in sharpness, they order the two features differently. If you are mapping architectural elements
+            inside a thin channel, where the waveform is constant and only amplitude changes, energy ratio
+            will show you nothing and semblance will show you the edges — which is exactly the end member
+            AASPI identifies.</span></details></li>
+        <li><b>Check that low coherence is not the same as a fault.</b> In step 6, look at the noise zone in
+          each attribute.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Every attribute goes dark in zone 4, and there is no fault there, no
+            stratigraphic edge and no geology of any kind — only noise. Nothing in the number distinguishes
+            it from zone 5. That distinction has to come from you, from the seismic itself, and from whether
+            the anomaly is planar, laterally persistent and consistent between attributes.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+<div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>Coherence names a family, not a formula.</b> Semblance, eigenstructure, energy ratio, variance
+          and Sobel all get called coherence and all measure something different.</li>
+        <li><b>Most of them are one equation with a different test vector.</b> Outer-product similarity with
+          a constant vector is semblance; with the first eigenvector it is eigenstructure.</li>
+        <li><b>The dividing line is amplitude.</b> Eigenstructure and energy ratio are blind to a pure change
+          of amplitude; semblance and Sobel are not. Which behavior you want depends on what you are
+          mapping.</li>
+        <li><b>A number without its algorithm is not interpretable.</b> "Coherence is 0.8" says nothing
+          until you know which one, over what window, with what L.</li>
+        <li><b>Low coherence means a local loss of waveform similarity, nothing more.</b> Faults are one
+          cause. Noise, acquisition footprint, processing artifacts, amplitude changes, tuning effects
+          (interference between reflections from a bed thinner than the wavelet) and a poor dip estimate
+          all produce it too.</li>
+        <li><b>Do not share a color bar between attributes that do not share a range or a sign.</b> An edge
+          response and a similarity are not the same quantity even when both happen to run 0 to 1.</li>
+      </ul>
+      </div>
+  </section>
+
+  <section class="tabpane" id="pt" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno ref">?</span>Terminology, and who owns which word</h3>
+      <span class="hint">These names are not standardized</span>
+    </div>
+
+        <p class="lede">
+      AASPI notes that the coherence family acquired many of its names to avoid conflicts with the original
+      Amoco patents rather than because the algorithms differ. Check which definition your software means
+      before comparing two volumes or two papers.</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:14px">
+        <thead>
+          <tr style="text-align:left;border-bottom:1px solid var(--rule)">
+            <th style="padding:8px 10px 8px 0;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson)">Term</th>
+            <th style="padding:8px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson)">What it means here</th>
+            <th style="padding:8px 0 8px 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson)">Whose word</th>
+          </tr>
+        </thead>
+        <tbody id="termBody"></tbody>
+      </table>
+    </div>
+    </section>
+
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+  <details class="notes" id="notes" open>
+    <summary>Method, sources, and what has been simplified</summary>
+    <p><b>Source.</b> The definitions on this page are taken from AASPI, <em>Geometric Attributes: Program
+      similarity3d</em>, Attribute-Assisted Seismic Processing and Interpretation, University of Oklahoma,
+      13 June 2022, and are cited by that document's equation numbers below. Nothing here has been
+      substituted for something easier to implement.</p>
+    <p><b>Covariance matrix</b>, equations 1a and 1b: built from 2K+1 sample vectors through the amplitude
+      and a further 2K+1 through its Hilbert transform. The quadrature vectors occupy the same window, so
+      they do not change vertical resolution, but they stabilize the estimate near amplitude zero crossings
+      and suppress the artifact known as structural leakage. The optional per-sample taper of equation 1b
+      and the sample-vector balancing option are not implemented here.</p>
+    <p><b>Semblance</b>, equation 11: the energy of the average trace over the average of the energies of
+      the individual traces. <b>Outer-product similarity</b>, equation 12: c = rᵀCr / E_tot, with the test
+      vector of equation 13 giving semblance and r = v⁽¹⁾ giving eigenstructure. <b>Eigenstructure
+      coherence</b>, equation 9, from Gersztenkorn and Marfurt (1999): λ₁ / Σλⱼ. <b>Energy-ratio
+      coherence</b>, equation 10: E_coh / E_tot, with the two energies defined by equations 7 and 8.</p>
+    <p><b>One derivation is mine, not the document's.</b> AASPI describes energy ratio as closely related to
+      but slightly more general than eigenstructure. Because the eigenvectors are orthonormal, the energy
+      retained by keeping the first L principal components is exactly the sum of the first L eigenvalues, so
+      for an untapered, unbalanced window the two are numerically identical at L = 1. The extra generality
+      is L > 1 and the tapered, balanced windows used for data-adaptive analysis. This page computes energy
+      ratio that way; the equality is checked to nine decimal places.</p>
+    <p><b>Sobel-filter similarity</b>, equation 15, with two departures stated in step 5. This is a 2D
+      page, so only the inline derivative term exists where a 3D implementation uses inline and crossline.
+      And the equation as written returns a value near zero for identical traces, which makes it an edge
+      response rather than a similarity; the similarity form is one minus it. Both are displayed rather
+      than picking one, because the sign a package uses is not something you can infer from the name.</p>
+    <p><b>Where the family starts.</b> Bahorich and Farmer (1995) introduced the first member of it, a
+      crosscorrelation coherence: correlate the trace at the analysis point against its inline and
+      crossline neighbors, take the peak of each correlation over a range of lags, and combine the two.
+      Using three traces made it cheap enough to run on a whole volume in 1995, and the lag search was
+      doing the job that a dip field does in every later member. It is not implemented here — the
+      semblance scan of module 01 is the same idea done better — but it is where the names in the
+      terminology table come from.</p>
+    <p><b>Variance is not an AASPI attribute.</b> Program similarity3d does not output one. AASPI lists
+      variance among the names the coherence family has acquired, some algorithmic and some simply renaming.
+      The normalized form shown here follows the generic usage described in the SEG Wiki entry on coherence,
+      where variance is mathematically close to 1 − semblance. The raw statistical variance is shown
+      alongside it only to demonstrate why the normalized form is the one that gets used.</p>
+    <p><b>Other simplifications.</b> The line in step 6 is flat, so dip steering is not a factor and the
+      module can concentrate on the comparison; module 03 covers what happens otherwise. The multispectral
+      forms, the amplitude gradients, the Laplacian filters, the data-adaptive windows and the
+      structure-oriented filtering that similarity3d also provides are all left out.</p>
+    <ul>
+      <li>AASPI, 2022, <em>Geometric Attributes: Program similarity3d</em>: University of Oklahoma —
+        <a href="https://mcee.ou.edu/aaspi/documentation/Geometric_Attributes-similarity3d.pdf">documentation (pdf)</a>.</li>
+      <li>Bahorich, M. S., and S. L. Farmer, 1995, 3D seismic coherency for faults and stratigraphic
+        features: <em>The Leading Edge</em>, 14, 1053–1058.</li>
+      <li>Marfurt, K. J., R. L. Kirlin, S. L. Farmer, and M. S. Bahorich, 1998, 3-D seismic attributes using
+        a semblance-based coherency algorithm: <em>Geophysics</em>, 63, 1150–1165.</li>
+      <li>Gersztenkorn, A., and K. J. Marfurt, 1999, Eigenstructure-based coherence computation as an aid to
+        3-D structural and stratigraphic mapping: <em>Geophysics</em>, 64, 1468–1479.</li>
+      <li>Luo, Y., S. al-Dossary, M. Marhoon, and M. Alfaraj, 2003, Generalized Hilbert transform and its
+        application in geophysics: <em>The Leading Edge</em>, 22, 198–202.</li>
+      <li>Chopra, S., and K. J. Marfurt, 2007, <em>Seismic Attributes for Prospect Identification and
+        Reservoir Characterization</em>: SEG Geophysical Development Series, 11.</li>
+      <li>Kirlin, R. L., and W. J. Done, 1999, <em>Covariance Analysis for Seismic Signal Processing</em>:
+        SEG Geophysical Developments Series.</li>
+      <li>Barnes, A. E., 2007, Redundant and useless seismic attributes: <em>Geophysics</em>, 72, P33–P38.</li>
+    </ul>
+  </details>
+
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3><a href="curvature.html">05 · Structural curvature</a></h3>
+    <p>Coherence asks whether the reflector is broken. The next module asks whether it is bent. Curvature is
+      the rate at which the dip field of modules 01 to 03 changes from trace to trace, so it responds to
+      folds and flexures that coherence is blind to, including faults too small to break a reflector.</p>
+    <a class="btn" href="curvature.html">Open module 05 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="dipsteer.html">← Module 03: dip steering</a>
+    <a class="btn" href="curvature.html">Next: structural curvature →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const missing = [];
+    if (typeof SEIS === 'undefined') missing.push('assets/seismic.js');
+    if (typeof ATTR === 'undefined') missing.push('assets/attributes.js');
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load ' + missing.join(' and ') +
+      '. It expects them one directory up, at ../assets/, and file names are ' +
+      'case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  /* ---------------------------------------------------------------------
+     The coherence-family maths arrived with a later assets/attributes.js,
+     and the Hilbert transform with a later assets/seismic.js. Everything
+     needed is defined here as a fallback, built only on functions that have
+     been in those files from the start, so this module runs against any
+     version of them and picks up the shared code when it is present.
+     --------------------------------------------------------------------- */
+
+  const hilbert = SEIS.hilbert || function (x) {
+    const n0 = x.length;
+    let n = 1;
+    while (n < 2 * n0) n *= 2;
+    const re = new Float64Array(n), im = new Float64Array(n);
+    for (let i = 0; i < n0; i++) re[i] = x[i];
+    SEIS.fft(re, im, false);
+    for (let k = 1; k < n; k++) {
+      if (k === n / 2) continue;
+      if (k < n / 2) { re[k] *= 2; im[k] *= 2; } else { re[k] = 0; im[k] = 0; }
+    }
+    SEIS.fft(re, im, true);
+    const out = new Float32Array(n0);
+    for (let i = 0; i < n0; i++) out[i] = im[i];
+    return out;
+  };
+
+  const covarianceAnalytic = ATTR.covarianceAnalytic || function (d, dH, J, K) {
+    const C = new Float64Array(J * J);
+    for (let m = 0; m < J; m++) {
+      for (let n = m; n < J; n++) {
+        let sum = 0;
+        for (let k = 0; k < K; k++) {
+          sum += d[m * K + k] * d[n * K + k] + dH[m * K + k] * dH[n * K + k];
+        }
+        C[m * J + n] = sum; C[n * J + m] = sum;
+      }
+    }
+    return C;
+  };
+
+  const totalEnergy = ATTR.totalEnergy || function (C, J) {
+    let e = 0;
+    for (let m = 0; m < J; m++) e += C[m * J + m];
+    return e;
+  };
+
+  const jacobiEigen = ATTR.jacobiEigen || function (Cin, J) {
+    const A = Float64Array.from(Cin);
+    const V = new Float64Array(J * J);
+    for (let i = 0; i < J; i++) V[i * J + i] = 1;
+    for (let sweep = 0; sweep < 60; sweep++) {
+      let off = 0;
+      for (let p = 0; p < J; p++) for (let q = p + 1; q < J; q++) off += A[p * J + q] * A[p * J + q];
+      if (off < 1e-22) break;
+      for (let p = 0; p < J; p++) {
+        for (let q = p + 1; q < J; q++) {
+          const apq = A[p * J + q];
+          if (Math.abs(apq) < 1e-24) continue;
+          const th = (A[q * J + q] - A[p * J + p]) / (2 * apq);
+          const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+          const c = 1 / Math.sqrt(t * t + 1), sn = t * c;
+          for (let k = 0; k < J; k++) {
+            const akp = A[k * J + p], akq = A[k * J + q];
+            A[k * J + p] = c * akp - sn * akq; A[k * J + q] = sn * akp + c * akq;
+          }
+          for (let k = 0; k < J; k++) {
+            const apk = A[p * J + k], aqk = A[q * J + k];
+            A[p * J + k] = c * apk - sn * aqk; A[q * J + k] = sn * apk + c * aqk;
+          }
+          for (let k = 0; k < J; k++) {
+            const vkp = V[k * J + p], vkq = V[k * J + q];
+            V[k * J + p] = c * vkp - sn * vkq; V[k * J + q] = sn * vkp + c * vkq;
+          }
+        }
+      }
+    }
+    const idx = [];
+    for (let i = 0; i < J; i++) idx.push(i);
+    idx.sort((a, b) => A[b * J + b] - A[a * J + a]);
+    const values = new Float64Array(J), vectors = [];
+    idx.forEach((src, j) => {
+      values[j] = Math.max(0, A[src * J + src]);
+      const v = new Float64Array(J);
+      for (let k = 0; k < J; k++) v[k] = V[k * J + src];
+      vectors.push(v);
+    });
+    return { values, vectors };
+  };
+
+  const outerProduct = ATTR.outerProduct || function (C, J, r, E) {
+    let num = 0;
+    for (let m = 0; m < J; m++) for (let n = 0; n < J; n++) num += r[m] * C[m * J + n] * r[n];
+    return E > 1e-20 ? num / E : 0;
+  };
+
+  const constantTestVector = ATTR.constantTestVector || function (J) {
+    const r = new Float64Array(J), v = 1 / Math.sqrt(J);
+    for (let i = 0; i < J; i++) r[i] = v;
+    return r;
+  };
+
+  const eigenCoherence = ATTR.eigenCoherence || function (values) {
+    let sum = 0;
+    for (let i = 0; i < values.length; i++) sum += values[i];
+    return sum > 1e-20 ? values[0] / sum : 0;
+  };
+
+  const energyRatio = ATTR.energyRatio || function (values, L) {
+    const keep = Math.max(1, Math.min(L || 1, values.length));
+    let coh = 0, tot = 0;
+    for (let i = 0; i < values.length; i++) {
+      tot += values[i];
+      if (i < keep) coh += values[i];
+    }
+    return tot > 1e-20 ? coh / tot : 0;
+  };
+
+  const sobelEdge = ATTR.sobelEdge || function (d, dH, J, K) {
+    const der = (arr, k) => {
+      let g = 0;
+      for (let j = 1; j < J - 1; j++) g += (arr[(j + 1) * K + k] - arr[(j - 1) * K + k]) / 2;
+      return g;
+    };
+    const derAbs = (arr, k) => {
+      let g = 0;
+      for (let j = 1; j < J - 1; j++) {
+        g += (Math.abs(arr[(j + 1) * K + k]) + Math.abs(arr[(j - 1) * K + k])) / 2;
+      }
+      return g;
+    };
+    let num = 0, den = 0;
+    for (let k = 0; k < K; k++) {
+      const a = der(d, k), b = der(dH, k);
+      num += a * a + b * b;
+      const p = derAbs(d, k), q = derAbs(dH, k);
+      den += p * p + q * q;
+    }
+    return den > 1e-20 ? Math.sqrt(num) / Math.sqrt(den) : 0;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const DT = 0.002;
+
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', INK = '#16191C';
+  const M = { l: 50, r: 14, t: 10, b: 34 };
+  const EXC = 0.45;
+
+  const DEF = {
+    tab: 'p1', kase: 0, amp: 0, phase: 0, noise: 0, gain: 1, disp: 'wiggle',
+    half: 2, kHalf: 8, npc: 1, rkind: 'const', attr: 'semb',
+  };
+  let S = SEIS.readState(DEF);
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  const WAV = SEIS.makeWavelet({ type: 'ricker', f: 30 });
+  const rotCache = {};
+  const wavAt = (ph) => {
+    const k = Math.round(ph);
+    if (!rotCache[k]) rotCache[k] = k === 0 ? WAV : SEIS.phaseRotate(WAV, k);
+    return rotCache[k];
+  };
+
+  /* =====================================================================
+     STEP 1: two traces
+     ===================================================================== */
+
+  const T1N = 120;
+  function pair(kase) {
+    const beds = [{ it: 30, r: 0.09 }, { it: 62, r: -0.075 }, { it: 92, r: 0.08 }];
+    const mk = (spikes, ph) => SEIS.traceFromSpikes(
+      spikes.map((b) => ({ t: b.it * DT, r: b.r })), 0, DT, T1N, wavAt(ph));
+    const a = mk(beds, 0);
+    let b;
+    if (kase === 0) b = mk(beds, 0);
+    else if (kase === 1) b = mk(beds, 110);
+    else if (kase === 2) b = mk(beds.map((x) => ({ it: x.it, r: x.r * 0.5 })), 0);
+    else {
+      const r2 = SEIS.mulberry32(29);
+      const other = [];
+      for (let t = 14; t < T1N - 10; t += 17) {
+        other.push({ it: t, r: (r2() < 0.5 ? -1 : 1) * (0.05 + r2() * 0.06) });
+      }
+      b = mk(other, 40);
+    }
+    return { a, b };
+  }
+
+  function corrZero(a, b) {
+    let ab = 0, aa = 0, bb = 0;
+    for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; }
+    return aa > 1e-20 && bb > 1e-20 ? ab / Math.sqrt(aa * bb) : 0;
+  }
+  function sembPair(a, b) {
+    let num = 0, den = 0;
+    for (let i = 0; i < a.length; i++) {
+      const s = a[i] + b[i];
+      num += s * s; den += a[i] * a[i] + b[i] * b[i];
+    }
+    return den > 1e-20 ? num / (2 * den) : 0;
+  }
+
+  /* =====================================================================
+     STEP 2-5: one analysis window
+     ===================================================================== */
+
+  const WN = 11, WT = 140, WCX = 5, WCT = 70;
+  function buildWindow() {
+    const beds = [{ it: 24, r: 0.085 }, { it: 56, r: -0.07 }, { it: 88, r: 0.09 },
+                  { it: 118, r: -0.075 }];
+    const f = new Float32Array(WN * WT);
+    for (let j = 0; j < WN; j++) {
+      // measured across the analysis window, not across the display, so the
+      // slider value is the change the attribute actually sees
+      const span = Math.max(1, 2 * S.half);
+      const u = clamp((j - (WCX - S.half)) / span, 0, 1);
+      const amp = S.gain * (1 - (S.amp / 100) * u);
+      const ph = S.phase * u;
+      f.set(SEIS.traceFromSpikes(beds.map((b) => ({ t: b.it * DT, r: b.r * amp })),
+        0, DT, WT, wavAt(ph)), j * WT);
+    }
+    if (S.noise > 0) {
+      let pk = 1e-6;
+      for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+      const nz = SEIS.bandLimitedNoise(WN, WT, DT, WAV, 13, 1);
+      const a = (S.noise / 100) * pk;
+      for (let i = 0; i < f.length; i++) f[i] += a * nz[i];
+    }
+    const h = new Float32Array(WN * WT);
+    for (let j = 0; j < WN; j++) h.set(hilbert(f.subarray(j * WT, (j + 1) * WT)), j * WT);
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    return { f, h, pk };
+  }
+  let WIN = buildWindow();
+
+  // pull the J x K window out, together with its quadrature
+  function windowData() {
+    const J = 2 * S.half + 1, K = 2 * S.kHalf + 1;
+    const d = new Float64Array(J * K), dH = new Float64Array(J * K);
+    for (let j = 0; j < J; j++) {
+      const xx = clamp(WCX - S.half + j, 0, WN - 1);
+      for (let k = 0; k < K; k++) {
+        const tt = clamp(WCT - S.kHalf + k, 0, WT - 1);
+        d[j * K + k] = WIN.f[xx * WT + tt];
+        dH[j * K + k] = WIN.h[xx * WT + tt];
+      }
+    }
+    return { d, dH, J, K };
+  }
+
+  function analyze(w, L) {
+    const C = covarianceAnalytic(w.d, w.dH, w.J, w.K);
+    const E = totalEnergy(C, w.J);
+    const e = jacobiEigen(C, w.J);
+    const semb = outerProduct(C, w.J, constantTestVector(w.J), E);
+    return {
+      C, E, e, semb,
+      eig: eigenCoherence(e.values),
+      er: energyRatio(e.values, L || 1),
+      sob: sobelEdge(w.d, w.dH, w.J, w.K),
+    };
+  }
+
+  /* Raw variance about the mean trace, for step 2.
+
+     Only the RAW number is computed here. The normalized form displayed
+     beside it is taken as 1 - semblance from the analytic covariance, which
+     is what the label says it is. Computing it separately from the real
+     trace alone, as an earlier version did, left the two numbers a few
+     ten-thousandths short of summing to one, and a student who adds them up
+     is exactly the student this module is written for. */
+  function variances(w) {
+    let sv = 0, se = 0;
+    for (let k = 0; k < w.K; k++) {
+      let mean = 0;
+      for (let j = 0; j < w.J; j++) mean += w.d[j * w.K + k];
+      mean /= w.J;
+      for (let j = 0; j < w.J; j++) {
+        const r = w.d[j * w.K + k] - mean;
+        sv += r * r; se += w.d[j * w.K + k] * w.d[j * w.K + k];
+      }
+    }
+    return { raw: sv / (w.J * w.K), norm: se > 1e-20 ? sv / se : 0 };
+  }
+
+  function testVector(kind, w, e) {
+    if (kind === 'eig') return e.vectors[0];
+    if (kind === 'center') {
+      const r = new Float64Array(w.J);
+      const kc = S.kHalf;
+      let n = 0;
+      for (let j = 0; j < w.J; j++) { r[j] = w.d[j * w.K + kc]; n += r[j] * r[j]; }
+      n = Math.sqrt(n) || 1;
+      for (let j = 0; j < w.J; j++) r[j] /= n;
+      return r;
+    }
+    return constantTestVector(w.J);
+  }
+
+  /* =====================================================================
+     STEP 6: the five-zone line
+     ===================================================================== */
+
+  const ZN = 200, ZT = 170, ZW = 40;
+  /* The fault in zone 5 dips rather than standing vertical, so where it cuts
+     each bed depends on that bed's time. Anything that samples the fault has to
+     follow it, which is why this lives out here rather than inside the builder. */
+  const FSLOPE = 1 / 8.5;                               // traces per sample
+  // 170 samples of section drifts it 20 traces, which keeps it inside the zone
+  const faultAt = (t) => 4 * ZW + 10 + FSLOPE * t;
+  let ZF = null, ZH = null, ZPEAK = 1, ZATT = null;
+
+  function buildZones() {
+    const rnd = SEIS.mulberry32(11);
+    const beds = [];
+    for (let t = 24; t < ZT - 12; t += 34) {
+      beds.push({ it: t, r: (rnd() < 0.5 ? -1 : 1) * (0.06 + rnd() * 0.05) });
+    }
+    const f = new Float32Array(ZN * ZT);
+    for (let ix = 0; ix < ZN; ix++) {
+      const z = Math.floor(ix / ZW), right = (ix % ZW) >= ZW / 2;
+      let amp = 1, ph = 0;
+      if (z === 1 && right) amp = 0.35;
+      if (z === 2 && right) ph = 90;
+      f.set(SEIS.traceFromSpikes(beds.map((b) => {
+        const w = z === 4 ? clamp(ix - faultAt(b.it) + 0.5, 0, 1) : 0;
+        return { t: (b.it + w * 8) * DT, r: b.r * amp };   // 16 ms of throw
+      }), 0, DT, ZT, wavAt(ph)), ix * ZT);
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    const nz = SEIS.bandLimitedNoise(ZN, ZT, DT, WAV, 5, 1);
+    for (let ix = 3 * ZW + ZW / 2; ix < 4 * ZW; ix++) {
+      for (let it = 0; it < ZT; it++) f[ix * ZT + it] += 0.35 * pk * nz[ix * ZT + it];
+    }
+    pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    const h = new Float32Array(ZN * ZT);
+    for (let ix = 0; ix < ZN; ix++) h.set(hilbert(f.subarray(ix * ZT, (ix + 1) * ZT)), ix * ZT);
+    ZF = f; ZH = h; ZPEAK = pk;
+  }
+
+  function zoneAttrs() {
+    const half = S.half, kHalf = S.kHalf, dec = 2;
+    const J = 2 * half + 1, K = 2 * kHalf + 1;
+    const d = new Float64Array(J * K), dH = new Float64Array(J * K);
+    const gx = Math.ceil(ZN / dec), gt = Math.ceil(ZT / dec);
+    const out = {
+      semb: new Float32Array(gx * gt), eig: new Float32Array(gx * gt),
+      er: new Float32Array(gx * gt), var: new Float32Array(gx * gt),
+      sob: new Float32Array(gx * gt), gx, gt, dec,
+    };
+    for (let a = 0; a < gx; a++) {
+      const ix = Math.min(ZN - 1, a * dec);
+      for (let b = 0; b < gt; b++) {
+        const it = Math.min(ZT - 1, b * dec);
+        for (let j = 0; j < J; j++) {
+          const xx = clamp(ix - half + j, 0, ZN - 1);
+          for (let k = 0; k < K; k++) {
+            const tt = clamp(it - kHalf + k, 0, ZT - 1);
+            d[j * K + k] = ZF[xx * ZT + tt];
+            dH[j * K + k] = ZH[xx * ZT + tt];
+          }
+        }
+        const C = covarianceAnalytic(d, dH, J, K);
+        const E = totalEnergy(C, J);
+        const ev = jacobiEigen(C, J);
+        const sm = outerProduct(C, J, constantTestVector(J), E);
+        const q = a * gt + b;
+        out.semb[q] = sm;
+        out.eig[q] = eigenCoherence(ev.values);
+        out.er[q] = energyRatio(ev.values, S.npc);
+        out.var[q] = 1 - sm;
+        out.sob[q] = sobelEdge(d, dH, J, K);
+      }
+    }
+    ZATT = out;
+  }
+
+  const ZONE_NAMES = ['identical traces', 'amplitude step', 'waveform step',
+                      'random noise', 'fault'];
+  function zoneEdgeValues() {
+    const rows = [];
+    for (let z = 0; z < 5; z++) {
+      const acc = { semb: 0, eig: 0, er: 0, var: 0, sob: 0 };
+      let n = 0;
+      for (let b = 12; b < ZATT.gt - 12; b++) {
+        const it = b * ZATT.dec;
+        // zone 5's edge leans; the rest stand straight down the zone center
+        const ix = z === 4 ? faultAt(it - 4) : z * ZW + ZW / 2;
+        const a = clamp(Math.round(ix / ZATT.dec), 0, ZATT.gx - 1);
+        ['semb', 'eig', 'er', 'var', 'sob'].forEach((k) => { acc[k] += ZATT[k][a * ZATT.gt + b]; });
+        n++;
+      }
+      Object.keys(acc).forEach((k) => { acc[k] /= n; });
+      rows.push(acc);
+    }
+    return rows;
+  }
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  /* clientWidth includes padding, and the tab pane has 26 px of it on each
+     side, so sizing a canvas to it pushed every full-width panel off the
+     right-hand edge. Measure the content box instead. */
+  function pw(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    const inner = par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(240, Math.floor(inner));
+  }
+  function rowWidth(rowId, n) {
+    const row = $(rowId);
+    const total = row ? pw(row.firstElementChild || row) : 800;
+    const w = window.innerWidth <= 700
+      ? Math.max(240, total)
+      : Math.max(180, Math.floor((total - 10 * (n - 1)) / n));
+    if (row) {
+      row.querySelectorAll(':scope > .panel-col').forEach((el) => {
+        el.style.width = w + 'px'; el.style.maxWidth = w + 'px';
+      });
+    }
+    return w;
+  }
+
+  function tracePanel(canvasId, arr, nTr, nt, peak, w, h, extras) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, arr, nTr, nt, R, { cmap: SEIS.COLORMAPS.gray, clip: peak * 0.9 });
+    } else {
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      SEIS.drawWiggle(ctx, arr, nTr, nt, R, { clip: peak, excursion: EXC, lineWidth: 1 });
+    }
+    const X = (i) => R.x + ((i + 0.5) / nTr) * R.w;
+    const Y = (it) => R.y + (it / (nt - 1)) * R.h;
+    if (extras) extras(ctx, R, X, Y);
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (nt - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const every = nTr > 20 ? 20 : 2;
+    for (let i = 0; i < nTr; i++) {
+      if (i % every === 0 || i === nTr - 1) ctx.fillText(String(i + 1), X(i), R.y + R.h + 6);
+    }
+    ctx.fillStyle = CRIM; ctx.font = '600 10px "IBM Plex Mono", monospace';
+    ctx.fillText('trace', R.x + R.w / 2, R.y + R.h + 20);
+    ctx.restore();
+    return R;
+  }
+
+  /* horizontal bars, 0 to 1, one row per named quantity */
+  // height follows the number of rows, so two bars are two bars
+  const barHeight = (rows, extra) => 30 * rows + (extra === undefined ? 22 : extra);
+
+  function barChart(canvasId, rows, w, h, opts) {
+    const o = opts || {};
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const labW = o.labW || 128;
+    const R = { x: labW, y: 10, w: w - labW - 52, h: h - 24 };
+    const rh = R.h / rows.length;
+    ctx.save();
+    ctx.font = '11px "IBM Plex Mono", monospace';
+    rows.forEach((r, i) => {
+      const y = R.y + i * rh + rh * 0.16, bh = rh * 0.68;
+      ctx.fillStyle = '#F1F2EE'; ctx.fillRect(R.x, y, R.w, bh);
+      const fw = clamp(r.v, 0, 1) * R.w;
+      const n = Math.max(2, Math.round(fw));
+      for (let k = 0; k < n; k++) {
+        const col = (r.map || ATTR.MAPS.scan)((k / n) * clamp(r.v, 0, 1));
+        ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+        ctx.fillRect(R.x + k * (fw / n), y, fw / n + 1, bh);
+      }
+      ctx.strokeStyle = 'rgba(22,25,28,.32)'; ctx.lineWidth = 1;
+      ctx.strokeRect(R.x + 0.5, y + 0.5, R.w, bh);
+      ctx.fillStyle = r.hi ? CRIM : INK;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(r.label, R.x - 8, y + bh / 2);
+      ctx.textAlign = 'left';
+      ctx.fillText(r.v.toFixed(3), R.x + R.w + 8, y + bh / 2);
+    });
+    ctx.restore();
+  }
+
+  /* Two traces side by side leaves most of a wide panel empty and makes the
+     reader do the comparing by eye across a gap. Laid on the same axis in two
+     colors, the answer is immediate: where the lines sit on top of each other
+     the traces agree, and where they separate they do not. */
+  function drawStep1() {
+    const w = pw($('c1'));
+    const h = clamp(Math.round(w * 0.30), 240, 320);
+    const p = pair(S.kase);
+    let pk = 1e-6;
+    for (let i = 0; i < T1N; i++) {
+      pk = Math.max(pk, Math.abs(p.a[i]), Math.abs(p.b[i]));
+    }
+    const ctx = SEIS.fitCanvas($('c1'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 54, y: 14, w: w - 68, h: h - 14 - 40 };
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+
+    const X = (i) => R.x + (i / (T1N - 1)) * R.w;
+    const Y = (v) => R.y + R.h / 2 - (v / (pk * 1.12)) * (R.h / 2);
+    SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.25)', [4, 4], 1);
+
+    const line = (arr, color, width) => {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i < T1N; i++) {
+        const x = X(i), y = Y(arr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke(); ctx.restore();
+    };
+    // where they overlap, the darker line sits on top of the paler one
+    line(p.a, 'rgba(132,22,23,.95)', 2.6);
+    line(p.b, 'rgba(11,114,133,.95)', 2.2);
+
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, (T1N - 1) * DT * 1000, 'time (ms)',
+      (v) => v.toFixed(0), { ticks: 6 });
+    SEIS.tag(ctx, R.x + 8, R.y + 12, 'trace A', CRIM);
+    SEIS.tag(ctx, R.x + 74, R.y + 12, 'trace B', TEAL);
+    $('s1a').textContent = corrZero(p.a, p.b).toFixed(3);
+    $('s1b').textContent = sembPair(p.a, p.b).toFixed(3);
+    $('s1c').textContent = [
+      'Nothing. The traces are identical, so every measure returns 1.',
+      'Nothing much. The shapes differ, so both measures agree the traces are unlike.',
+      'Everything. Crosscorrelation says 1.000 because the shape is unchanged. ' +
+        'Semblance says 0.900 because one trace is half the size of the other.',
+      'Nothing. The traces are unrelated and both measures say so.',
+    ][S.kase];
+    document.querySelectorAll('[data-case]').forEach((b) => {
+      b.setAttribute('aria-pressed', Number(b.dataset.case) === S.kase);
+    });
+  }
+
+  function drawStep2(A) {
+    const w = rowWidth('row2', 1);
+    const v = variances(windowData());
+    const h = barHeight(2);
+    barChart('c2bar', [
+      { label: 'semblance', v: A.semb, hi: true },
+      { label: 'variance', v: 1 - A.semb, map: ATTR.MAPS.coherence },
+    ], w, h, { labW: 152 });
+    $('s2a').textContent = A.semb.toFixed(4);
+    $('s2b').textContent = (1 - A.semb).toFixed(4);
+    $('s2c').textContent = v.raw.toExponential(3);
+    $('s2d').textContent = 'Multiply every trace by two and the raw number goes up four times, ' +
+      'though nothing about the continuity of the reflector has changed. That is why the ' +
+      'normalized form is the one that gets displayed.';
+  }
+
+  function drawStep3(A) {
+    const w = rowWidth('row3', 3);
+    const h = clamp(Math.round(w * 0.86), 230, 300);
+    const J = A.C.length ? Math.round(Math.sqrt(A.C.length)) : 1;
+
+    // the matrix
+    let mx = 1e-20;
+    for (let i = 0; i < A.C.length; i++) mx = Math.max(mx, Math.abs(A.C[i]));
+    const ctx = SEIS.fitCanvas($('c3mat'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 40, y: 14, w: w - 54, h: h - 14 - 34 };
+    const cw = R.w / J, ch = R.h / J;
+    ctx.save();
+    ctx.font = '9px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let m = 0; m < J; m++) {
+      for (let n = 0; n < J; n++) {
+        const u = clamp(A.C[m * J + n] / mx, -1, 1);
+        const col = ATTR.MAPS.dip(-u);
+        ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+        ctx.fillRect(R.x + n * cw, R.y + m * ch, cw + 0.5, ch + 0.5);
+      }
+    }
+    ctx.strokeStyle = 'rgba(22,25,28,.25)'; ctx.lineWidth = 1;
+    for (let i = 0; i <= J; i++) {
+      ctx.beginPath(); ctx.moveTo(R.x + i * cw, R.y); ctx.lineTo(R.x + i * cw, R.y + R.h); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(R.x, R.y + i * ch); ctx.lineTo(R.x + R.w, R.y + i * ch); ctx.stroke();
+    }
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(J + ' \u00d7 ' + J + '   trace against trace', R.x + R.w / 2, R.y + R.h + 8);
+    ctx.restore();
+
+    // eigenvalues
+    let sum = 0;
+    for (let i = 0; i < A.e.values.length; i++) sum += A.e.values[i];
+    barChart('c3eig', Array.from(A.e.values).map((v, i) => ({
+      label: '\u03bb' + (i + 1), v: sum > 1e-20 ? v / sum : 0, hi: i === 0,
+    })), w, Math.min(h, barHeight(A.e.values.length)), { labW: 44 });
+
+    // first eigenvector
+    const v1 = A.e.vectors[0];
+    const c2 = SEIS.fitCanvas($('c3vec'), w, h);
+    c2.clearRect(0, 0, w, h);
+    const R2 = { x: 44, y: 14, w: w - 58, h: h - 14 - 34 };
+    const X = (i) => R2.x + ((i + 0.5) / J) * R2.w;
+    const Y = (u) => R2.y + R2.h / 2 - u * (R2.h / 2) * 0.86;
+    c2.save(); c2.fillStyle = '#fff'; c2.fillRect(R2.x, R2.y, R2.w, R2.h); c2.restore();
+    SEIS.dashedLine(c2, R2.x, Y(0), R2.x + R2.w, Y(0), 'rgba(22,25,28,.3)', [4, 4], 1);
+    c2.save();
+    let sgn = 0;
+    for (let i = 0; i < J; i++) sgn += v1[i];
+    sgn = sgn < 0 ? -1 : 1;
+    c2.strokeStyle = CRIM; c2.lineWidth = 2.4; c2.beginPath();
+    for (let i = 0; i < J; i++) {
+      const y = Y(sgn * v1[i]);
+      i === 0 ? c2.moveTo(X(i), y) : c2.lineTo(X(i), y);
+    }
+    c2.stroke();
+    c2.fillStyle = CRIM;
+    for (let i = 0; i < J; i++) {
+      c2.beginPath(); c2.arc(X(i), Y(sgn * v1[i]), 3.4, 0, 6.2832); c2.fill();
+    }
+    c2.restore();
+    SEIS.frame(c2, R2);
+    SEIS.axisLeft(c2, R2, -1, 1, 'weight', (v) => v.toFixed(1), { flip: true, ticks: 3 });
+    c2.save();
+    c2.font = '10px "IBM Plex Mono", monospace'; c2.fillStyle = SLATE;
+    c2.textAlign = 'center'; c2.textBaseline = 'top';
+    c2.fillText('trace within the window', R2.x + R2.w / 2, R2.y + R2.h + 8);
+    c2.restore();
+
+    $('s3a').textContent = A.E.toExponential(3);
+    $('s3b').textContent = (100 * (sum > 1e-20 ? A.e.values[0] / sum : 0)).toFixed(2) + '%';
+    $('s3c').textContent = A.e.values.length > 1
+      ? (100 * (sum > 1e-20 ? A.e.values[1] / sum : 0)).toFixed(2) + '%' : '\u2014';
+    const share = sum > 1e-20 ? A.e.values[0] / sum : 0;
+    $('s3d').textContent = share > 0.995
+      ? 'One eigenvalue holds essentially everything. The window is a single pattern, ' +
+        'whatever the individual trace amplitudes are.'
+      : share > 0.9
+        ? 'Mostly one pattern, with a second component starting to appear.'
+        : 'The energy is spread across several eigenvalues, so no single waveform describes ' +
+          'this window.';
+  }
+
+  function drawStep4(A, w0) {
+    const w = rowWidth('row4', 2);
+    const h = clamp(Math.round(w * 0.62), 220, 290);
+    const r = testVector(S.rkind, w0, A.e);
+    const J = w0.J;
+
+    const ctx = SEIS.fitCanvas($('c4r'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 44, y: 14, w: w - 58, h: h - 14 - 34 };
+    const X = (i) => R.x + ((i + 0.5) / J) * R.w;
+    const Y = (u) => R.y + R.h / 2 - u * (R.h / 2) * 0.86;
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.3)', [4, 4], 1);
+    let sgn = 0;
+    for (let i = 0; i < J; i++) sgn += r[i];
+    sgn = sgn < 0 ? -1 : 1;
+    ctx.save();
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i < J; i++) {
+      const y = Y(sgn * r[i]);
+      i === 0 ? ctx.moveTo(X(i), y) : ctx.lineTo(X(i), y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = TEAL;
+    for (let i = 0; i < J; i++) { ctx.beginPath(); ctx.arc(X(i), Y(sgn * r[i]), 3.4, 0, 6.2832); ctx.fill(); }
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, -1, 1, 'weight', (v) => v.toFixed(1), { flip: true, ticks: 3 });
+
+    const outer = outerProduct(A.C, J, r, A.E);
+    barChart('c4bars', [
+      { label: 'semblance', v: A.semb },
+      { label: 'eigenstructure', v: A.eig, hi: true },
+      { label: 'energy ratio L=' + S.npc, v: A.er, hi: true },
+      { label: 'Sobel edge', v: A.sob, map: ATTR.MAPS.coherence },
+    ], w, Math.min(h, barHeight(4)), { labW: 150 });
+
+    $('s4a').textContent = outer.toFixed(4);
+    $('s4b').textContent = A.semb.toFixed(4);
+    $('s4c').textContent = A.eig.toFixed(4);
+    $('s4d').textContent = A.er.toFixed(4);
+    const gap = A.eig - A.semb;
+    $('s4e').textContent = gap > 0.02
+      ? 'Eigenstructure is ' + gap.toFixed(3) + ' higher than semblance. That gap is amplitude ' +
+        'variation: it is visible to semblance and invisible to the eigenvalue-based attributes.'
+      : Math.abs(gap) < 0.005 && A.semb > 0.99
+        ? 'They agree because there is nothing wrong with this window yet.'
+        : 'They broadly agree, so whatever is wrong with this window is a change of waveform ' +
+          'rather than of amplitude alone.';
+    document.querySelectorAll('[data-r]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.r === S.rkind);
+    });
+  }
+
+  function drawStep5(A) {
+    const w = pw($('c5')), h = barHeight(4);
+    barChart('c5', [
+      { label: 'Sobel, as published', v: A.sob, map: ATTR.MAPS.coherence, hi: true },
+      { label: '1 \u2212 Sobel', v: 1 - A.sob },
+      { label: 'semblance', v: A.semb },
+      { label: 'eigenstructure', v: A.eig },
+    ], w, h, { labW: 150 });
+  }
+
+  const MZ = { l: 50, r: 14, t: 32, b: 30 };
+
+  /* Boxes the five zones and names them along the top, so nobody has to count
+     blocks to work out which zone a readout refers to. */
+  function zoneDecor(ctx, R, withNames) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.85)'; ctx.lineWidth = 2;
+    for (let z = 1; z < 5; z++) {
+      const x = R.x + (z * ZW / ZN) * R.w;
+      ctx.beginPath(); ctx.moveTo(x, R.y); ctx.lineTo(x, R.y + R.h); ctx.stroke();
+    }
+    if (withNames) {
+      ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      for (let z = 0; z < 5; z++) {
+        const cx = R.x + ((z + 0.5) * ZW / ZN) * R.w;
+        ctx.fillStyle = CRIM;
+        ctx.fillText((z + 1) + ' \u00b7 ' + ZONE_NAMES[z], cx, R.y - 9);
+        ctx.strokeStyle = 'rgba(132,22,23,.45)'; ctx.lineWidth = 1;
+        const half = (0.5 * ZW / ZN) * R.w - 6;
+        ctx.beginPath();
+        ctx.moveTo(cx - half, R.y - 5); ctx.lineTo(cx + half, R.y - 5); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function attrPanel(canvasId, arr, w, h, lo, hi, map) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: MZ.l, y: MZ.t, w: w - MZ.l - MZ.r, h: h - MZ.t - MZ.b };
+    const off = document.createElement('canvas');
+    off.width = ZATT.gx; off.height = ZATT.gt;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(ZATT.gx, ZATT.gt);
+    for (let b = 0; b < ZATT.gt; b++) {
+      for (let a = 0; a < ZATT.gx; a++) {
+        const u = clamp((arr[a * ZATT.gt + b] - lo) / (hi - lo), 0, 1);
+        const col = map(u);
+        const q = (b * ZATT.gx + a) * 4;
+        img.data[q] = col[0]; img.data[q + 1] = col[1];
+        img.data[q + 2] = col[2]; img.data[q + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, R.x, R.y, R.w, R.h); ctx.restore();
+    zoneDecor(ctx, R, true);
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (ZT - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    SEIS.axisBottom(ctx, R, 1, ZN, 'trace', (v) => v.toFixed(0), { ticks: 6 });
+    return R;
+  }
+
+  function drawStep6() {
+    if (!ZATT) return;
+    const w = pw($('c6seis'));
+    const h = clamp(Math.round(w * 0.32), 220, 290);
+    const sctx = SEIS.fitCanvas($('c6seis'), w, h);
+    sctx.clearRect(0, 0, w, h);
+    const SR = { x: MZ.l, y: MZ.t, w: w - MZ.l - MZ.r, h: h - MZ.t - MZ.b };
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(sctx, ZF, ZN, ZT, SR, { cmap: SEIS.COLORMAPS.gray, clip: ZPEAK * 0.8 });
+    } else {
+      sctx.save(); sctx.fillStyle = '#fff'; sctx.fillRect(SR.x, SR.y, SR.w, SR.h); sctx.restore();
+      SEIS.drawWiggle(sctx, ZF, ZN, ZT, SR, { clip: ZPEAK, excursion: EXC, lineWidth: 0.7 });
+    }
+    zoneDecor(sctx, SR, true);
+    SEIS.frame(sctx, SR);
+    SEIS.axisLeft(sctx, SR, 0, (ZT - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    SEIS.axisBottom(sctx, SR, 1, ZN, 'trace', (v) => v.toFixed(0), { ticks: 6 });
+
+    const isSobel = S.attr === 'sob';
+    const lo6 = isSobel ? 0 : 0.2, hi6 = isSobel ? 0.8 : 1;
+    attrPanel('c6attr', ZATT[S.attr], w, h, lo6, hi6,
+      isSobel ? ATTR.MAPS.scan : ATTR.MAPS.coherence);
+
+    /* The range of what is actually on the panel.
+
+       Energy ratio at L close to the trace count is the case this exists for.
+       Five traces means five principal components describe the window
+       completely, so at L = 5 the attribute is 1.000 at every sample by
+       definition and at L = 4 it is within half a percent of that. The panel
+       goes uniformly white and looks broken. It is not broken; the attribute
+       has stopped separating anything, which is the most useful thing the
+       slider can demonstrate, provided the reader is told that is what they
+       are seeing. */
+    const A6 = ZATT[S.attr];
+    let mn6 = Infinity, mx6 = -Infinity, top6 = 0;
+    for (let i = 0; i < A6.length; i++) {
+      const v = A6[i];
+      if (v < mn6) mn6 = v;
+      if (v > mx6) mx6 = v;
+      if ((v - lo6) / (hi6 - lo6) > 0.97) top6++;
+    }
+    const span6 = mx6 - mn6, frac6 = 100 * top6 / A6.length;
+    $('s6d').textContent = mn6.toFixed(4) + ' to ' + mx6.toFixed(4) +
+      '   (span ' + span6.toFixed(4) + ', on a scale drawn ' +
+      lo6.toFixed(2) + ' to ' + hi6.toFixed(2) + ')';
+    const NTRACE = 2 * S.half + 1;
+    $('s6e').textContent = span6 < 0.02
+      ? 'Almost nothing. The attribute is the same value everywhere to within ' +
+        span6.toFixed(4) + ', so the panel is one flat color. With L = ' + S.npc +
+        ' of ' + NTRACE + ' principal components kept, that is the arithmetic rather than the display: ' +
+        'keeping every component reconstructs the window exactly and the ratio is 1 by definition.'
+      : frac6 > 90
+        ? 'Mostly saturated: ' + frac6.toFixed(0) + '% of the line sits in the top few percent of the ' +
+          'scale, so the features are there but compressed into almost no color range.'
+        : 'A usable range. The features separate across the scale the panel is drawn on.';
+
+    const rows = zoneEdgeValues();
+    const z2 = rows[1], z5 = rows[4];
+    $('s6a').textContent = 'semblance ' + z2.semb.toFixed(3) + ' \u00b7 eigenstructure ' +
+      z2.eig.toFixed(3) + ' \u00b7 energy ratio ' + z2.er.toFixed(3) +
+      ' \u00b7 Sobel ' + z2.sob.toFixed(3);
+    $('s6b').textContent = 'semblance ' + z5.semb.toFixed(3) + ' \u00b7 eigenstructure ' +
+      z5.eig.toFixed(3) + ' \u00b7 energy ratio ' + z5.er.toFixed(3) +
+      ' \u00b7 Sobel ' + z5.sob.toFixed(3);
+    $('s6c').textContent = 'At the amplitude edge the eigenvalue-based attributes report a perfectly ' +
+      'coherent window while semblance reports an edge. At the fault all of them respond, but by ' +
+      'different amounts. Two volumes labeled coherence can rank the same two features in opposite ' +
+      'orders.';
+    document.querySelectorAll('[data-attr]').forEach((b) => {
+      b.setAttribute('aria-pressed', b.dataset.attr === S.attr);
+    });
+  }
+
+  /* ------------------------------ terminology --------------------------- */
+
+  const TERMS = [
+    ['Coherence', 'Umbrella term for any measure of waveform similarity between neighboring traces along structure. Originally an Amoco name.', 'generic'],
+    ['Similarity', 'The same idea under a different name. AASPI uses it as the family name for the outputs of similarity3d.', 'generic / AASPI'],
+    ['Semblance', 'Energy of the average trace over the average of the trace energies. Sensitive to both waveform and amplitude change.', 'Taner and Koehler; Marfurt et al. 1998'],
+    ['Outer-product similarity', 'r\u1d40Cr / E. Generalizes semblance and eigenstructure; the test vector r picks which you get.', 'AASPI'],
+    ['Center sample vector', 'The amplitude of every trace in the window read at the one sample being analyzed. One of the three choices of test vector, and the cheapest.', 'AASPI'],
+    ['Eigenstructure coherence', 'λ₁ divided by the sum of the eigenvalues of the covariance matrix. Blind to a pure amplitude change.', 'Gersztenkorn and Marfurt 1999'],
+    ['Energy-ratio coherence', 'Energy of the Karhunen–Loève filtered data over total energy. Identical to eigenstructure at L = 1.', 'Chopra and Marfurt 2007; AASPI'],
+    ['Variance', 'Normalized deviation from the local mean, close to 1 \u2212 semblance, so it runs the opposite way to the others. Common in other packages.', 'other packages'],
+    ['Sobel-filter similarity', 'Magnitude of the lateral amplitude derivatives along dip, normalized. No covariance matrix involved.', 'Luo et al.; AASPI'],
+    ['Coherent energy', 'Energy retained by the Karhunen–Loève filter. The numerator of energy-ratio coherence, and useful on its own.', 'AASPI'],
+  ];
+
+  function fillTerms() {
+    const tb = $('termBody');
+    if (!tb || tb.childElementCount) return;
+    TERMS.forEach((t) => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('style', 'border-bottom:1px solid var(--rule)');
+      const c1 = document.createElement('td');
+      c1.setAttribute('style', 'padding:9px 10px 9px 0;font-weight:600;white-space:nowrap;vertical-align:top');
+      c1.textContent = t[0];
+      const c2 = document.createElement('td');
+      c2.setAttribute('style', 'padding:9px 10px;color:var(--ink-soft);vertical-align:top');
+      c2.textContent = t[1];
+      const c3 = document.createElement('td');
+      c3.setAttribute('style', 'padding:9px 0 9px 10px;font-family:var(--mono);font-size:11px;color:var(--slate);vertical-align:top');
+      c3.textContent = t[2];
+      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+      tb.appendChild(tr);
+    });
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  /* The controls live in the header above the tabs, which stays on screen for
+     every step that uses the window, so no copies are needed. The data-key
+     wiring below is kept because it is what lets the labels and the inputs be
+     addressed without ids. */
+
+  const allOf = (key) => document.querySelectorAll('[data-key="' + key + '"]');
+  const setVal = (key, text) => {
+    document.querySelectorAll('[data-val="' + key + '"]').forEach((el) => {
+      el.textContent = text;
+    });
+  };
+
+  function syncLabels() {
+    setVal('amp', S.amp === 0 ? 'none' : S.amp + '% across the window');
+    setVal('phase', S.phase === 0 ? 'none' : S.phase + '\u00b0 of rotation');
+    setVal('noise', S.noise === 0 ? 'none' : S.noise + '%');
+    setVal('gain', S.gain.toFixed(1) + ' \u00d7');
+    setVal('half', (2 * S.half + 1) + ' traces');
+    setVal('kHalf', '\u00b1 ' + (S.kHalf * DT * 1000).toFixed(0) + ' ms');
+    /* Show L against the number of traces, since what L means depends
+       entirely on how many components there are to keep. */
+    setVal('npc', String(S.npc) + ' of ' + (2 * S.half + 1));
+    allOf('npc').forEach((el) => { el.max = 2 * S.half + 1; });
+    ['dWig', 'zWig'].forEach((q) => {
+      if ($(q)) $(q).setAttribute('aria-pressed', S.disp === 'wiggle');
+    });
+    ['dCol', 'zCol'].forEach((q) => {
+      if ($(q)) $(q).setAttribute('aria-pressed', S.disp === 'color');
+    });
+    ['amp', 'phase', 'noise', 'gain', 'half', 'kHalf', 'npc'].forEach((k) => {
+      allOf(k).forEach((el) => { if (parseFloat(el.value) !== S[k]) el.value = S[k]; });
+    });
+  }
+
+  function drawWindowSteps() {
+    const w0 = windowData();
+    const A = analyze(w0, S.npc);
+    drawWindowPanel();
+    if (visible('p2')) drawStep2(A);
+    if (visible('p3')) drawStep3(A);
+    if (visible('p4')) drawStep4(A, w0);
+    if (visible('p5')) drawStep5(A);
+  }
+
+  /* The window itself now lives in the header, above the tabs, so it is on
+     screen whatever step you are reading. */
+  function drawWindowPanel() {
+    const el = $('c2win');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el);
+    const h = clamp(Math.round(w * 0.58), 190, 250);
+    const J = 2 * S.half + 1;
+    const sub = new Float32Array(J * WT);
+    for (let j = 0; j < J; j++) {
+      const xx = clamp(WCX - S.half + j, 0, WN - 1);
+      for (let t = 0; t < WT; t++) sub[j * WT + t] = WIN.f[xx * WT + t];
+    }
+    tracePanel('c2win', sub, J, WT, WIN.pk, w, h, (ctx, R, X, Y) => {
+      ctx.save();
+      ctx.strokeStyle = CRIM; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      ctx.strokeRect(R.x + 2, Y(WCT - S.kHalf), R.w - 4, Y(WCT + S.kHalf) - Y(WCT - S.kHalf));
+      ctx.restore();
+    });
+  }
+
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+
+  function drawAll() {
+    fillTerms(); syncLabels();
+    if (visible('p1')) drawStep1();
+    if (visible('p2') || visible('p3') || visible('p4') || visible('p5')) drawWindowSteps();
+    if (visible('p6')) drawStep6();
+  }
+
+  let zoneTimer = null;
+  function scheduleZones() {
+    clearTimeout(zoneTimer);
+    zoneTimer = setTimeout(() => { zoneAttrs(); drawStep6(); }, 90);
+  }
+
+  document.querySelectorAll('[data-case]').forEach((b) => b.addEventListener('click', () => {
+    S.kase = Number(b.dataset.case); drawStep1(); saveState();
+  }));
+  document.querySelectorAll('[data-r]').forEach((b) => b.addEventListener('click', () => {
+    S.rkind = b.dataset.r; drawWindowSteps(); saveState();
+  }));
+  document.querySelectorAll('[data-attr]').forEach((b) => b.addEventListener('click', () => {
+    S.attr = b.dataset.attr; drawStep6(); saveState();
+  }));
+
+  document.addEventListener('input', (ev) => {
+    const key = ev.target && ev.target.dataset && ev.target.dataset.key;
+    if (!key) return;
+    S[key] = parseFloat(ev.target.value);
+    if (key === 'half' || key === 'kHalf') S.npc = clamp(S.npc, 1, 2 * S.half + 1);
+    if (key === 'amp' || key === 'phase' || key === 'noise' || key === 'gain') WIN = buildWindow();
+    syncLabels(); drawWindowSteps();
+    if (key === 'half' || key === 'kHalf' || key === 'npc') scheduleZones();
+    saveState();
+  });
+
+  const setDisp = (v) => {
+    S.disp = v;
+    $('dWig').setAttribute('aria-pressed', v === 'wiggle');
+    $('dCol').setAttribute('aria-pressed', v === 'color');
+    drawAll(); saveState();
+  };
+  $('dWig').addEventListener('click', () => setDisp('wiggle'));
+  $('dCol').addEventListener('click', () => setDisp('color'));
+  $('zWig').addEventListener('click', () => setDisp('wiggle'));
+  $('zCol').addEventListener('click', () => setDisp('color'));
+
+  $('resetBtn').addEventListener('click', () => {
+    S = Object.assign({}, DEF);
+    WIN = buildWindow(); zoneAttrs(); drawAll(); saveState();
+  });
+
+  /* Tabs. Canvases in a hidden pane have no width, so anything drawn while
+     hidden comes out at zero size; every pane is redrawn on the way in. */
+  const PANES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'pw', 'pe', 'pk', 'pt', 'pm'];
+  const STEPNAMES = {
+    p1: 'Two traces', p2: 'A window', p3: 'Matrix', p4: 'Equation',
+    p5: 'Sobel', p6: 'Compare', pw: 'Why it matters',
+    pe: 'Exercises', pk: 'Key points', pt: 'Terms', pm: 'Method',
+  };
+
+  /* Every pane gets its own forward and back control. Without it the most
+     prominent thing on the page was the link to the next module, which is
+     exactly the wrong way out of step 1. */
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 6 ? 'step ' + (i + 1) + ' of 6' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    // the links out of the module belong at the end of it, not on every step
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    // the shared window and its sliders are only meaningful for steps 2 to 5
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = !(id === 'p2' || id === 'p3' || id === 'p4' || id === 'p5');
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  buildZones();
+  zoneAttrs();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

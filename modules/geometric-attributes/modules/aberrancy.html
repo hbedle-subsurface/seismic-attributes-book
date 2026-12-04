@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aberrancy | How Geometric Attributes Actually Work</title>
+<meta name="description" content="Aberrancy, which part of the literature calls flexure: the third derivative of structure. Why there are three principal aberrancies rather than two, why they are vectors rather than signed values, and why the total aberrancy vector is the one you display.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="ampcurv.html">Module 07</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 08 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Aberrancy: one derivative further</h1>
+    <p class="sub">Dip is the first derivative of structure. Curvature is the second. Aberrancy, which some authors call flexure, is the <b>third</b>. It responds to the asymmetry of a flexure, which lets it place
+      a single anomaly on a fault where curvature places two beside it, and its azimuth says which way the
+      ground dropped. It behaves differently from everything before it: three principal values instead of
+      two, and vectors instead of signed numbers.</p>
+  </div>
+
+  <div class="labhead">
+    <div class="labgrid">
+      <div>
+        <p class="cap">The seismic line <span>&mdash; click it to move the analysis point</span></p>
+        <canvas id="cSec" aria-label="Vertical seismic section through the modeled flexure"></canvas>
+      </div>
+      <div>
+        <p class="cap">Build the structure <span>&mdash; results update as you drag</span></p>
+        <div class="controls" id="winControls">
+          <div class="ctl-col">
+            <h2>The faults</h2>
+            <div class="ctl">
+              <label for="throw">Throw on the main fault <span class="val" id="throwV">20 m</span></label>
+              <input type="range" data-key="throw" id="throw" min="0" max="60" step="2" value="20">
+            </div>
+            <div class="ctl">
+              <label for="throw2">Throw on the crossing fault <span class="val" id="throw2V">34 m</span></label>
+              <input type="range" data-key="throw2" id="throw2" min="0" max="60" step="2" value="34">
+            </div>
+            <div class="ctl">
+              <label for="width">Flexure width <span class="val" id="widthV">5 traces</span></label>
+              <input type="range" data-key="width" id="width" min="2" max="16" step="1" value="5">
+            </div>
+          </div>
+          <div class="ctl-col">
+            <h2>The data</h2>
+            <div class="ctl">
+              <label for="fold">Regional fold <span class="val" id="foldV">40 m</span></label>
+              <input type="range" data-key="fold" id="fold" min="0" max="120" step="5" value="40">
+            </div>
+            <div class="ctl">
+              <label for="noise">Noise <span class="val" id="noiseV">none</span></label>
+              <input type="range" data-key="noise" id="noise" min="0" max="24" step="2" value="0">
+            </div>
+            <div class="ctl">
+              <label for="smooth">Operator length <span class="val" id="smoothV">5 traces</span></label>
+              <input type="range" data-key="smooth" id="smooth" min="3" max="15" step="2" value="5">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tabhint">Work through the five steps in order, <b>then try the exercises</b>.
+    Method and references are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · The sequence</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · Three roots</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · Vectors</button>
+    <button role="tab" data-tab="p4" aria-selected="false">4 · Total aberrancy</button>
+    <button role="tab" data-tab="p5" aria-selected="false">5 · What for</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <!-- =============================== STEP 1 =============================== -->
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>Dip, curvature, aberrancy</h3>
+      <span class="hint">The same profile differentiated once, twice and three times</span>
+    </div>
+    <p class="lede">The first two of these have already been built. Dip is how fast the reflector is changing depth. Curvature is how fast the dip is changing. Aberrancy is how fast the <em>curvature</em> is changing, and each further derivative moves the anomaly to a different place on the structure.</p>
+    <p class="lede">Watch the four panels line up. At the middle of a flexure the reflector is steepest, so
+      <b>dip</b> peaks there. Curvature peaks at the two corners, one positive and one negative, where the
+      bed turns into and out of the flexure. And <b>aberrancy</b> peaks between them, right at the middle,
+      because that is where the curvature is changing fastest as it swings from one sign to the other.</p>
+    <p class="lede">That is why aberrancy is useful. A flexure gives curvature a <em>pair</em> of anomalies
+      straddling it, which is awkward to pick, and gives aberrancy a <b>single</b> anomaly sitting exactly
+      on it.</p>
+
+    <p class="lede">First, the layout of the model, because two faults crossing is easy to say and harder to
+      picture. The map below is the structure the whole module works on: a broad regional fold with two
+      faults cutting across each other at an angle. The teal line marks the seismic line in the header, and
+      the circle marks the point everything is measured at &mdash; <b>click the map to move it</b>.</p>
+
+    <div class="sec-row" id="row1map">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> The structure in map view
+          <span class="note">two faults, crossing</span></p>
+        <canvas id="c1map" aria-label="Map of the modeled structure showing the two crossing faults"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Total aberrancy over the same map
+          <span class="note">both faults, both intact</span></p>
+        <canvas id="c1ab" aria-label="Total aberrancy over the modeled structure"></canvas>
+      </div>
+    </div>
+
+    <p class="lede" style="margin-top:16px">Now the profile. These four panels run along the seismic line,
+      and each one is the derivative of the one above it.</p>
+
+    <canvas id="c1" aria-label="Structure, dip, curvature and aberrancy plotted one above another"></canvas>
+
+    <div class="stats">
+      <div class="stat"><span>Peak dip on the flexure</span><b id="s1a">—</b></div>
+      <div class="stat"><span>Curvature peaks, one each side</span><b id="s1b">—</b></div>
+      <div class="stat key"><span>Aberrancy peak, in the middle</span><b id="s1c">—</b></div>
+      <div class="stat wide"><span>Where each attribute puts its anomaly</span><b id="s1d">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 2 =============================== -->
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>Three principal aberrancies, not two</h3>
+      <span class="hint">A cubic has three roots where a quadratic had two</span>
+    </div>
+    <p class="lede">Module 02 swept the azimuth of a section and found a single dip vector. Module 05 swept
+      it again and found <em>two</em> extremes, k₁ and k₂, always ninety degrees apart. Sweep it once more
+      for aberrancy and you can get <b>three</b>.</p>
+    <p class="lede">The reason is the algebra. Apparent dip varies with azimuth as a first-order
+      expression, apparent curvature as a second-order one, and apparent aberrancy as a third-order one —
+      and a cubic can have three extrema. They are not evenly spaced, and there is no shortcut: where
+      curvature hands you k₁ and k₂ through eigenvalues, no equivalent has been found for aberrancy, so the
+      extrema have to be <em>searched</em> for. That is the same approach module 01 used to find dip.</p>
+    <p class="lede"><b>Up to three, and often fewer.</b> Click around the seismic line in the header and
+      watch the count change. Where the structure is locally one-dimensional — a single fault, a simple
+      flank — the cubic degenerates and you get one dominant direction. All three appear only where two
+      structural trends interfere, such as near the crossing of the two faults, which is where the analysis
+      point starts. On this surface that is genuinely rare: well under one point in a hundred shows
+      three well-separated roots. That is worth knowing before you go looking for the intermediate and
+      minimum volumes in your own data.</p>
+
+    <p class="lede">The reason is in the sweep below. Sweep the azimuth and plot what each attribute reads. Dip varies as a <b>first</b>-order expression and peaks once. Curvature varies as a
+      <b>second</b>-order one and has two extremes, always ninety degrees apart. Aberrancy varies as a
+      <b>third</b>-order one, and a cubic can turn three times.</p>
+
+    <canvas id="c2cmp" aria-label="Apparent dip, curvature and aberrancy swept against azimuth"></canvas>
+    <p class="hint-line" style="margin:8px 0 20px">Each derivative adds one more turn to the curve, and that is what "three principal aberrancies" refers to.</p>
+
+    <p class="lede">Now the same sweep on the real model, at the point you have selected. Move the point and
+      watch the number of peaks change.</p>
+
+    <canvas id="c2" aria-label="Apparent aberrancy against azimuth, with the extrema marked"></canvas>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat key"><span>The three principal aberrancies</span><b id="s2a">—</b></div>
+      <div class="stat"><span>Their azimuths</span><b id="s2b">—</b></div>
+      <div class="stat"><span>Spacing between them</span><b id="s2c">—</b></div>
+      <div class="stat wide"><span>Compare with curvature</span><b id="s2d">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 3 =============================== -->
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>Vectors, not signed values</h3>
+      <span class="hint">A magnitude that is always positive, and a direction that means something</span>
+    </div>
+    <p class="lede">This is the sharpest break with curvature. k₁ and k₂ are <b>signed numbers</b> that come
+      with a strike: positive for an anticline, negative for a syncline, and the strike is an orientation
+      with no front or back — 10° and 190° are the same line.</p>
+    <p class="lede">Aberrancies are <b>vectors</b>. The magnitude is strictly positive, and the azimuth runs
+      the full −180° to +180° because it is a genuine direction, not an orientation. It points across the
+      flexure, from the up-thrown side toward the down-thrown one, so an aberrancy azimuth map tells you
+      which way a fault drops. No curvature attribute can do that.</p>
+
+    <canvas id="cVec" aria-label="Schematic of the three aberrancy vectors and their sum"></canvas>
+    <p class="hint-line" style="margin:8px 0 18px">Left: what the azimuth means on a flexure. Right: the
+      three principal aberrancies at one point, drawn as vectors from that point, and the single vector you
+      get by adding them.</p>
+
+    <div class="sec-row" id="row3">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Total aberrancy magnitude
+          <span class="note">always positive</span></p>
+        <canvas id="c3m" aria-label="Total aberrancy magnitude"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Total aberrancy azimuth
+          <span class="note">which way the structure drops</span></p>
+        <canvas id="c3a" aria-label="Total aberrancy azimuth"></canvas>
+      </div>
+    </div>
+
+    <div class="legend prose">
+      <span>The azimuth map uses a full 360° cyclic color scale, not the 180° one that dip azimuth and
+        curvature strike use. That difference is the whole point: strike is an orientation and wraps at
+        180°, while an aberrancy azimuth is a direction and wraps at 360°. Along a fault the color stays
+        the same, because the ground drops the same way all along it. Across one it reverses, because the
+        central anomaly on the flexure and the weaker lobes flanking it point opposite ways. A strike map
+        gives all of that a single color and can distinguish none of it.</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Magnitude at the main fault</span><b id="s3a">—</b></div>
+      <div class="stat key"><span>Azimuth there</span><b id="s3b">—</b></div>
+      <div class="stat"><span>Range the magnitude can take</span><b id="s3c">—</b></div>
+      <div class="stat wide"><span>What the direction tells you</span><b id="s3d">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 4 =============================== -->
+  <section class="tabpane" id="p4" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">4</span>Why you display the total, not the maximum</h3>
+      <span class="hint">A real problem with a simple fix</span>
+    </div>
+    <p class="lede">Having three roots raises an obvious question: which one do you look at? The natural
+      answer — sort them by magnitude and display the largest — turns out to break in a way that is worth
+      understanding, because it is a general hazard with any sorted attribute.</p>
+    <p class="lede">This model has two faults crossing each other, one stronger than the other. Wherever
+      both are present, whichever is locally stronger claims the <b>maximum</b> root and the weaker one is
+      demoted to the <b>intermediate</b>. AASPI's documentation names the consequence: a fault that is
+      strongest in one place can be overwhelmed by a fault cutting across it somewhere else, and the
+      maximum-aberrancy image then shows two disjoint faults, with the weaker one having moved onto the
+      intermediate volume.</p>
+    <p class="lede">On this deliberately simple model the two faults are separated enough that the maximum
+      map holds up fairly well — you can push it by setting both throws similar and watching the
+      intermediate panel light up along stretches the maximum panel has dropped. The point stands
+      regardless, and the fix costs nothing.</p>
+    <p class="lede">The fix is to stop sorting. Add the three aberrancy vectors together and display the
+      sum: <b>total aberrancy</b>. Both faults stay continuous, because nothing has been thrown away.</p>
+
+    <div class="sec-row" id="row4">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Maximum aberrancy
+          <span class="note">sorted by magnitude &mdash; faults break up</span></p>
+        <canvas id="c4max" aria-label="Maximum aberrancy magnitude"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Intermediate aberrancy
+          <span class="note">where the demoted fault went</span></p>
+        <canvas id="c4int" aria-label="Intermediate aberrancy magnitude"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>3</b> Total aberrancy
+          <span class="note">the vector sum &mdash; both faults intact</span></p>
+        <canvas id="c4tot" aria-label="Total aberrancy magnitude"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Crossing fault on the maximum map</span><b id="s4a">—</b></div>
+      <div class="stat"><span>Crossing fault on the total map</span><b id="s4b">—</b></div>
+      <div class="stat key"><span>Continuity along the weaker fault</span><b id="s4c">—</b></div>
+      <div class="stat wide"><span>The general lesson</span><b id="s4d">—</b></div>
+    </div>
+  </section>
+
+  <!-- =============================== STEP 5 =============================== -->
+  <section class="tabpane" id="p5" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">5</span>Where aberrancy sits in the toolkit</h3>
+      <span class="hint">The end of the sequence that started with coherence</span>
+    </div>
+    <p class="lede">Module 05 walked a fault down in throw and watched coherence go blind while curvature
+      kept seeing it. Aberrancy continues that sequence. Take the main fault's throw toward zero and compare
+      all three.</p>
+    <p class="lede">A large offset breaks the reflector and coherence finds it. A smaller one only bends
+      the reflector, and curvature finds that. Smaller still and the bend is gentle, but its
+      <em>asymmetry</em> survives — the flexure still leans one way — and that is what aberrancy responds
+      to.</p>
+    <p class="lede"><b>Read the chart carefully, because it does not say what people often assume.</b>
+      Aberrancy does not have a sensitivity that curvature lacks. The two derivative curves sit on top of
+      each other, and they have to: both are linear in the throw, so halving the throw halves both. Any
+      chart of these two against throw is going to show one line. The comparison worth making is against
+      <b>coherence</b>, the teal curve.</p>
+
+    <p class="lede">Coherence behaves differently at both ends. At large throws it saturates — the
+      reflector is already fully broken, so making the fault bigger cannot break it further. At small
+      throws it does the opposite and gives up completely: once the offset drops under the wavelet's
+      resolution the traces either side of the fault look the same again, coherence returns to its
+      no-fault value, and it reports nothing at all. Watch the teal line flatten off at the top of the
+      chart and dive toward the floor at the left, while the two derivative lines climb in a straight
+      line out of the left-hand corner.</p>
+
+    <p class="lede"><b>Put the noise slider up to 6% and the gap opens properly.</b> On perfectly clean data coherence never entirely stops responding, because there is nothing to hide a small offset in — given
+      enough precision a semblance window can detect an arbitrarily small break. That limit is set by signal-to-noise rather than by the wavelet alone, so it only appears once there is noise
+      to lose the signal in. At that setting the teal curve reads zero out to several meters of throw while curvature
+      and aberrancy are already well up from the floor. That gap is the case for
+      computing a derivative attribute: not that it is more sensitive at any given throw, but that it
+      keeps working after coherence has stopped. Aberrancy's own
+      advantages over curvature are different ones — where the anomaly sits and which way it points —
+      and they are set out in <em>Why it matters</em>.</p>
+
+    <canvas id="c5" aria-label="Coherence, curvature and aberrancy responses plotted against fault throw"></canvas>
+
+    <p class="legend prose">The comparison is measured on <b>one fault on a flat regional</b>: the crossing
+      fault and the regional fold are set aside and the main throw is swept from 0 to 60 m, so that what
+      the chart shows is the response to that fault alone. Those three sliders therefore do not move the
+      curves — the vertical marker and the readouts below follow the throw, but the lines do not. Noise
+      and operator length do move them, and are worth sweeping.</p>
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><span>Throw now</span><b id="s5a">—</b></div>
+      <div class="stat"><span>Curvature response</span><b id="s5b">—</b></div>
+      <div class="stat key"><span>Aberrancy response</span><b id="s5c">—</b></div>
+      <div class="stat"><span>Aberrancy relative to its value at 60 m</span><b id="s5d">—</b></div>
+      <div class="stat wide"><span>The catch</span><b id="s5e">—</b></div>
+    </div>
+    <div class="legend prose">
+      <span>None of this comes free. Aberrancy needs 27 second derivatives, taken from the nine first
+        derivatives that curvature already uses, so it runs about four times longer than curvature on its
+        own. And being a third derivative it amplifies short-wavelength noise harder than anything else in
+        this course — turn the noise slider up with a short operator and watch it break down.</span>
+    </div>
+  </section>
+
+  <!-- ============================ WHY IT MATTERS ========================== -->
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why go a derivative further</h3>
+      <span class="hint">The last step, and what it costs</span>
+    </div>
+    <p class="lede">A sequence runs through this whole course. Coherence needs the reflector to be
+      <b>broken</b>. Curvature only needs it <b>bent</b>. Aberrancy needs only that the bend be
+      <b>asymmetric</b> — that the flexure leans one way rather than being a symmetric fold — and that is
+      the faintest trace a fault leaves before it disappears entirely.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What it buys</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Faults below coherence's reach.</b> The subseismic flexures that still compartmentalize a
+        reservoir — that is, break it into poorly connected blocks — and that no coherence volume will ever
+        show. Step 5 measures how the three attributes fade as a fault gets smaller: coherence stops
+        abruptly, curvature and aberrancy decline together.</li>
+      <li><b>One anomaly on the fault, not two beside it.</b> Curvature straddles a flexure with a positive
+        and a negative lineament; aberrancy puts a single one down the middle. That is materially easier to
+        autotrack and easier to hand to someone else.</li>
+      <li><b>A direction, not just an orientation.</b> The azimuth runs the full 360° and points toward the
+        downthrown side, so a single fault carries one color along its length. Curvature strike wraps at
+        180° and cannot tell one side of a fault from the other, so it cannot do this.</li>
+      <li><b>Fracture and shear work.</b> The two smaller roots may highlight zones of strong shearing; the
+        AASPI documentation is explicit that this is unproven and needs further research, and it is worth
+        repeating that caution rather than quietly dropping it.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What it costs</h2>
+    <p class="lede"><b>Compute.</b> Twenty-seven second derivatives taken from the nine first derivatives
+      curvature already needs, so roughly four times the run time of curvature on its own, plus the disk to
+      hold three vector volumes instead of two scalar ones.</p>
+    <p class="lede"><b>Noise, worse than anything else here.</b> A third derivative multiplies the high
+      wavenumbers three times over. Put the noise slider up with a short operator and aberrancy falls apart while curvature is still readable and coherence is barely affected. In practice it demands the
+      cleanest dip volume of any attribute in this course, which is the last and strongest argument for the
+      care modules 01 to 03 spent on getting dip right.</p>
+    <p class="lede"><b>And a habit worth taking from step 4.</b> Sorting components by magnitude breaks
+      features wherever the ranking changes, and the break is an artifact of the sorting rather than the
+      geology. That applies well beyond aberrancy — any time an attribute hands you a "maximum" volume made
+      of several ranked pieces, ask what happened to the components that were not ranked first.</p>
+    <div class="legend prose">
+      <span>Aberrancy is a specialist tool rather than a default. Run coherence and curvature first; reach
+        for this when you have reason to believe there is structure below what they can resolve, and when
+        your dip volume is good enough to support a third derivative.</span>
+    </div>
+  </section>
+
+  <!-- ============================== EXERCISES ============================= -->
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+    <div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Put the anomalies where they belong.</b> In step 1, read where the dip, curvature and
+          aberrancy peaks sit relative to the flexure.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Dip peaks in the
+            middle of the flexure. Curvature gives two peaks, one positive and one negative, straddling it.
+            Aberrancy gives a single peak back in the middle. Each derivative shifts the anomaly by a
+            quarter cycle, which is why an odd derivative sits on the feature and an even one straddles it.
+            For picking a fault, one anomaly on the fault beats two anomalies either side of
+            it.</span></details></li>
+        <li><b>Count the roots.</b> In step 2, look at how many extrema the azimuth sweep has, and compare
+          with what module 05 found for curvature.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Look first at the
+            three little sweeps at the top of the step: dip turns once, curvature twice, aberrancy three
+            times &mdash; one extra turn per derivative, and that is the whole of it. At the
+            starting point, near where the two faults cross, there are three, and the gaps between them are
+            unequal and nothing like curvature's rigid ninety. Now click elsewhere on the
+            line. Over most of this surface only one root survives, because a single smoothed fault is
+            locally one-dimensional and the cubic degenerates. Well under one point in a hundred here
+            has three well-separated roots. That irregularity, and the fact that the number of roots is not
+            even fixed, is why no eigenvalue shortcut exists and the extrema must be found by searching the
+            azimuth — exactly as module 01 searched for dip.</span></details></li>
+        <li><b>Break the maximum-aberrancy map.</b> In step 4, set both faults to similar throws, then make
+          one clearly stronger.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Where the two
+            faults compete, each claims the maximum root over part of its length and loses it over the rest,
+            and the pieces missing from the maximum map turn up on the intermediate one. The total map keeps
+            both faults continuous, because a vector sum discards nothing. On this simple model the effect
+            is mild — the faults are well separated — but it is severe on real data where many trends
+            interfere. The general lesson
+            is worth carrying beyond aberrancy: any attribute that sorts several components by magnitude
+            will hand you discontinuous features wherever the ranking changes, and the discontinuity is an
+            artifact of the sorting, not of the geology.</span></details></li>
+        <li><b>Use the azimuth as a fault-drop map.</b> In step 3, look at the azimuth colors on either side
+          of a fault.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The azimuth
+            points consistently across the flexure toward the downthrown side, so a single fault carries one
+            color along its length rather than two. A curvature strike map cannot do this: strike is an
+            orientation that wraps at 180°, so it cannot distinguish one side from the other. If you want to
+            know which way a subtle fault drops, this is the attribute that
+            answers.</span></details></li>
+        <li><b>Find the cost.</b> Set the operator length to 3 and put the noise up to about 16%.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Aberrancy is the
+            first attribute to fall apart, before curvature and long before coherence. On this model it fails quickly and with no sign in the output: at an operator length of 3 it takes only a few percent of noise
+            before the peak moves off the fault altogether, landing several traces to one side of it, and
+            it goes on reporting a confident peak in that wrong place as the noise rises. A third derivative
+            multiplies the high wavenumbers three times over, so noise in the dip field is amplified a third time.
+            Raising the operator length rescues it, at the usual cost of losing the narrowest features. In
+            practice aberrancy demands the cleanest dip volume of anything in this course, which is another
+            reason modules 01 to 03 spent so long on getting dip right.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============================= KEY POINTS ============================= -->
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+    <div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>Aberrancy is the third derivative of structure.</b> Dip is the first, curvature the second.
+          Part of the literature calls it flexure instead; the Method tab sets out which word means
+          which quantity.</li>
+        <li><b>It puts one anomaly on the feature.</b> Curvature straddles a flexure with a positive and a
+          negative anomaly; aberrancy sits on it with a single one.</li>
+        <li><b>There are three principal aberrancies, not two.</b> A cubic has three roots, they are not
+          evenly spaced, and no eigenvalue shortcut exists — they have to be searched for.</li>
+        <li><b>They are vectors, not signed values.</b> Magnitude is strictly positive and azimuth runs the
+          full 360°, so it tells you which way the structure drops. Curvature strike cannot.</li>
+        <li><b>Display the total, not the maximum.</b> Sorting three roots by magnitude breaks features into
+          disjoint segments wherever the ranking changes. The vector sum does not.</li>
+        <li><b>It is the most expensive and the most noise-sensitive attribute here.</b> Around four times
+          the cost of curvature, and a third derivative amplifies noise harder than a second.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =============================== METHOD ============================== -->
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+    <details class="notes" id="notes" open>
+      <summary>Method, sources, and what has been simplified</summary>
+      <p>The model is one horizon carrying a broad regional fold, cut by two faults that cross each other at
+        an angle, each with its own throw. Each fault is smeared over a flexure width rather than being a
+        sharp step, because a fault below seismic resolution is imaged as a monoclinal flexure and that is
+        precisely the target aberrancy is aimed at.</p>
+      <p><b>What is computed here.</b> Apparent aberrancy along an azimuth φ is the third directional
+        derivative of the surface, <span class="k">a(φ) = z_xxx c³ + 3 z_xxy c²s + 3 z_xyy cs² + z_yyy s³</span>
+        with c = cos φ and s = sin φ. That is a cubic form, and the three principal aberrancies are its
+        three extrema in azimuth, found here by sampling φ and refining — a search, because as the AASPI
+        documentation notes, no eigenvalue formulation has been found for aberrancy the way it has for
+        curvature. Each root is stored as a vector: magnitude |a| and azimuth φ. Total aberrancy is the
+        vector sum of the three, which is what AASPI outputs by default as
+        <span class="k">ab_tot_mag</span> and <span class="k">ab_tot_azim</span>; the individual roots are
+        available there as the maximum, intermediate and minimum aberrancy magnitude and azimuth.</p>
+      <p><b>A note on the name.</b> This attribute travels under two words, and they are not used
+        consistently. Di and Gao (2016) and much of the seismic literature use <em>flexure</em> for the
+        third derivative of structure, treating it as a synonym for aberrancy. A second usage, closer to
+        where the term came from (Schot, 1978), keeps flexure for the bend itself — a second-derivative
+        word, alongside curvature — and uses aberrancy for the rate at which the bend changes, which is
+        the third derivative. This module follows the second usage, which is also the AASPI convention.
+        The distinction is worth carrying: a paper or a software menu offering "flexure" may be offering
+        either quantity, and the two differ by a derivative.</p>
+      <p><b>Where this departs from AASPI.</b> This is a single horizon, so the derivatives are taken in
+        map view rather than volumetrically, and the dip normalization that a full treatment carries is
+        omitted. AASPI computes the 27 second derivatives volumetrically by differentiating the nine first
+        derivatives already used for curvature, reflector convergence and reflector rotation, which is why
+        aberrancy costs roughly four times what curvature does. Following Di and Gao (2016), the coordinate
+        system is rotated to align with local reflector dip and azimuth before the extrema are sought, which
+        is what made the search tractable; a fully volumetric version of their horizon-based method would
+        require rotating a large data window about every voxel, so AASPI computes the derivatives in the
+        original unrotated frame first and rotates afterward. The numbers in this module are therefore
+        correct in their behavior and relative magnitudes rather than directly comparable with a production
+        volume.</p>
+      <p>The step 5 comparison uses the same coherence and curvature machinery as modules 04 and 05, so the
+        three curves are computed on identical data with identical operator lengths and are fair to compare
+        with one another.</p>
+      <ul>
+        <li>Di, H., and D. Gao, 2016, Efficient volumetric extraction of most positive/negative curvature
+          and flexure for fracture characterization from 3D seismic data: <em>Geophysical Prospecting</em>,
+          64, 1454–1468.</li>
+        <li>Di, H., and D. Gao, 2014, Gray-level transformation and Canny edge detection for 3D seismic
+          discontinuity enhancement: <em>Computers &amp; Geosciences</em>, 72, 192–200.</li>
+        <li>Qi, X., and K. J. Marfurt, 2018, Volumetric aberrancy to map subtle faults and flexures:
+          <em>Interpretation</em>, 6, T349–T365.</li>
+        <li>Roberts, A., 2001, Curvature attributes and their application to 3D interpreted horizons:
+          <em>First Break</em>, 19, 85–100.</li>
+        <li>Schot, S. H., 1978, Aberrancy: geometry of the third derivative: <em>Mathematics Magazine</em>,
+          51, 259–275.</li>
+        <li>AASPI, <em>Geometric Attributes: Program curvature3d</em>, University of Oklahoma — the
+          aberrancy section, its three-root formulation and the total aberrancy vector.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3>The end of the chain</h3>
+    <p>That is the last attribute in this set. Dip was estimated first, coherence asked whether the
+      reflector is broken, curvature whether it is bent, aberrancy whether the bend leans, and amplitude
+      curvature asked the bending question about brightness instead of shape. Every one of them was
+      measured in the coordinate system the dip field defines, and inherits whatever that estimate got
+      wrong. Any module in the set can be reopened from the index.</p>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="ampcurv.html">← Module 07: amplitude curvature</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load its assets. It expects them one directory up, at ' +
+      '../assets/, and file names are case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+  const DEG = Math.PI / 180;
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', INK = '#16191C';
+
+  const NG = 111, BIN = 25, EDGE = 9;
+  const SN = NG, ST = 170, SDT = 0.002, SVEL = 3000;
+
+  const DEF = {
+    throw: 20, throw2: 34, width: 5, fold: 40, noise: 0, smooth: 5,
+    px: 72, py: 51, tab: 'p1',
+  };
+  let S = SEIS.readState(DEF);
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  let Z = null, FIELD = null;
+  const at = (g, ix, iy) => g[clamp(iy, 0, NG - 1) * NG + clamp(ix, 0, NG - 1)];
+
+  /* Two faults crossing at an angle, each smeared into a flexure. A fault
+     below seismic resolution images as a monocline, which is exactly the
+     target aberrancy is aimed at. */
+  const smoothstep = (u) => { const t = clamp(u, 0, 1); return t * t * (3 - 2 * t); };
+
+  function buildSurface() {
+    const z = new Float32Array(NG * NG);
+    const rnd = SEIS.mulberry32(41);
+    const W = Math.max(1, S.width);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        // a broad regional fold
+        const u = (ix - 52) / 40, w = (iy - 54) / 46;
+        let v = -S.fold * Math.exp(-0.5 * (u * u + w * w));
+        // fault A, running roughly north-south
+        const dA = (ix - 40) - 0.28 * (iy - 55);
+        v += S.throw * smoothstep(dA / W + 0.5);
+        // fault B, crossing it
+        const dB = 0.62 * (ix - 66) + 0.78 * (iy - 52);
+        v += S.throw2 * smoothstep(dB / W + 0.5);
+        z[iy * NG + ix] = v;
+      }
+    }
+    if (S.noise > 0) {
+      for (let i = 0; i < z.length; i++) z[i] += (S.noise / 100) * 120 * (rnd() * 2 - 1);
+    }
+    Z = z;
+  }
+
+  function smoothGrid(g, len) {
+    if (len <= 1) return g;
+    const h = Math.floor(len / 2);
+    const t = new Float32Array(NG * NG), o = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        let s = 0, n = 0;
+        for (let k = -h; k <= h; k++) { s += at(g, ix + k, iy); n++; }
+        t[iy * NG + ix] = s / n;
+      }
+    }
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        let s = 0, n = 0;
+        for (let k = -h; k <= h; k++) { s += at(t, ix, iy + k); n++; }
+        o[iy * NG + ix] = s / n;
+      }
+    }
+    return o;
+  }
+
+  const d_dx = (g) => {
+    const o = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        o[iy * NG + ix] = (at(g, ix + 1, iy) - at(g, ix - 1, iy)) / (2 * BIN);
+      }
+    }
+    return o;
+  };
+  const d_dy = (g) => {
+    const o = new Float32Array(NG * NG);
+    for (let iy = 0; iy < NG; iy++) {
+      for (let ix = 0; ix < NG; ix++) {
+        o[iy * NG + ix] = (at(g, ix, iy + 1) - at(g, ix, iy - 1)) / (2 * BIN);
+      }
+    }
+    return o;
+  };
+
+  /* Apparent aberrancy along azimuth phi is the third directional derivative,
+     a cubic form in cos and sin. Its three extrema in azimuth are the three
+     principal aberrancies; there is no eigenvalue shortcut, so they are found
+     by searching, exactly as module 01 searched for dip. */
+  function computeField() {
+    const zs = smoothGrid(Z, S.smooth);
+    const zx = d_dx(zs), zy = d_dy(zs);
+    const zxs = smoothGrid(zx, S.smooth), zys = smoothGrid(zy, S.smooth);
+    const zxx = d_dx(zxs), zxy = d_dy(zxs), zyy = d_dy(zys);
+    const k1 = new Float32Array(NG * NG);
+    for (let i = 0; i < k1.length; i++) {
+      const mid = (zxx[i] + zyy[i]) / 2;
+      const dev = Math.sqrt(Math.pow((zxx[i] - zyy[i]) / 2, 2) + zxy[i] * zxy[i]);
+      k1[i] = mid + dev;                 // signed most-positive curvature
+    }
+    const xx = smoothGrid(zxx, S.smooth), xy = smoothGrid(zxy, S.smooth),
+          yy = smoothGrid(zyy, S.smooth);
+    const zxxx = d_dx(xx), zxxy = d_dy(xx), zxyy = d_dy(xy), zyyy = d_dy(yy);
+
+    const totM = new Float32Array(NG * NG), totA = new Float32Array(NG * NG);
+    const maxM = new Float32Array(NG * NG), intM = new Float32Array(NG * NG);
+    const minM = new Float32Array(NG * NG);
+    const NPHI = 72;
+    for (let i = 0; i < NG * NG; i++) {
+      const A = zxxx[i], B = 3 * zxxy[i], C = 3 * zxyy[i], D = zyyy[i];
+      const val = (ph) => {
+        const c = Math.cos(ph), s = Math.sin(ph);
+        return A * c * c * c + B * c * c * s + C * c * s * s + D * s * s * s;
+      };
+      // find local maxima of |a(phi)| over the full circle
+      const roots = [];
+      const step = Math.PI / NPHI;
+      let prev = Math.abs(val(-step)), cur = Math.abs(val(0));
+      for (let n = 1; n <= NPHI; n++) {
+        const ph = step * n;
+        const next = Math.abs(val(ph));
+        if (cur >= prev && cur >= next) {
+          let lo = ph - 2 * step, hi = ph;
+          for (let it = 0; it < 18; it++) {
+            const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3;
+            if (Math.abs(val(m1)) > Math.abs(val(m2))) hi = m2; else lo = m1;
+          }
+          const best = (lo + hi) / 2, v = val(best);
+          /* Magnitude strictly positive; the azimuth carries the direction.
+             The sign is the whole point of this attribute, so it is worth
+             being explicit about which way round it is here.
+
+             Depth increases downward, so across a monoclinal flexure the
+             third derivative is NEGATIVE in the direction the ground drops.
+             Taking the azimuth of the raw extremum would therefore point at
+             the up-thrown side. The convention adopted here, and the one the
+             module describes throughout, is that the vector points DOWN the
+             flexure, from the up-thrown side toward the down-thrown one, so
+             the sign is reversed on the way in. Change this line and every
+             azimuth statement in the module has to change with it. */
+          roots.push({ m: Math.abs(v), a: v >= 0 ? best + Math.PI : best });
+        }
+        prev = cur; cur = next;
+      }
+      roots.sort((p, q) => q.m - p.m);
+      const keep = [];
+      for (let r = 0; r < roots.length && keep.length < 3; r++) {
+        let dup = false;
+        for (let q = 0; q < keep.length; q++) {
+          let d = Math.abs(roots[r].a - keep[q].a) % Math.PI;
+          if (d > Math.PI / 2) d = Math.PI - d;
+          if (d < 0.30) dup = true;
+        }
+        if (!dup) keep.push(roots[r]);
+      }
+      maxM[i] = keep.length > 0 ? keep[0].m : 0;
+      intM[i] = keep.length > 1 ? keep[1].m : 0;
+      minM[i] = keep.length > 2 ? keep[2].m : 0;
+      // total aberrancy: the vector sum, which is what AASPI displays
+      let sx = 0, sy = 0;
+      keep.forEach((r) => { sx += r.m * Math.cos(r.a); sy += r.m * Math.sin(r.a); });
+      totM[i] = Math.hypot(sx, sy);
+      totA[i] = Math.atan2(sy, sx) / DEG;
+    }
+    FIELD = { k1, totM, totA, maxM, intM, minM, zxx: xx, zxxx, zxxy, zxyy, zyyy, zx: zxs };
+  }
+
+  const apparent = (i, phDeg) => {
+    const ph = phDeg * DEG, c = Math.cos(ph), s = Math.sin(ph);
+    return FIELD.zxxx[i] * c * c * c + 3 * FIELD.zxxy[i] * c * c * s
+         + 3 * FIELD.zxyy[i] * c * s * s + FIELD.zyyy[i] * s * s * s;
+  };
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  const M = { l: 62, r: 16, t: 12, b: 36 };
+  function pw(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    return Math.max(240, Math.floor(par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0)));
+  }
+  function rowWidth(rowId, n) {
+    const row = $(rowId);
+    const total = row ? pw(row.firstElementChild || row) : 800;
+    const w = window.innerWidth <= 700
+      ? Math.max(240, total)
+      : Math.max(180, Math.floor((total - 10 * (n - 1)) / n));
+    if (row) {
+      row.querySelectorAll(':scope > .panel-col').forEach((el) => {
+        el.style.width = w + 'px'; el.style.maxWidth = w + 'px';
+      });
+    }
+    return w;
+  }
+  function colorbar(ctx, R, map, loLabel, hiLabel, midLabel) {
+    const B = { x: R.x, y: R.y + R.h + 40, w: R.w, h: 9 };
+    const n = Math.max(2, Math.round(B.w));
+    for (let i = 0; i < n; i++) {
+      const col = map(i / (n - 1));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(B.x + i * (B.w / n), B.y, B.w / n + 1, B.h);
+    }
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(B.x + 0.5, B.y + 0.5, B.w, B.h);
+    ctx.font = '9.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textBaseline = 'top';
+    // the caption gets its own row whenever the end labels would reach it
+    const wLo = ctx.measureText(loLabel).width, wHi = ctx.measureText(hiLabel).width;
+    const wMid = midLabel ? ctx.measureText(midLabel).width : 0;
+    const roomy = (wLo + wHi + wMid + 76) < B.w;   // real fonts are wider than the metric here
+    ctx.textAlign = 'left'; ctx.fillText(loLabel, B.x, B.y + B.h + 3);
+    ctx.textAlign = 'right'; ctx.fillText(hiLabel, B.x + B.w, B.y + B.h + 3);
+    if (midLabel) {
+      ctx.textAlign = 'center';
+      ctx.fillText(midLabel, B.x + B.w / 2, B.y + B.h + (roomy ? 3 : 16));
+    }
+    ctx.restore();
+  }
+  function mapPanel(canvasId, w, h, get, map, bar) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const availW = w - M.l - M.r, availH = h - M.t - M.b - (bar ? 52 : 0);
+    const side = Math.max(40, Math.min(availW, availH));
+    const R = { x: M.l + (availW - side) / 2, y: M.t, w: side, h: side };
+    const off = document.createElement('canvas');
+    off.width = NG; off.height = NG;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(NG, NG);
+    for (let r = 0; r < NG; r++) {
+      const iy = NG - 1 - r;
+      for (let c = 0; c < NG; c++) {
+        const col = map(get(c, iy));
+        const k = (r * NG + c) * 4;
+        img.data[k] = col[0]; img.data[k + 1] = col[1];
+        img.data[k + 2] = col[2]; img.data[k + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, (NG - 1) * BIN / 1000, 'east (km)', (v) => v.toFixed(1), { ticks: 4 });
+    SEIS.axisLeft(ctx, R, 0, (NG - 1) * BIN / 1000, 'north (km)', (v) => v.toFixed(1),
+      { flip: true, ticks: 4 });
+    if (bar) bar(ctx, R);
+    return R;
+  }
+  /* Shallow warm, deep cool, the way a structure map is normally colored. */
+  function depthColor(u) {
+    const t = clamp(u, 0, 1);
+    const stops = [
+      [0.00, [178, 24, 43]], [0.18, [226, 106, 60]], [0.36, [246, 190, 100]],
+      [0.52, [235, 235, 170]], [0.68, [120, 190, 140]], [0.84, [60, 125, 185]],
+      [1.00, [72, 40, 120]],
+    ];
+    for (let i = 1; i < stops.length; i++) {
+      if (t <= stops[i][0]) {
+        const a = stops[i - 1], b = stops[i], f = (t - a[0]) / (b[0] - a[0]);
+        return [Math.round(a[1][0] + f * (b[1][0] - a[1][0])),
+                Math.round(a[1][1] + f * (b[1][1] - a[1][1])),
+                Math.round(a[1][2] + f * (b[1][2] - a[1][2]))];
+      }
+    }
+    return stops[stops.length - 1][1];
+  }
+
+  const rangeOf = (arr) => {
+    let m = 1e-14;
+    for (let iy = EDGE; iy < NG - EDGE; iy++) {
+      for (let ix = EDGE; ix < NG - EDGE; ix++) m = Math.max(m, Math.abs(arr[iy * NG + ix]));
+    }
+    return m;
+  };
+  const ASC = 1e6;
+
+  /* a full 360 degree cyclic scale, because an azimuth is a direction */
+  function azColor(deg) {
+    const u = ((deg % 360) + 360) % 360 / 360;
+    const c = ATTR.MAPS.azimuth ? ATTR.MAPS.azimuth(u) : ATTR.MAPS.dip(2 * u - 1);
+    return c;
+  }
+
+  function drawHeader() {
+    const el = $('cSec');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el), h = clamp(Math.round(w * 0.42), 180, 250);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: 30 });
+    const f = new Float32Array(SN * ST);
+    for (let ix = 0; ix < SN; ix++) {
+      const t0 = 72 + (Z[S.py * NG + ix] * 2 / SVEL) * 1000 / (SDT * 1000);
+      f.set(SEIS.traceFromSpikes([
+        { t: (t0 - 24) * SDT, r: 0.06 }, { t: t0 * SDT, r: 0.1 },
+        { t: (t0 + 28) * SDT, r: -0.07 },
+      ], 0, SDT, ST, wav), ix * ST);
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.drawVarDensity(ctx, f, SN, ST, R, { cmap: SEIS.COLORMAPS.gray, clip: pk * 0.8 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    const px = R.x + (S.px / (SN - 1)) * R.w;
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(px, R.y); ctx.lineTo(px, R.y + R.h); ctx.stroke();
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (ST - 1) * SDT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 3 });
+    SEIS.axisBottom(ctx, R, 0, (SN - 1) * BIN / 1000, 'east (km)', (v) => v.toFixed(1), { ticks: 5 });
+  }
+
+  /* ------------------------------- step 1 ------------------------------ */
+
+  /* The model in map view. Two faults crossing is the premise of step 4, and
+     leaving it until then means the reader has to take it on trust for four
+     steps. */
+  function drawStep1Maps() {
+    const w = rowWidth('row1map', 2), h = clamp(Math.round(w * 0.94), 240, 330) + 52;
+    let zl = Infinity, zh = -Infinity;
+    for (let i = 0; i < Z.length; i++) { zl = Math.min(zl, Z[i]); zh = Math.max(zh, Z[i]); }
+    const DATUM = 500;
+    const R = mapPanel('c1map', w, h,
+      (ix, iy) => (Z[iy * NG + ix] - zl) / Math.max(zh - zl, 1e-6),
+      (u) => depthColor(u),
+      (ctx2, R2) => colorbar(ctx2, R2, (u) => depthColor(u),
+        'shallow  \u2212' + (DATUM + zl).toFixed(0) + ' m',
+        '\u2212' + (DATUM + zh).toFixed(0) + ' m  deep', 'depth'));
+    // the two fault traces, and the line the profile is cut along
+    const ctx = $('c1map').getContext('2d');
+    const X = (ix) => R.x + ((ix + 0.5) / NG) * R.w;
+    const Y = (iy) => R.y + R.h - ((iy + 0.5) / NG) * R.h;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = 'rgba(22,25,28,.85)'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(X(40 + 0.28 * (0 - 55)), Y(0));
+    ctx.lineTo(X(40 + 0.28 * (NG - 55)), Y(NG));
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(X(66 - (0.78 / 0.62) * (0 - 52)), Y(0));
+    ctx.lineTo(X(66 - (0.78 / 0.62) * (NG - 52)), Y(NG));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(R.x, Y(S.py)); ctx.lineTo(R.x + R.w, Y(S.py)); ctx.stroke();
+    ctx.restore();
+    SEIS.tag(ctx, clamp(X(38) - 22, R.x + 2, R.x + R.w - 56), R.y + 16, 'fault A', INK);
+    SEIS.tag(ctx, clamp(X(78) - 22, R.x + 2, R.x + R.w - 56), R.y + 34, 'fault B', INK);
+    SEIS.tag(ctx, R.x + 6, Y(S.py) - 12, 'the seismic line', TEAL);
+
+    const ml = rangeOf(FIELD.totM);
+    mapPanel('c1ab', w, h, (ix, iy) => FIELD.totM[iy * NG + ix] / ml,
+      (u) => ATTR.MAPS.scan(clamp(u, 0, 1)),
+      (ctx2, R2) => colorbar(ctx2, R2, (u) => ATTR.MAPS.scan(u),
+        '0  no flexure', 'strong  ' + (ml * ASC).toFixed(1), 'total aberrancy'));
+  }
+
+  function drawStep1() {
+    const w = pw($('c1')), h = clamp(Math.round(w * 0.66), 420, 560);
+    const ctx = SEIS.fitCanvas($('c1'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const gap = 13, ph = (h - M.t - M.b - 3 * gap) / 4;
+    const iy = S.py;
+    const zs = [], ds = [], ks = [], as = [];
+    for (let ix = 0; ix < NG; ix++) {
+      const i = iy * NG + ix;
+      zs.push(Z[i]);
+      ds.push(Math.atan(FIELD.zx[i]) / DEG);
+      ks.push(FIELD.zxx[i] * 1000);
+      as.push(apparent(i, 0) * ASC);
+    }
+    const sets = [
+      { arr: zs, col: INK,  t: '1 \u00b7 structure \u2014 depth (m)' },
+      { arr: ds, col: TEAL, t: '2 \u00b7 dip \u2014 first derivative (degrees)' },
+      { arr: ks, col: SLATE, t: '3 \u00b7 curvature \u2014 second derivative (1/km)' },
+      { arr: as, col: CRIM, t: '4 \u00b7 aberrancy \u2014 third derivative' },
+    ];
+    sets.forEach((set, n) => {
+      const R = { x: M.l, y: M.t + n * (ph + gap), w: w - M.l - M.r, h: ph };
+      let lo = Infinity, hi = -Infinity;
+      for (let ix = EDGE; ix < NG - EDGE; ix++) {
+        lo = Math.min(lo, set.arr[ix]); hi = Math.max(hi, set.arr[ix]);
+      }
+      const pad = Math.max((hi - lo) * 0.16, 1e-6); lo -= pad; hi += pad;
+      const X = (ix) => R.x + (ix / (NG - 1)) * R.w;
+      const Y = (v) => R.y + R.h - ((v - lo) / (hi - lo)) * R.h;
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      if (lo < 0 && hi > 0) {
+        SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.28)', [4, 4], 1);
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+      const fx = 40 + 0.28 * (iy - 55);
+      SEIS.dashedLine(ctx, X(fx), R.y, X(fx), R.y + R.h, 'rgba(132,22,23,.45)', [4, 4], 1.3);
+      ctx.strokeStyle = set.col; ctx.lineWidth = 2.3;
+      ctx.beginPath();
+      set.arr.forEach((v, ix) => {
+        if (ix < EDGE || ix > NG - EDGE) return;
+        const x = X(ix), y = Y(v);
+        ix === EDGE ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      });
+      ctx.stroke(); ctx.restore();
+      SEIS.frame(ctx, R);
+      SEIS.axisLeft(ctx, R, lo, hi, null, (v) => v.toFixed(n === 0 ? 0 : 2), { flip: true, ticks: 3 });
+      SEIS.tag(ctx, R.x + 8, R.y + 10, set.t, set.col);
+      if (n === 3) {
+        SEIS.axisBottom(ctx, R, 0, (NG - 1) * BIN / 1000, 'east (km)', (v) => v.toFixed(1), { ticks: 5 });
+      }
+    });
+
+    const fxi = Math.round(40 + 0.28 * (iy - 55));
+    /* Panels 2, 3 and 4 are all derivatives of the same profile, so the
+       second derivative is signed and the fault's curvature pair straddles it
+       naturally. The window is kept clear of the regional fold crest. */
+    const SPAN1 = Math.min(12, Math.max(5, 2 * Math.max(1, S.width) + S.smooth));
+    const near = (arr, sign) => {
+      let best = sign > 0 ? -Infinity : Infinity, bi = fxi;
+      for (let ix = Math.max(EDGE, fxi - SPAN1); ix <= Math.min(NG - EDGE, fxi + SPAN1); ix++) {
+        if (sign > 0 ? arr[ix] > best : arr[ix] < best) { best = arr[ix]; bi = ix; }
+      }
+      return { v: best, i: bi };
+    };
+    const dp = near(ds, Math.sign(ds[fxi]) || 1);
+    const kp = near(ks, 1), kn = near(ks, -1);
+    const ap = near(as.map(Math.abs), 1);
+    $('s1a').textContent = Math.abs(dp.v).toFixed(2) + '\u00b0 at trace ' + dp.i;
+    $('s1b').textContent = 'traces ' + Math.min(kp.i, kn.i) + ' and ' + Math.max(kp.i, kn.i);
+    $('s1c').textContent = 'trace ' + ap.i + '   (fault is at ' + fxi + ')';
+    $('s1d').textContent = 'Dip and aberrancy both peak on the flexure; curvature peaks either side of it. '
+      + 'Odd derivatives sit on the feature, even ones straddle it.';
+  }
+
+  /* ------------------------------- step 2 ------------------------------ */
+
+  /* Why there are three. The order of the derivative is the order of the
+     expression in azimuth, and the order sets how many times the curve can
+     turn: dip once, curvature twice, aberrancy three times. */
+  function drawCmp() {
+    const el = $('c2cmp');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el), h = clamp(Math.round(w * 0.26), 190, 250);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+    const cw = (w - 4 * 20) / 3;
+    const rows = [
+      { t: 'dip \u00b7 1st derivative', s: 'one peak',
+        f: (d) => Math.cos((d - 35) * DEG), col: TEAL, ext: [35] },
+      { t: 'curvature \u00b7 2nd', s: 'two, always 90\u00b0 apart',
+        f: (d) => Math.cos(2 * (d - 20) * DEG), col: SLATE, ext: [20, 110] },
+      { t: 'aberrancy \u00b7 3rd', s: 'up to three, uneven',
+        f: (d) => 0.62 * Math.cos(3 * (d - 18) * DEG) + 0.42 * Math.cos((d - 60) * DEG),
+        col: CRIM, ext: null },
+    ];
+    rows.forEach((r, i) => {
+      const R = { x: 20 + i * (cw + 20), y: 42, w: cw, h: h - 92 };
+      const X = (d) => R.x + (d / 180) * R.w;
+      const Y = (v) => R.y + R.h / 2 - v * R.h * 0.40;
+      ctx.save();
+      ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h);
+      SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.25)', [4, 3], 1);
+      ctx.strokeStyle = r.col; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let d = 0; d <= 180; d += 1) {
+        const y = Y(r.f(d)); d === 0 ? ctx.moveTo(X(d), y) : ctx.lineTo(X(d), y);
+      }
+      ctx.stroke();
+      // mark every turning point of |value|, which is what a root is
+      let count = 0;
+      for (let d = 1; d < 180; d++) {
+        const a = Math.abs(r.f(d - 1)), b = Math.abs(r.f(d)), c = Math.abs(r.f(d + 1));
+        if (b >= a && b >= c && b > 0.08) {
+          ctx.fillStyle = r.col;
+          ctx.beginPath(); ctx.arc(X(d), Y(r.f(d)), 4.5, 0, 6.2832); ctx.fill();
+          count++;
+        }
+      }
+      ctx.restore();
+      SEIS.frame(ctx, R);
+      SEIS.tag(ctx, R.x, R.y - 24, r.t, r.col);
+      ctx.save();
+      ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(count + ' \u00b7 ' + r.s, R.x, R.y + R.h + 8);
+      ctx.restore();
+    });
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('apparent value against azimuth, 0\u00b0 to 180\u00b0', 20, h - 6);
+    ctx.restore();
+  }
+
+  function drawStep2() {
+    drawCmp();
+    const w = pw($('c2')), h = 300;
+    const ctx = SEIS.fitCanvas($('c2'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 62, y: 16, w: w - 78, h: h - 16 - 46 };
+    const i = S.py * NG + S.px;
+    let lim = 1e-14;
+    for (let d = 0; d < 180; d += 1) lim = Math.max(lim, Math.abs(apparent(i, d) * ASC));
+    lim *= 1.15;
+    const X = (d) => R.x + (d / 180) * R.w;
+    const Y = (v) => R.y + R.h - ((v + lim) / (2 * lim)) * R.h;
+    SEIS.axisLeft(ctx, R, -lim, lim, 'apparent aberrancy', (v) => v.toFixed(1),
+      { flip: true, grid: true, ticks: 5 });
+    SEIS.dashedLine(ctx, R.x, Y(0), R.x + R.w, Y(0), 'rgba(22,25,28,.35)', [4, 4], 1);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 2.3; ctx.beginPath();
+    for (let d = 0; d <= 180; d += 1) {
+      const y = Y(apparent(i, d) * ASC);
+      d === 0 ? ctx.moveTo(X(d), y) : ctx.lineTo(X(d), y);
+    }
+    ctx.stroke();
+    // mark the extrema the search found
+    // |apparent aberrancy| repeats every 180 degrees, so search a half circle
+    const roots = [];
+    for (let d = 1; d < 180; d++) {
+      const a = Math.abs(apparent(i, d - 1)), b = Math.abs(apparent(i, d)),
+            c = Math.abs(apparent(i, d + 1));
+      if (b >= a && b >= c) roots.push({ d, m: b });
+    }
+    roots.sort((p, q) => q.m - p.m);
+    const keep = [];
+    roots.forEach((r) => {
+      if (keep.length >= 3) return;
+      if (!keep.some((q) => Math.min(Math.abs(q.d - r.d), 180 - Math.abs(q.d - r.d)) < 18)) keep.push(r);
+    });
+    keep.sort((p, q) => p.d - q.d);
+    keep.forEach((r, n) => {
+      ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(X(r.d), R.y); ctx.lineTo(X(r.d), R.y + R.h); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(X(r.d), Y(apparent(i, r.d) * ASC), 5, 0, 6.2832); ctx.fill();
+      SEIS.tag(ctx, clamp(X(r.d) - 14, R.x, R.x + R.w - 34), R.y + 8 + n * 18,
+        'root ' + (n + 1), CRIM);
+    });
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, 180, 'azimuth (degrees)', (v) => v.toFixed(0), { ticks: 7 });
+
+    $('s2a').textContent = keep.map((r) => (r.m * ASC).toFixed(2)).join('  ,  ') || '\u2014';
+    $('s2b').textContent = keep.map((r) => r.d + '\u00b0').join('  ,  ') || '\u2014';
+    if (keep.length === 3) {
+      const g1 = keep[1].d - keep[0].d, g2 = keep[2].d - keep[1].d;
+      $('s2c').textContent = g1 + '\u00b0 and ' + g2 + '\u00b0 \u2014 not equal';
+    } else {
+      $('s2c').textContent = keep.length + ' distinct root(s) here';
+    }
+    $('s2d').textContent = 'Curvature always gives exactly two extrema, exactly 90\u00b0 apart, and '
+      + 'eigenvalues hand them to you. Aberrancy gives up to three, at spacing that depends on the '
+      + 'structure \u2014 ' + keep.length + ' here \u2014 so they have to be searched for rather than '
+      + 'solved for.';
+  }
+
+  /* The idea in one picture: an aberrancy is a vector, there are three of them
+     at every point, and the one you display is their sum. */
+  /* Three panels, left to right: what the azimuth means, where the three roots
+     come from, and what is actually displayed. The middle panel is the point —
+     the roots are not three arbitrary arrows, they are the three extrema of the
+     azimuth sweep from step 2. */
+  function drawVecCartoon() {
+    const el = $('cVec');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = pw(el), h = clamp(Math.round(w * 0.34), 240, 300);
+    const ctx = SEIS.fitCanvas(el, w, h);
+    ctx.clearRect(0, 0, w, h);
+    const pw3 = (w - 4 * 22) / 3;
+    const top = 46, bodyH = h - 96;
+    const roots = [[24, 52], [96, 44], [158, 26]];   // azimuth in degrees, magnitude
+
+    /* ---- 1. a flexure in section, and which way the azimuth points ---- */
+    const L = { x: 22, y: top, w: pw3, h: bodyH };
+    const yOf = (x) => {
+      const u = (x - L.x) / L.w;
+      return L.y + L.h * (0.24 + 0.52 / (1 + Math.exp(-(u - 0.5) * 11)));
+    };
+    ctx.save();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let x = L.x; x <= L.x + L.w; x += 2) {
+      const y = yOf(x); x === L.x ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    const mx = L.x + L.w / 2, my = yOf(mx);
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(mx, my, 5, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + 40, my); ctx.stroke();
+    ctx.fillStyle = CRIM;
+    ctx.beginPath();
+    ctx.moveTo(mx + 48, my); ctx.lineTo(mx + 37, my - 5.5); ctx.lineTo(mx + 37, my + 5.5);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    SEIS.tag(ctx, L.x, top - 26, '1 \u00b7 a flexure in section', INK);
+    SEIS.tag(ctx, L.x, L.y + L.h + 14, 'the azimuth points downthrown', CRIM);
+
+    /* ---- 2. the azimuth sweep, with its three extrema ---- */
+    const M2 = { x: 22 * 2 + pw3, y: top, w: pw3, h: bodyH };
+    const val = (deg) => {
+      let v = 0;
+      roots.forEach((r) => {
+        let d = (deg - r[0]) % 180; if (d > 90) d -= 180; if (d < -90) d += 180;
+        v += r[1] * Math.exp(-(d * d) / 900);
+      });
+      return v;
+    };
+    let vmax = 1e-6;
+    for (let d = 0; d < 180; d++) vmax = Math.max(vmax, val(d));
+    const AX = (d) => M2.x + (d / 180) * M2.w;
+    const AY = (v) => M2.y + M2.h * 0.86 - (v / vmax) * M2.h * 0.72;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M2.x, AY(0)); ctx.lineTo(M2.x + M2.w, AY(0)); ctx.stroke();
+    ctx.strokeStyle = TEAL; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    for (let d = 0; d <= 180; d += 2) {
+      const y = AY(val(d)); d === 0 ? ctx.moveTo(AX(d), y) : ctx.lineTo(AX(d), y);
+    }
+    ctx.stroke();
+    roots.forEach((r, i) => {
+      ctx.strokeStyle = 'rgba(22,25,28,.35)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(AX(r[0]), AY(0)); ctx.lineTo(AX(r[0]), AY(val(r[0]))); ctx.stroke();
+      ctx.fillStyle = TEAL;
+      ctx.beginPath(); ctx.arc(AX(r[0]), AY(val(r[0])), 4.5, 0, 6.2832); ctx.fill();
+      ctx.font = '600 10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(String(i + 1), AX(r[0]), AY(val(r[0])) - 8);
+    });
+    ctx.restore();
+    SEIS.tag(ctx, M2.x, top - 26, '2 \u00b7 sweep the azimuth', INK);
+    SEIS.tag(ctx, M2.x, M2.y + M2.h + 14, 'three peaks = three roots', TEAL);
+
+    /* ---- 3. those three as vectors, and their sum ---- */
+    const M3 = { x: 22 * 3 + pw3 * 2, y: top, w: pw3, h: bodyH };
+    const cx = M3.x + M3.w / 2, cy = M3.y + M3.h * 0.52;
+    const sc = Math.min(M3.w, M3.h) * 0.40 / 52;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(22,25,28,.15)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 52 * sc, 0, 6.2832); ctx.stroke();
+    let sx = 0, sy = 0;
+    roots.forEach((r, i) => {
+      const a = r[0] * DEG, dx = Math.cos(a) * r[1] * sc, dy = -Math.sin(a) * r[1] * sc;
+      sx += dx; sy += dy;
+      ctx.strokeStyle = TEAL; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+      ctx.font = '600 10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = TEAL; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), cx + dx * 1.16, cy + dy * 1.16);
+    });
+    const sl = Math.hypot(sx, sy) || 1;
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + sx, cy + sy); ctx.stroke();
+    ctx.fillStyle = CRIM;
+    const ux = sx / sl, uy = sy / sl;
+    ctx.beginPath();
+    ctx.moveTo(cx + sx + ux * 9, cy + sy + uy * 9);
+    ctx.lineTo(cx + sx - uy * 5.5, cy + sy + ux * 5.5);
+    ctx.lineTo(cx + sx + uy * 5.5, cy + sy - ux * 5.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 6.2832); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    SEIS.tag(ctx, M3.x, top - 26, '3 \u00b7 add them up', INK);
+    SEIS.tag(ctx, M3.x, M3.y + M3.h + 14, 'crimson = total aberrancy', CRIM);
+  }
+
+
+  /* ------------------------------- step 3 ------------------------------ */
+
+  function drawStep3() {
+    const w = rowWidth('row3', 2), h = clamp(Math.round(w * 0.94), 250, 340) + 52;
+    const ml = rangeOf(FIELD.totM);
+    mapPanel('c3m', w, h, (ix, iy) => FIELD.totM[iy * NG + ix] / ml,
+      (u) => ATTR.MAPS.scan(clamp(u, 0, 1)),
+      (ctx, R) => colorbar(ctx, R, (u) => ATTR.MAPS.scan(u),
+        '0  flat', (ml * ASC).toFixed(1) + '  strong', 'total aberrancy magnitude'));
+    mapPanel('c3a', w, h, (ix, iy) => {
+      const i = iy * NG + ix;
+      return { a: FIELD.totA[i], m: clamp(FIELD.totM[i] / (ml * 0.3), 0, 1) };
+    }, (v) => {
+      const c = azColor(v.a);
+      return [Math.round(255 - (255 - c[0]) * v.m),
+              Math.round(255 - (255 - c[1]) * v.m),
+              Math.round(255 - (255 - c[2]) * v.m)];
+    }, (ctx, R) => colorbar(ctx, R, (u) => azColor(u * 360 - 180),
+      '\u2212180\u00b0', '+180\u00b0', 'azimuth \u00b7 full circle'));
+
+    const i = S.py * NG + S.px;
+    $('s3a').textContent = (FIELD.totM[i] * ASC).toFixed(2);
+    $('s3b').textContent = FIELD.totA[i].toFixed(0) + '\u00b0';
+    $('s3c').textContent = '0 to ' + (ml * ASC).toFixed(1) + ', never negative';
+    $('s3d').textContent = 'The azimuth points across the flexure toward the downthrown side, so one fault '
+      + 'carries one color along its length. A strike map wraps at 180\u00b0 and cannot tell the two sides '
+      + 'apart.';
+  }
+
+  /* ------------------------------- step 4 ------------------------------ */
+
+  function drawStep4() {
+    const w = rowWidth('row4', 3), h = clamp(Math.round(w * 0.94), 230, 320) + 52;
+    const lim = Math.max(rangeOf(FIELD.maxM), rangeOf(FIELD.totM));
+    const panel = (id, arr, label) => mapPanel(id, w, h, (ix, iy) => arr[iy * NG + ix] / lim,
+      (u) => ATTR.MAPS.scan(clamp(u, 0, 1)),
+      (ctx, R) => colorbar(ctx, R, (u) => ATTR.MAPS.scan(u), '0', (lim * ASC).toFixed(1), label));
+    panel('c4max', FIELD.maxM, 'maximum');
+    panel('c4int', FIELD.intM, 'intermediate');
+    panel('c4tot', FIELD.totM, 'total (vector sum)');
+
+    // how continuous is the weaker fault on each map?
+    const along = (arr) => {
+      const vals = [];
+      for (let iy = EDGE + 4; iy < NG - EDGE - 4; iy += 2) {
+        const ix = Math.round(66 - (0.78 / 0.62) * (iy - 52));
+        if (ix > EDGE && ix < NG - EDGE) vals.push(arr[iy * NG + ix]);
+      }
+      return vals;
+    };
+    const contin = (vals) => {
+      if (!vals.length) return 0;
+      const peak = Math.max.apply(null, vals);
+      if (peak <= 0) return 0;
+      let ok = 0;
+      vals.forEach((v) => { if (v > peak * 0.35) ok++; });
+      return 100 * ok / vals.length;
+    };
+    const cMax = contin(along(FIELD.maxM)), cTot = contin(along(FIELD.totM));
+    $('s4a').textContent = cMax.toFixed(0) + '% of its length is bright';
+    $('s4b').textContent = cTot.toFixed(0) + '% of its length is bright';
+    $('s4c').textContent = cTot >= cMax
+      ? 'the total map keeps it ' + (cTot - cMax).toFixed(0) + ' points more continuous'
+      : 'similar on both here \u2014 raise the crossing fault to see the ranking swap';
+    $('s4d').textContent = 'Any attribute that sorts components by magnitude will break a feature wherever '
+      + 'the ranking changes, and the break is an artifact of the sorting rather than the geology.';
+  }
+
+  /* ------------------------------- step 5 ------------------------------ */
+
+  let LADDER = [];
+  let LADDER_KEY = '';
+
+  /* The ladder has to isolate one fault. Measured on the full model, the
+     strongest curvature along fault A's trace is contributed by the crossing
+     fault and the fold, so it never moves as A's throw changes and the curve
+     comes out flat — an artifact of the measurement, not of curvature.
+
+     So the crossing fault and the fold are set aside here and the main throw
+     is swept. That means the throw sliders and the fold slider cannot move
+     this chart, which the panel text says out loud. What does move it is
+     flexure width, noise and operator length, and those three are the cache
+     key: rebuilding costs eleven full field computations, so it is worth not
+     doing when the reader is only dragging a throw. */
+  function ladderKey() {
+    return [S.width, S.noise, S.smooth].join('|');
+  }
+
+  /* Coherence on the same ladder, so the chart carries the claim the module
+     actually makes. Curvature and aberrancy are both linear in the throw, so
+     on clean data their two curves are forced to be the same straight line
+     and nothing can be read off them. Coherence is the one that behaves
+     differently: below the wavelet's resolution it returns to its no-fault
+     value and stops responding at all. */
+  const LADWAV = SEIS.makeWavelet({ type: 'ricker', f: 30 });
+  function ladderCoherence() {
+    const J = 5, K = 21, half = (J - 1) / 2, kHalf = (K - 1) / 2;
+    const g = new Float32Array(J * K);
+    let worst = 1;
+    for (let iy = EDGE + 8; iy < NG - EDGE - 8; iy += 6) {
+      const ixF = Math.round(40 + 0.28 * (iy - 55));
+      const tr = [];
+      for (let j = 0; j < J; j++) {
+        const ix = clamp(ixF - half + j, 0, NG - 1);
+        const t0 = 72 + (Z[iy * NG + ix] * 2 / SVEL) * 1000 / (SDT * 1000);
+        tr.push(SEIS.traceFromSpikes([
+          { t: (t0 - 24) * SDT, r: 0.06 }, { t: t0 * SDT, r: 0.1 },
+          { t: (t0 + 28) * SDT, r: -0.07 },
+        ], 0, SDT, ST, LADWAV));
+      }
+      const tC = Math.round(72 + (Z[iy * NG + ixF] * 2 / SVEL) * 1000 / (SDT * 1000));
+      for (let j = 0; j < J; j++) {
+        for (let k = 0; k < K; k++) {
+          g[j * K + k] = tr[j][clamp(tC - kHalf + k, 0, ST - 1)];
+        }
+      }
+      worst = Math.min(worst, ATTR.semblance(g, J, K));
+    }
+    return worst;
+  }
+
+  function buildLadder(force) {
+    const key = ladderKey();
+    if (!force && key === LADDER_KEY && LADDER.length) return;
+    const keep = { t: S.throw, t2: S.throw2, f: S.fold };
+    S.throw2 = 0; S.fold = 0;
+    LADDER = [];
+    /* Unevenly spaced on purpose. Everything interesting happens below about
+       15 m, where the fault drops under the wavelet's resolution and
+       coherence stops responding, so the rungs are packed there and thinned
+       out at the top where all three curves are just large. */
+    const RUNGS = [0, 2, 4, 6, 9, 12, 16, 21, 30, 42, 60];
+    for (let n = 0; n < RUNGS.length; n++) {
+      const t = RUNGS[n];
+      S.throw = t; buildSurface(); computeField();
+      let k = 0, a = 0;
+      for (let iy = EDGE + 6; iy < NG - EDGE - 6; iy += 3) {
+        const ix = Math.round(40 + 0.28 * (iy - 55));
+        for (let d = -2; d <= 2; d++) {
+          const j = iy * NG + clamp(ix + d, EDGE, NG - EDGE - 1);
+          k = Math.max(k, Math.abs(FIELD.k1[j]) * 1000);
+          a = Math.max(a, FIELD.totM[j] * ASC);
+        }
+      }
+      LADDER.push({ t, k, a, c: ladderCoherence() });
+    }
+    /* Coherence is plotted as its departure from a flat, unfaulted reflector,
+       so that all three curves read the same way: zero means the attribute is
+       not responding to the fault, one means it responds as strongly as it
+       does at 60 m. */
+    const c0 = LADDER[0].c;
+    LADDER.forEach((d) => { d.cd = Math.max(0, c0 - d.c); });
+    LADDER_KEY = key;
+    S.throw = keep.t; S.throw2 = keep.t2; S.fold = keep.f;
+    buildSurface(); computeField();
+  }
+
+  function drawStep5() {
+    /* Built here rather than at startup: eleven field computations is most of
+       the module's load time, and a reader who never opens step 5 should not
+       pay for it. buildLadder caches on width, noise and operator length, so
+       this is a no-op on every call after the first. */
+    buildLadder();
+    const w = pw($('c5')), h = 300;
+    const ctx = SEIS.fitCanvas($('c5'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 62, y: 16, w: w - 78, h: h - 16 - 46 };
+    let kMax = 1e-9, aMax = 1e-9, cMax = 1e-9;
+    LADDER.forEach((d) => {
+      kMax = Math.max(kMax, d.k); aMax = Math.max(aMax, d.a); cMax = Math.max(cMax, d.cd);
+    });
+    const X = (t) => R.x + (t / 60) * R.w;
+    const Y = (u) => R.y + R.h - u * R.h;
+    SEIS.axisLeft(ctx, R, 0, 1, 'response to the fault, as a share of its 60 m value', (v) => v.toFixed(1),
+      { flip: true, grid: true, ticks: 5 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+    const line = (key, mx, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.beginPath();
+      LADDER.forEach((d, n) => {
+        const x = X(d.t), y = Y(d[key] / mx); n ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = col;
+      LADDER.forEach((d) => { ctx.beginPath(); ctx.arc(X(d.t), Y(d[key] / mx), 2.8, 0, 6.2832); ctx.fill(); });
+    };
+    line('cd', cMax, TEAL);
+    line('k', kMax, SLATE);
+    line('a', aMax, CRIM);
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(X(S.throw), R.y); ctx.lineTo(X(S.throw), R.y + R.h); ctx.stroke();
+    ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 0, 60, 'fault throw (m)', (v) => v.toFixed(0), { ticks: 7 });
+    SEIS.tag(ctx, R.x + 10, R.y + 10, 'aberrancy', CRIM);
+    SEIS.tag(ctx, R.x + 10, R.y + 28, 'curvature', SLATE);
+    SEIS.tag(ctx, R.x + 10, R.y + 46, 'coherence', TEAL);
+
+    const now = LADDER.reduce((p, d) => (Math.abs(d.t - S.throw) < Math.abs(p.t - S.throw) ? d : p),
+      LADDER[0]);
+    const big = LADDER[LADDER.length - 1];
+    $('s5a').textContent = S.throw + ' m';
+    $('s5b').textContent = now.k.toFixed(3) + ' km\u207b\u00b9';
+    $('s5c').textContent = now.a.toFixed(2);
+    $('s5d').textContent = big.a > 0 ? (100 * now.a / big.a).toFixed(0) + '%' : '\u2014';
+    const kShare = big.k > 0 ? (100 * now.k / big.k).toFixed(0) : '\u2014';
+    const cShare = big.cd > 0 ? (100 * now.cd / big.cd).toFixed(0) : '\u2014';
+    $('s5e').textContent = 'At this throw curvature is at ' + kShare + '% of its full-throw value, '
+      + 'aberrancy at ' + (big.a > 0 ? (100 * now.a / big.a).toFixed(0) : '\u2014')
+      + '%, and coherence at ' + cShare + '%. The two derivatives track each other almost exactly, '
+      + 'because both are linear in the throw. Coherence is the one that behaves differently: watch it '
+      + 'fall away to nothing well before they do.';
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  function syncLabels() {
+    $('throwV').textContent = S.throw === 0 ? 'none' : S.throw + ' m';
+    $('throw2V').textContent = S.throw2 === 0 ? 'none' : S.throw2 + ' m';
+    $('widthV').textContent = S.width + (S.width === 1 ? ' trace' : ' traces');
+    $('foldV').textContent = S.fold === 0 ? 'flat' : S.fold + ' m';
+    $('noiseV').textContent = S.noise === 0 ? 'none' : S.noise + '%';
+    $('smoothV').textContent = S.smooth + ' traces';
+    ['throw', 'throw2', 'width', 'fold', 'noise', 'smooth'].forEach((k) => {
+      const el = $(k);
+      if (el && parseFloat(el.value) !== S[k]) el.value = S[k];
+    });
+  }
+
+  function drawAll() {
+    syncLabels();
+    if (!$('pw').hidden || !$('pe').hidden || !$('pk').hidden || !$('pm').hidden) return;
+    drawHeader();
+    if (visible('p1')) { drawStep1Maps(); drawStep1(); }
+    if (visible('p2')) drawStep2();
+    if (visible('p3')) { drawVecCartoon(); drawStep3(); }
+    if (visible('p4')) drawStep4();
+    if (visible('p5')) drawStep5();
+  }
+
+  const PANES = ['p1', 'p2', 'p3', 'p4', 'p5', 'pw', 'pe', 'pk', 'pm'];
+  const STEPNAMES = {
+    p1: 'The sequence', p2: 'Three roots', p3: 'Vectors',
+    p4: 'Total aberrancy', p5: 'What for', pw: 'Why it matters',
+    pe: 'Exercises', pk: 'Key points', pm: 'Method',
+  };
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 5 ? 'step ' + (i + 1) + ' of 5' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = (id === 'pw' || id === 'pe' || id === 'pk' || id === 'pm');
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let heavy = null;
+  document.addEventListener('input', (ev) => {
+    const key = ev.target && ev.target.dataset && ev.target.dataset.key;
+    if (!key) return;
+    S[key] = parseFloat(ev.target.value);
+    buildSurface(); computeField(); drawAll(); saveState();
+    clearTimeout(heavy);
+    heavy = setTimeout(() => {
+      if (visible('p5')) drawStep5();
+    }, 180);
+  });
+
+  function attachProbe(canvasId) {
+    const c = $(canvasId);
+    if (!c) return;
+    let down = false;
+    const go = (ev) => {
+      const r = c.getBoundingClientRect();
+      const R = { x: M.l, y: M.t, w: r.width - M.l - M.r, h: r.height - M.t - M.b };
+      S.px = clamp(Math.round(((ev.clientX - r.left - R.x) / R.w) * NG), EDGE, NG - 1 - EDGE);
+      drawAll(); saveState();
+    };
+    c.addEventListener('pointerdown', (e) => {
+      down = true; if (c.setPointerCapture) c.setPointerCapture(e.pointerId);
+      e.preventDefault(); go(e);
+    });
+    c.addEventListener('pointermove', (e) => { if (down) go(e); });
+    c.addEventListener('pointerup', () => { down = false; });
+    c.addEventListener('pointercancel', () => { down = false; });
+  }
+  ['cSec', 'c1map', 'c1ab', 'c3m', 'c3a', 'c4max', 'c4int', 'c4tot']
+    .forEach((q) => attachProbe(q));
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  buildSurface();
+  computeField();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

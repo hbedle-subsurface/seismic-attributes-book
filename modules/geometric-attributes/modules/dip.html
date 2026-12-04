@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dip — the foundation | How Geometric Attributes Actually Work</title>
+<meta name="description" content="An introduction to seismic dip in 2D: what dip is, why other geometric attributes depend on it, and how a dip scan estimates it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="#tabs" data-tab="pw">Why it matters</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 01 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Dip: the direction everything else is measured along</h1>
+    <p class="sub">Rock layers are almost never flat. Beds tilt, fold, thin and break, and reflectors
+      follow them. Any measurement made along a reflector therefore has to begin by establishing which way
+      that reflector runs. This module covers it in three steps: what dip is, how you would estimate it by
+      hand, and how the standard algorithm estimates it.</p>
+  </div>
+
+  <!-- ============================== STEP ONE ============================== -->
+  <div class="labhead">
+    <div class="labgrid">
+      <div>
+        <p class="cap">The seismic <span>&mdash; and the line you are fitting to it</span></p>
+        <canvas id="cMain" aria-label="Twenty-five seismic traces with a tiltable line drawn across them"></canvas>
+      </div>
+      <div>
+        <p class="cap">The search settings <span>&mdash; results update as you drag</span></p>
+        <div class="controls" id="winControls">
+      <div class="ctl-col">
+        <h2>Where it looks</h2>
+        <div class="ctl">
+          <label for="thMax">Search range <span class="val" id="thMaxV">± 8 ms/trace</span></label>
+          <input type="range" id="thMax" min="1" max="10" step="0.5" value="8">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">The largest tilt allowed in either
+          direction. Dips steeper than this cannot be found, and nothing in the output records that the
+          limit was reached.</p>
+        <div class="ctl">
+          <label for="dStep">Step size <span class="val" id="dStepV">1.00 ms/trace</span></label>
+          <input type="range" id="dStep" min="0.25" max="4" step="0.25" value="1">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">The spacing between successive tilts. Larger
+          steps mean fewer trials and a faster run, at the cost of precision.</p>
+        <label class="check"><input type="checkbox" id="refine" checked> Fine-tune the winner</label>
+        <p class="hint-line" style="margin:-4px 0 0">Fits a parabola through the winning tilt and its
+          two neighbors, so the estimate can fall between the values actually tested.</p>
+      </div>
+
+      <div class="ctl-col">
+        <h2>How much data it judges on</h2>
+        <div class="ctl">
+          <label for="half">Traces used <span class="val" id="halfV">9 traces</span></label>
+          <input type="range" id="half" min="1" max="10" step="1" value="4">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">The number of traces compared at once. Three
+          gives very little evidence to work from; twenty-one spans 250 m either side of the point being
+          described.</p>
+        <div class="ctl">
+          <label for="kHalf">Window height <span class="val" id="kHalfV">± 60 ms</span></label>
+          <input type="range" id="kHalf" min="5" max="50" step="1" value="30">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">The length of trace compared. A common guideline
+          is about one period of the wavelet, roughly ±17 ms at 30 Hz. At ±100 ms the window spans three separate
+          reflectors.</p>
+      </div>
+
+      <div class="ctl-col">
+        <h2>The data, and the display</h2>
+        <label class="check"><input type="checkbox" id="fault"> Put a fault five traces away</label>
+        <p class="hint-line" style="margin:-4px 0 12px">No effect while the window stays narrow. Beyond
+          nine traces the window reaches across the fault.</p>
+        <label class="check"><input type="checkbox" id="split"> Make the bed dip change with depth</label>
+        <p class="hint-line" style="margin:-4px 0 12px">Beds below about 290 ms dip in the opposite
+          direction. This affects the estimate only once the window is tall enough to include them.</p>
+        <div class="ctl">
+          <label for="noise">Noise <span class="val" id="noiseV">none</span></label>
+          <input type="range" id="noise" min="0" max="60" step="2" value="0">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 12px">Field traces are never identical. Increasing this
+          lowers both the score and the accuracy of the estimate.</p>
+        <div class="ctl">
+          <label>Show the traces as</label>
+          <div class="seg" role="group" aria-label="Display style">
+            <button type="button" id="dWig" aria-pressed="true">Wiggle</button>
+            <button type="button" id="dCol" aria-pressed="false">Color</button>
+          </div>
+        </div>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset everything</button>
+      </div>
+    </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tabhint">Work through the three steps in order, <b>then try the exercises</b>.
+    Method and references are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · What dip is</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · Find it yourself</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · Let the computer do it</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>What dip is</h3>
+      <span class="hint">Nine traces, one reflector</span>
+    </div>
+
+        <p class="lede">
+      Each wiggle is one seismic trace. Traces are plotted side by side, and time increases downward. These
+      nine contain a single reflector, with a small amount of random noise added. Move the slider to change
+      how steeply the reflector crosses them.</p>
+
+    <canvas id="c1" aria-label="Nine seismic traces with a single dipping reflector"></canvas>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="d1">Dip <span class="val" id="d1V">3.0 ms per trace</span></label>
+      <input type="range" id="d1" min="-8" max="8" step="0.5" value="3">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 12px">The time difference between one trace and
+      the next. Negative values mean the reflector arrives earlier as you move right, so it climbs rather
+      than falls. Zero gives a flat reflector, which is uncommon in real data.</p>
+
+    <div class="stats">
+      <div class="stat key"><span>Dip</span><b id="s1a">—</b></div>
+      <div class="stat"><span>Total shift across all nine traces</span><b id="s1b">—</b></div>
+      <div class="stat"><span>The same dip as an angle in the ground</span><b id="s1c">—</b></div>
+      <div class="stat wide"><span>Read it out loud</span><b id="s1d">—</b></div>
+    </div>
+    <div class="legend">
+      <span>Converting the time shift into an angle requires a trace spacing and a velocity, here 25 m and
+        3000 m/s. The seismic data itself contains only the time shift.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>Find the dip yourself</h3>
+      <span class="hint">Tilt the line until it lies along the bed</span>
+    </div>
+
+        <p class="lede">
+      Twenty-five traces, and this time the dip is not shown. The crimson line is your estimate of the bed
+      orientation. Adjust its tilt until it follows a reflector instead of cutting across one. This is the
+      same judgement an interpreter makes by eye on a section.</p>
+
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="guess">Tilt of your line <span class="val" id="guessV">0.00 ms per trace</span></label>
+      <input type="range" id="guess" min="-8" max="8" step="0.25" value="0">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 16px">The dashed box outlines the data being
+      scored. It tilts with the line, so the window follows the bedding rather than the time axis.</p>
+
+    <p class="sublabel"><b>1</b> How well the traces match along your line
+      <span class="note">1.0 would mean every trace is identical</span></p>
+    <canvas id="c2c" aria-label="Match score for the current tilt"></canvas>
+
+    <p class="sublabel" style="margin-top:16px"><b>2</b> The same traces, redrawn along your line
+      <span class="note">what the score is measuring</span></p>
+    <canvas id="c2b" aria-label="The traces from inside the window, laid side by side along the guessed dip"></canvas>
+    <p class="hint-line" style="margin:8px 0 14px">Each trace is sampled along the tilted
+      line and the results are plotted side by side. At the correct tilt they coincide. At the wrong tilt
+      they are offset from one another.</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn small" id="newBtn" type="button">New hidden dip</button>
+      <button class="btn ghost small" id="tellBtn" type="button">Tell me the answer</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Your tilt</span><b id="s2a">—</b></div>
+      <div class="stat key"><span>Match score</span><b id="s2b">—</b></div>
+      <div class="stat"><span>How close you are</span><b id="s2c">—</b></div>
+      <div class="stat wide"><span>The real answer</span><b id="s2d">—</b></div>
+    </div>
+    <div class="legend">
+      <span>The highest score you can reach is rarely 1.0, and on field data it is much lower. Traces differ
+        for reasons unrelated to dip, including noise, bed thinning and lateral changes in lithology. The aim
+        is the best available match, not a perfect one.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>Let the computer do it</h3>
+      <span class="hint">Same data, same job, every tilt tried in turn</span>
+    </div>
+
+        <p class="lede">
+      The algorithm cannot judge by eye whether the line follows a bed, but it can do the rest of what you
+      just did: sample the traces along a tilted line, measure how well they agree, and record the result. It
+      repeats this for every tilt in a range and keeps the highest-scoring one. The estimate it returns is
+      the tilt that best aligns the traces, which is what correcting for bed dip amounts to in practice.</p>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn small" id="runBtn" type="button">Run the search</button>
+      <div style="flex:1 1 240px;min-width:200px">
+        <label for="cand" style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px">
+          Currently trying <span class="val" id="candV">—</span></label>
+        <input type="range" id="cand" min="0" max="16" step="1" value="0" style="width:100%">
+      </div>
+      <button class="btn ghost small" id="winBtn" type="button" style="margin-top:0">Show the winner</button>
+    </div>
+
+
+    <p class="sublabel" style="margin-top:16px"><b>1</b> The score for every tilt it has tried
+      <span class="note">the tallest bar wins</span></p>
+    <canvas id="c3b" aria-label="Match score plotted against every candidate tilt"></canvas>
+
+    <div class="stats" style="margin:16px 0 20px">
+      <div class="stat key"><span>The computer's answer</span><b id="s3a">—</b></div>
+      <div class="stat"><span>Score at the winner</span><b id="s3b">—</b></div>
+      <div class="stat"><span>The real answer</span><b id="s3c">—</b></div>
+      <div class="stat"><span>How far off it is</span><b id="s3d">—</b></div>
+      <div class="stat"><span>Tilts tried</span><b id="s3e">—</b></div>
+      <div class="stat wide"><span>Verdict</span><b id="s3f">—</b></div>
+    </div>
+
+    </section>
+
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why dip is computed first</h3>
+      <span class="hint">Everything downstream is measured relative to it</span>
+    </div>
+    <p class="lede">Geometric attributes are measured <b>along</b> the reflector, not horizontally across
+      the display. That requires knowing the reflector orientation before you can compute anything else, and
+      because bedding is rarely flat, the orientation differs from sample to sample. So the dip field is rarely the
+      endpoint of an interpretation — it is mainly the coordinate system every other attribute in this
+      course is expressed in, though dip magnitude and azimuth maps are also read directly, as the end of
+      this page describes.</p>
+    <p class="lede">An error in the dip field is not reported by anything downstream. A coherence volume computed on a
+      bad dip field still looks like a coherence volume. It is simply imaging the wrong thing, and it will
+      keep doing so all the way to the interpretation.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What depends on it</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Coherence</b> compares neighboring traces along the bed. Compared horizontally instead, a
+        perfectly continuous dipping reflector reads as a discontinuity, and the output images bedding
+        rather than faults. Module 03 measures exactly how bad that gets.</li>
+      <li><b>Curvature</b> is the derivative of the dip field, so its quality is limited by the dip
+        estimate's — and differentiating amplifies whatever error is there.</li>
+      <li><b>Aberrancy</b> takes a further derivative again, so the same error is amplified once more. It requires the cleanest dip volume of anything here.</li>
+      <li><b>Structure-oriented filtering</b> smooths along bedding. Given the wrong orientation it smooths <em>across</em> reflectors instead, removing the discontinuities the filtering was meant to preserve, and the result still looks clean.</li>
+      <li><b>Horizon auto-tracking</b> follows the local dip from seed point to seed point, so a poor dip
+        field sends the tracker across a fault or onto the wrong loop.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      And on its own</h2>
+    <p class="lede">Dip azimuth and dip magnitude do get displayed in their own right. A dip magnitude map
+      highlights fault planes and steep flanks; a dip azimuth map shows structural grain and picks out
+      lineaments that are hard to see on amplitude, which is why the two are often co-rendered. But the main
+      reason to spend real effort here is the one above: every attribute is built on the dip field, and an error in it propagates into all of them with nothing in the output to record that it happened.</p>
+    <div class="legend prose">
+      <span>This is also why modules 01 to 03 come before any of the discontinuity or curvature attributes.
+        That is the order in which the computation happens.</span>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+<div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Search too narrow a range.</b> Press "tell me the answer" so the target is visible, then
+          reduce the search range until the real dip falls outside it.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The estimate stops at the edge of the range and stays there. The bars are still
+            rising when the search runs out of tilts to try. No warning is produced, and the value returned
+            looks no different from a correct one. This is the most common cause of a bad dip
+            volume.</span></details></li>
+        <li><b>Coarsen the step size.</b> Set the step size to 2 ms/trace, then switch "fine-tune the
+          winner" off and on several times.
+          <details class="reveal"><summary>Hint</summary><span class="ans">With it off, the estimate can only take one of the nine values tested, so it
+            moves in jumps and averages roughly four times further from the correct answer. With it on, the
+            parabola fit recovers most of that precision at almost no computational cost, which is what
+            allows production software to search coarsely. At a 4 ms step the fit begins to fail: a parabola
+            needs the peak to be sampled, and five tilts across the range do not sample it.</span></details></li>
+        <li><b>Widen the window across a fault.</b> Switch the fault on and change nothing else; at nine
+          traces the window still clears it. Now increase "traces used" to 21.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The score roughly halves the moment the tilted box reaches across the break,
+            and the winning tilt becomes a compromise between two beds that are not the same bed. The break
+            itself is one trace wide, but the estimate is degraded as far either side of it as the window
+            reaches — ten traces at this setting, four at the default nine. Coherence computed on a dip
+            field smeared this way produces broad, indistinct faults. Production software addresses this by testing several
+            windows offset around the sample and keeping the most confident, rather than always centering the
+            window.</span></details></li>
+        <li><b>Make the window too tall.</b> Switch on "bed dip changes with depth", then walk the window
+          height from ±30 ms up to ±100 ms, watching the box extend into the lower beds.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The score falls steadily once the window starts reaching the lower beds,
+            from near 0.98 at ±30 ms to around two thirds of that by ±100. Watch what the estimate does
+            while that happens: almost nothing. It holds within a twentieth of a millisecond of the correct
+            answer the whole way. The upper beds still outweigh the lower ones inside the window, so the
+            second dip domain enters as disagreement rather than as a competing answer. Switch the depth
+            change off and repeat: the same window heights now cost nothing at all. The data did not become
+            harder to work with; the window was set to treat a larger interval as one unit, and the fall in score is the record of that. Window height sets the interval over which the geology is assumed constant, which is why it is normally quoted as a fraction of a wavelength.</span></details></li>
+        <li><b>Reduce the number of traces and compare the score with the error.</b> Set noise to about
+          30%, then lower "traces used" from 9 to 3, reading both figures as you go.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The score <em>rises</em> by roughly a quarter while the estimate becomes about
+            two and a half times worse: the error grows from a few tenths of a millisecond per trace to
+            most of a millisecond. Three traces have less scope to disagree, so they match more
+            easily and establish much less. <b>A high score is therefore not evidence of a good
+            estimate</b>, and a confidence volume has to be interpreted alongside the window size that
+            produced it.</span></details></li>
+        <li><b>Increase the noise until the estimate fails.</b> Raise noise in stages to 20%, 40% and 60%,
+          pressing "new hidden dip" several times at each level.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The estimate degrades gradually: barely affected at 20%, a few tenths of a
+            millisecond out at 40%. Past 50% the bars lose their single clear peak and the winner sometimes
+            settles on the wrong one. The <em>score</em> falls well before the estimate does, from near 1 at
+            no noise to well under two thirds by 60%. That difference is the reason attribute software writes a confidence volume alongside
+            the dip: it registers the problem while the dip values still look plausible.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+<div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>Dip is the normal condition of a reflector,</b> not a special case reserved for structured
+          areas.</li>
+        <li><b>Dip is a time shift per trace.</b> Converting it to an angle requires a trace spacing and a
+          velocity, both supplied by the interpreter rather than measured.</li>
+        <li><b>The estimate is obtained by trial, not by measurement.</b> Every permitted tilt is tested,
+          scored on how well the traces align along it, and the best is kept.</li>
+        <li><b>A low score is a warning, but a high score is not a guarantee.</b> Fewer traces and shorter
+          windows both raise the score while worsening the estimate, because less evidence is available to
+          contradict it.</li>
+        <li><b>The window must be small enough for the geology inside it to be uniform.</b> Too wide and it
+          crosses a fault; too tall and it reaches beds dipping the other way.</li>
+        <li><b>Later attributes inherit the result.</b> Coherence is steered by it, curvature is computed
+          from it, aberrancy differentiates it again. Check the dip field before attributing a problem to
+          the attribute.</li>
+      </ul>
+      </div>
+  </section>
+
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+  <details class="notes" id="notes" open>
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>Twenty-five traces sampled every 2 ms, formed by convolving a set of reflection coefficients with a
+      30 Hz Ricker wavelet and shifting each trace according to the dip. The hidden dip is drawn from a
+      seeded random number, so "new hidden dip" produces a different case each time while a shared link
+      reproduces the same one. The optional fault is a step in arrival time applied to every trace
+      from trace 18 rightward, five traces from the analysis point at trace 13. The optional depth change reverses the dip of every bed below about
+      290 ms.</p>
+    <p>The score is <b>semblance</b>: the energy of the average trace divided by the average of the
+      energies of the individual traces, over the analysis window. Written out for N traces, that is the
+      energy of the summed traces divided by N times the summed energy of the individual traces. It is 1
+      when every trace in the window is identical and falls toward 1/N when they are unrelated. Marfurt et
+      al. (1998) introduced it as a coherence measure, and it is also the quantity the dip search
+      maximizes. Coherence and dip estimation are the same
+      calculation used to answer two different questions.</p>
+    <p>The search is the discrete dip scan of Marfurt et al. (1998), offered today as one of the two
+      algorithms in AASPI program <span class="k">dip3d</span>. Candidate tilts are spaced evenly across the
+      range, each trace is read along the tilted line with linear interpolation between samples, and the
+      winner is refined by fitting a parabola through it and its two neighbors.</p>
+    <p>Several simplifications, each treated in a later module. This is 2D, so there is a single dip
+      component rather than the inline and crossline pair, and no dip azimuth. The search range is quoted in
+      milliseconds per trace, whereas production software asks for it in degrees and requires a conversion
+      velocity. Semblance is computed on the plain trace rather than the analytic trace, meaning the trace together
+      with its Hilbert transform, which module 04 introduces. Dip is estimated at
+      a single point rather than at every sample in a volume. There is no Kuwahara search — testing several windows offset around the sample and keeping the most
+      internally consistent one — which is what keeps a production dip estimate from smearing across a
+      fault.</p>
+    <ul>
+      <li>Marfurt, K. J., R. L. Kirlin, S. L. Farmer, and M. S. Bahorich, 1998, 3-D seismic attributes using
+        a semblance-based coherency algorithm: <em>Geophysics</em>, 63, 1150–1165.</li>
+      <li>Marfurt, K. J., 2006, Robust estimates of 3D reflector dip and azimuth: <em>Geophysics</em>, 71,
+        P29–P40.</li>
+      <li>Chopra, S., and K. J. Marfurt, 2007, <em>Seismic Attributes for Prospect Identification and
+        Reservoir Characterization</em>: SEG.</li>
+      <li>AASPI program documentation for <span class="k">dip3d</span>, University of Oklahoma —
+        <a href="https://www.ou.edu/mcee/labs/aaspi">ou.edu/mcee/labs/aaspi</a>.</li>
+    </ul>
+  </details>
+
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3><a href="dip3d.html">02 · Inline and crossline dip</a></h3>
+    <p>A line of traces becomes a patch of traces in a survey, and one dip component becomes two: the time
+      shift per trace along the inline, and the time shift per line along the crossline. Dip magnitude and
+      dip azimuth are derived from that pair.</p>
+    <a class="btn" href="dip3d.html">Open module 02 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="../index.html">← All modules</a>
+    <a class="btn" href="dip3d.html">Next: inline and crossline dip →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* The commonest way this page breaks is a path problem: the module sits in
+     modules/ and reaches up to ../assets/. If a library did not load, every
+     canvas stays blank and nothing says why, so say why. */
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const missing = [];
+    if (typeof SEIS === 'undefined') missing.push('assets/seismic.js');
+    if (typeof ATTR === 'undefined') missing.push('assets/attributes.js');
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load ' + missing.join(' and ') +
+      '. It expects them one directory up, at ../assets/, and file names are ' +
+      'case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+
+  /* =====================================================================
+     THE MODEL
+
+     Everything the student touches is in milliseconds per trace, because
+     that is a quantity they can read off the time axis and check. The
+     conversion to samples per trace, which is what the algorithm works in,
+     happens in one place and nowhere else.
+     ===================================================================== */
+
+  const DT = 0.002;                     // 2 ms
+  const DXM = 25, VEL = 3000;           // trace spacing and conversion velocity
+
+  const N1X = 9, N1T = 160, C1X = 4;    // step 1: nine traces
+  const NX = 25, NT = 220;              // steps 2 and 3
+  const CX = 12, CT = 110;              // the point being analyzed: trace 13, 220 ms
+  const FAULT_IX = 17;                  // traces from here rightward are downthrown
+  const THROW = 11;                     // samples, about 22 ms
+  const SPLIT_T = 145;                  // beds below here can dip the other way
+
+  const msToP = (ms) => (ms / 1000) / DT;
+  const pToMs = (p) => p * DT * 1000;
+  const msToDeg = (ms) => ATTR.dipToDegrees(msToP(ms), DT, DXM, VEL);
+
+  const DEF = {
+    d1: 3,                              // step 1 dip, ms/trace
+    guess: 0, seed: 5,                   // step 2
+    thMax: 8, dStep: 1,                 // search range and step, ms/trace
+    half: 4, kHalf: 30,                 // traces either side, samples either side
+    noise: 0, fault: false, split: false,
+    refine: true, disp: 'wiggle', tab: 'p1',
+  };
+  let S = SEIS.readState(DEF);
+
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  // The hidden dip comes from the seed, so a shared link reproduces the puzzle
+  function hiddenMs() {
+    const r = SEIS.mulberry32(S.seed | 0);
+    r(); r();
+    const v = Math.round((r() * 10 - 5) * 4) / 4;     // -5 .. +5, quarter ms
+    return Math.abs(v) < 0.75 ? v + 2 : v;            // never nearly flat
+  }
+  let TRUE_MS = hiddenMs();
+
+  /* Whether the answer has been given away. Deliberately not part of S: it
+     describes where the student has got to, not how the page is configured,
+     and putting it in the link means a reload starts with the answer up. */
+  let TOLD = false;
+
+  /* ------------------------------ the traces --------------------------- */
+
+  const WAVELET = SEIS.makeWavelet({ type: 'ricker', f: 30 });
+
+  function addNoise(f, pct, seed, nx, nt) {
+    if (!pct) return f;
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    const nz = SEIS.bandLimitedNoise(nx, nt, DT, WAVELET, seed, 1);
+    const amp = (pct / 100) * pk;
+    for (let i = 0; i < f.length; i++) f[i] += amp * nz[i];
+    return f;
+  }
+
+  function peakOf(f) {
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    return pk;
+  }
+
+  // step 1: nine traces, one reflector, a little noise so it looks real
+  function buildStep1() {
+    const f = new Float32Array(N1X * N1T);
+    const p = msToP(S.d1);
+    for (let ix = 0; ix < N1X; ix++) {
+      const sh = p * (ix - C1X);
+      f.set(SEIS.traceFromSpikes([{ t: (80 + sh) * DT, r: 0.1 }], 0, DT, N1T, WAVELET), ix * N1T);
+    }
+    addNoise(f, 9, 31, N1X, N1T);
+    return { f, pk: peakOf(f) };
+  }
+
+  /* Steps 2 and 3. Beds every 36 samples, with two optional complications:
+     a fault to the right of the analysis point, and a reversal of dip below
+     SPLIT_T. Both are harmless until the analysis window grows enough to
+     reach them, which is exactly the lesson. */
+  function buildMain() {
+    const beds = [-22, 20, 50, 80, 110, 150, 190, 230];
+    const amps = [0.08, 0.09, -0.08, 0.095, -0.075, 0.09, -0.085, 0.075];
+    const f = new Float32Array(NX * NT);
+    for (let ix = 0; ix < NX; ix++) {
+      const spikes = [];
+      for (let b = 0; b < beds.length; b++) {
+        const t0 = beds[b];
+        const dip = (S.split && t0 > SPLIT_T) ? -TRUE_MS : TRUE_MS;
+        let sh = msToP(dip) * (ix - CX);
+        if (S.fault && ix >= FAULT_IX) sh += THROW;
+        spikes.push({ t: (t0 + sh) * DT, r: amps[b] });
+      }
+      f.set(SEIS.traceFromSpikes(spikes, 0, DT, NT, WAVELET), ix * NT);
+    }
+    addNoise(f, S.noise, 9 + (S.seed | 0), NX, NT);
+    return { f, pk: peakOf(f) };
+  }
+
+  let F1 = buildStep1();
+  let F2 = buildMain();
+
+  /* --------------------------- search settings ------------------------- */
+
+  const halfTraces = () => clamp(Math.round(S.half), 1, 10);
+  const nCand = () => clamp(2 * Math.round(S.thMax / S.dStep) + 1, 3, 121);
+  const candMs = (i) => -S.thMax + (2 * S.thMax * i) / (nCand() - 1);
+
+  let CAND = 0, SCAN = null, BESTI = 0;
+
+  function runScan() {
+    SCAN = ATTR.dipScan(F2.f, NX, NT, CX, CT,
+      { half: halfTraces(), kHalf: S.kHalf, pMax: msToP(S.thMax), nP: nCand() });
+    let b = 0;
+    for (let i = 1; i < SCAN.curve.length; i++) if (SCAN.curve[i] > SCAN.curve[b]) b = i;
+    BESTI = b;
+  }
+
+  const answerMs = () => (S.refine ? pToMs(SCAN.p) : candMs(BESTI));
+
+  function gatherAt(ms) {
+    const hf = halfTraces();
+    const J = 2 * hf + 1, K = 2 * S.kHalf + 1;
+    const buf = new Float64Array(J * K);
+    ATTR.gatherAlongDip(F2.f, NX, NT, CX, CT, msToP(ms), hf, S.kHalf, buf);
+    return { buf, J, K };
+  }
+  const scoreFor = (ms) => {
+    const g = gatherAt(ms);
+    return ATTR.semblance(g.buf, g.J, g.K);
+  };
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670';
+  const M = { l: 50, r: 14, t: 10, b: 34 };
+  const EXC = 0.45;      // wiggle excursion, in trace spacings. Under 0.5 so a
+                         // full-amplitude peak cannot reach its neighbor.
+
+  /* clientWidth includes padding, and a tab pane has plenty of it, so sizing a
+     canvas to it pushes the panel past the right-hand edge. Measure the
+     content box instead. */
+  function panelWidth(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    const inner = par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(240, Math.floor(inner));
+  }
+
+  /* One panel of traces, wiggle or color, trace numbers along the bottom
+     and milliseconds up the side. */
+  function tracePanel(canvasId, field, nx, nt, peak, w, h, extras) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, field, nx, nt, R,
+        { cmap: SEIS.COLORMAPS.gray, clip: peak * 0.9 });
+    } else {
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      SEIS.drawWiggle(ctx, field, nx, nt, R,
+        { clip: peak, excursion: EXC, lineWidth: 1 });
+    }
+
+    const X = (ix) => R.x + ((ix + 0.5) / nx) * R.w;
+    const Y = (it) => R.y + (it / (nt - 1)) * R.h;
+    if (extras) extras(ctx, R, X, Y);
+
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (nt - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 5 });
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const every = nx > 15 ? 4 : 1;
+    for (let ix = 0; ix < nx; ix++) {
+      if (ix % every === 0 || ix === nx - 1) ctx.fillText(String(ix + 1), X(ix), R.y + R.h + 6);
+    }
+    ctx.fillText('trace', R.x + R.w / 2, R.y + R.h + 20);
+    ctx.restore();
+    return R;
+  }
+
+  /* -------------------------------- step 1 ----------------------------- */
+
+  function drawStep1() {
+    const w = panelWidth($('c1'));
+    const h = clamp(Math.round(w * 0.34), 260, 340);
+    tracePanel('c1', F1.f, N1X, N1T, F1.pk, w, h, (ctx, R, X, Y) => {
+      const p = msToP(S.d1);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+      ctx.strokeStyle = CRIM; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let ix = 0; ix < N1X; ix++) {
+        const y = Y(80 + p * (ix - C1X));
+        ix === 0 ? ctx.moveTo(X(ix), y) : ctx.lineTo(X(ix), y);
+      }
+      ctx.stroke();
+      ctx.fillStyle = CRIM;
+      for (let ix = 0; ix < N1X; ix++) {
+        ctx.beginPath(); ctx.arc(X(ix), Y(80 + p * (ix - C1X)), 3, 0, 6.2832); ctx.fill();
+      }
+      if (Math.abs(S.d1) > 0.01) {
+        const ia = 4, ib = 5;
+        const ya = Y(80 + p * (ia - C1X)), yb = Y(80 + p * (ib - C1X));
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = TEAL; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(X(ia), ya); ctx.lineTo(X(ib), ya); ctx.lineTo(X(ib), yb);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        SEIS.tag(ctx, X(ib) + 8, (ya + yb) / 2, (S.d1 > 0 ? '+' : '') + S.d1.toFixed(1) + ' ms', TEAL);
+        SEIS.tag(ctx, (X(ia) + X(ib)) / 2 - 26, ya - 13, 'one trace', TEAL);
+        return;
+      }
+      ctx.restore();
+      SEIS.tag(ctx, X(4) - 52, Y(80) - 14, 'flat reflector', TEAL);
+    });
+  }
+
+  /* ------------------- the tilted line, steps 2 and 3 ------------------- */
+
+  function drawTilt(ctx, R, X, Y, ms, showTruth) {
+    const p = msToP(ms);
+    const hf = halfTraces();
+    const yAt = (ix) => Y(CT + p * (ix - CX));
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+
+    // the window the score is computed over, tilted with the line
+    ctx.fillStyle = 'rgba(132,22,23,.07)';
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    const kk = S.kHalf;
+    ctx.beginPath();
+    ctx.moveTo(X(CX - hf - 0.4), Y(CT + p * (-hf - 0.4) - kk));
+    ctx.lineTo(X(CX + hf + 0.4), Y(CT + p * (hf + 0.4) - kk));
+    ctx.lineTo(X(CX + hf + 0.4), Y(CT + p * (hf + 0.4) + kk));
+    ctx.lineTo(X(CX - hf - 0.4), Y(CT + p * (-hf - 0.4) + kk));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // the guess, faint right across the panel and solid inside the window
+    ctx.strokeStyle = 'rgba(132,22,23,.32)'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(X(-0.5), yAt(-0.5)); ctx.lineTo(X(NX - 0.5), yAt(NX - 0.5));
+    ctx.stroke();
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(X(CX - hf), yAt(CX - hf)); ctx.lineTo(X(CX + hf), yAt(CX + hf));
+    ctx.stroke();
+
+    // where the line crosses each trace: the samples that get compared
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = CRIM; ctx.lineWidth = 1.2;
+    for (let j = -hf; j <= hf; j++) {
+      ctx.beginPath(); ctx.arc(X(CX + j), yAt(CX + j), 2.8, 0, 6.2832);
+      ctx.fill(); ctx.stroke();
+    }
+
+    if (showTruth) {
+      // The real bed, which steps down at the fault. Drawing it straight across
+      // would have it floating off the reflectors on the downthrown side.
+      const tp = msToP(TRUE_MS);
+      const ty = (ix) => Y(CT + tp * (ix - CX) + (S.fault && ix >= FAULT_IX - 0.5 ? THROW : 0));
+      ctx.strokeStyle = TEAL; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(X(-0.5), ty(-0.5));
+      ctx.lineTo(X(S.fault ? FAULT_IX - 0.5 : NX - 0.5), ty(S.fault ? FAULT_IX - 0.6 : NX - 0.5));
+      ctx.stroke();
+      if (S.fault) {
+        ctx.beginPath();
+        ctx.moveTo(X(FAULT_IX - 0.5), ty(FAULT_IX));
+        ctx.lineTo(X(NX - 0.5), ty(NX - 0.5));
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+
+    if (showTruth) SEIS.tag(ctx, R.x + 6, R.y + 12, 'the real bed dip', TEAL);
+  }
+
+  /* -------------------------------- step 2 ----------------------------- */
+
+  /* The seismic lives in the header now, so it stays on screen whichever step
+     you are reading. Step 2 draws your line on it; step 3 draws whatever tilt
+     the search is currently trying. */
+  function drawMain() {
+    const el = $('cMain');
+    if (!el || !el.parentElement || !el.parentElement.clientWidth) return;
+    const w = panelWidth(el);
+    const h = clamp(Math.round(w * 0.52), 230, 310);
+    const onStep3 = visible('p3');
+    const ms = onStep3 ? candMs(CAND) : S.guess;
+    tracePanel('cMain', F2.f, NX, NT, F2.pk, w, h, (ctx, R, X, Y) => {
+      drawTilt(ctx, R, X, Y, ms, TOLD);
+      SEIS.tag(ctx, R.x + 7, R.y + 14,
+        onStep3 ? 'the tilt being tried' : 'your line', CRIM);
+    });
+  }
+
+  function drawStep2() {
+    drawMain();
+    drawScore('c2c', scoreFor(S.guess));
+    drawGathered('c2b', S.guess);
+  }
+
+  /* The windowed traces read along the line and laid side by side. This is
+     the thing semblance is actually looking at. */
+  function drawGathered(canvasId, ms) {
+    const g = gatherAt(ms);
+    const w = panelWidth($(canvasId));
+    const h = 170;
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: 8, w: w - M.l - M.r, h: h - 8 - 26 };
+
+    const arr = new Float32Array(g.J * g.K);
+    for (let i = 0; i < arr.length; i++) arr[i] = g.buf[i];
+
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, arr, g.J, g.K, R, { cmap: SEIS.COLORMAPS.gray, clip: F2.pk * 0.9 });
+    } else {
+      SEIS.drawWiggle(ctx, arr, g.J, g.K, R, { clip: F2.pk, excursion: EXC, lineWidth: 1 });
+    }
+    SEIS.dashedLine(ctx, R.x, R.y + R.h / 2, R.x + R.w, R.y + R.h / 2,
+      'rgba(132,22,23,.5)', [4, 3], 1.2);
+    SEIS.frame(ctx, R);
+
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(g.J + ' traces from inside the window, read along the line',
+      R.x + R.w / 2, R.y + R.h + 7);
+    ctx.restore();
+  }
+
+  /* A plain horizontal score bar: one number, no axes to decode. */
+  function drawScore(canvasId, s) {
+    const w = panelWidth($(canvasId)), h = 58;
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 2, y: 6, w: w - 4, h: 24 };
+
+    ctx.save();
+    ctx.fillStyle = '#F1F2EE'; ctx.fillRect(R.x, R.y, R.w, R.h);
+    const fw = clamp(s, 0, 1) * R.w;
+    const n = Math.max(2, Math.round(fw));
+    for (let i = 0; i < n; i++) {
+      const col = ATTR.MAPS.scan((i / n) * clamp(s, 0, 1));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(R.x + i * (fw / n), R.y, fw / n + 1, R.h);
+    }
+    ctx.strokeStyle = 'rgba(22,25,28,.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(R.x + 0.5, R.y + 0.5, R.w, R.h);
+
+    ctx.font = '500 15px "IBM Plex Mono", monospace';
+    ctx.textBaseline = 'middle';
+    if (fw > 66) {
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'right';
+      ctx.fillText(s.toFixed(3), R.x + fw - 9, R.y + R.h / 2 + 0.5);
+    } else {
+      ctx.fillStyle = '#16191C'; ctx.textAlign = 'left';
+      ctx.fillText(s.toFixed(3), R.x + fw + 9, R.y + R.h / 2 + 0.5);
+    }
+
+    ctx.font = '10.5px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText('0 \u2014 no match', R.x, R.y + R.h + 5);
+    ctx.textAlign = 'right'; ctx.fillText('1 \u2014 traces identical', R.x + R.w, R.y + R.h + 5);
+    ctx.restore();
+  }
+
+  /* -------------------------------- step 3 ----------------------------- */
+
+  function drawStep3() { drawMain(); drawCurve(); }
+
+  function drawCurve() {
+    const w = panelWidth($('c3b'));
+    const h = 250;
+    const ctx = SEIS.fitCanvas($('c3b'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 50, y: 14, w: w - 62, h: h - 14 - 44 };
+    if (!SCAN) return;
+
+    const n = SCAN.curve.length;
+    let hi = 0;
+    for (let i = 0; i < n; i++) hi = Math.max(hi, SCAN.curve[i]);
+    const top = clamp(hi * 1.18, 0.1, 1);
+    const X = (ms) => R.x + ((ms + S.thMax) / (2 * S.thMax)) * R.w;
+    const Y = (s) => R.y + R.h - (clamp(s, 0, top) / top) * R.h;
+
+    SEIS.axisLeft(ctx, R, 0, top, 'score', (v) => v.toFixed(2),
+      { flip: true, grid: true, ticks: 4 });
+
+    /* Only the tilts already tried are drawn. Anything ahead of the search
+       is a tick on the axis, not a bar — otherwise the shape of the answer
+       is on screen before the search gets there, which gives the game away. */
+    const bw = clamp((R.w / n) * 0.66, 2, 26);
+    ctx.save();
+    for (let i = 0; i < n; i++) {
+      const x = X(candMs(i));
+      if (i > CAND) {
+        ctx.strokeStyle = 'rgba(22,25,28,.22)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, R.y + R.h); ctx.lineTo(x, R.y + R.h - 4);
+        ctx.stroke();
+        continue;
+      }
+      const y = Y(SCAN.curve[i]);
+      const col = ATTR.MAPS.scan(SCAN.curve[i] / Math.max(top, 1e-6));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(x - bw / 2, y, bw, R.y + R.h - y);
+      ctx.strokeStyle = 'rgba(22,25,28,.35)'; ctx.lineWidth = 1;
+      ctx.strokeRect(x - bw / 2 + 0.5, y + 0.5, bw, R.y + R.h - y);
+    }
+    ctx.restore();
+
+    // where the search has got to
+    ctx.save();
+    ctx.strokeStyle = '#16191C'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(X(candMs(CAND)), R.y); ctx.lineTo(X(candMs(CAND)), R.y + R.h);
+    ctx.stroke(); ctx.restore();
+
+    if (CAND >= BESTI) {
+      const tx = clamp(X(candMs(BESTI)) + 7, R.x, R.x + R.w - 52);
+      SEIS.tag(ctx, tx, Math.max(R.y + 8, Y(SCAN.curve[BESTI]) - 11), 'winner', CRIM);
+    }
+    if (TOLD && Math.abs(TRUE_MS) <= S.thMax) {
+      SEIS.dashedLine(ctx, X(TRUE_MS), R.y, X(TRUE_MS), R.y + R.h, TEAL, [5, 4], 1.8);
+    }
+
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, -S.thMax, S.thMax, 'tilt of the line (ms per trace)',
+      (v) => (Math.abs(v) < 0.05 ? '0' : v.toFixed(1)));
+  }
+
+  /* =====================================================================
+     READOUTS
+     ===================================================================== */
+
+  function updateStats() {
+    const d = S.d1;
+    $('s1a').textContent = (d > 0 ? '+' : '') + d.toFixed(1) + ' ms per trace';
+    $('s1b').textContent = (d > 0 ? '+' : '') + (d * (N1X - 1)).toFixed(1) + ' ms';
+    $('s1c').textContent = msToDeg(d).toFixed(1) + '\u00b0';
+    $('s1d').textContent = Math.abs(d) < 0.01
+      ? 'The reflector is flat.'
+      : 'The reflector arrives ' + Math.abs(d).toFixed(1) + ' ms ' +
+        (d > 0 ? 'later' : 'earlier') + ' on each trace to the right.';
+
+    const sc = scoreFor(S.guess);
+    const off = Math.abs(S.guess - TRUE_MS);
+    $('s2a').textContent = (S.guess > 0 ? '+' : '') + S.guess.toFixed(2) + ' ms/trace';
+    $('s2b').textContent = sc.toFixed(3);
+    $('s2c').textContent = off < 0.13 ? 'you have it' : off < 0.6 ? 'very warm'
+      : off < 1.5 ? 'warm' : off < 3 ? 'cold' : 'freezing';
+    $('s2d').textContent = TOLD
+      ? (TRUE_MS > 0 ? '+' : '') + TRUE_MS.toFixed(2) + ' ms/trace   (' +
+        msToDeg(TRUE_MS).toFixed(1) + '\u00b0)'
+      : 'hidden until you try';
+
+    const a = answerMs(), err = a - TRUE_MS;
+    $('s3a').textContent = (a > 0 ? '+' : '') + a.toFixed(2) + ' ms/trace';
+    $('s3b').textContent = SCAN.sem.toFixed(3);
+    $('s3c').textContent = TOLD
+      ? (TRUE_MS > 0 ? '+' : '') + TRUE_MS.toFixed(2) + ' ms/trace'
+      : 'still hidden';
+    $('s3d').textContent = TOLD
+      ? (Math.abs(err) < 0.005 ? '0.00' : (err > 0 ? '+' : '') + err.toFixed(2)) + ' ms/trace'
+      : '\u2014';
+    $('s3e').textContent = nCand();
+
+    const pinned = Math.abs(candMs(BESTI)) >= 0.999 * S.thMax;
+    const crossesFault = S.fault && CX + halfTraces() >= FAULT_IX;
+    const crossesSplit = S.split && CT + S.kHalf > SPLIT_T;
+    $('s3f').textContent = !TOLD
+      ? 'Run the search to compare it with the correct value'
+      : pinned
+        ? 'Estimate is at the edge of the search range; widen the range'
+        : crossesFault
+          ? 'Window spans the fault; the estimate is a compromise between two blocks'
+          : crossesSplit
+            ? 'Window reaches beds that dip the other way'
+            : SCAN.sem < 0.45
+              ? 'Low score; the traces did not match well'
+              : Math.abs(err) > 0.5
+                ? 'Off by ' + Math.abs(err).toFixed(2) + ' ms/trace'
+                : 'Within ' + Math.abs(err).toFixed(2) + ' ms/trace of the correct value';
+  }
+
+  function syncLabels() {
+    $('d1V').textContent = S.d1.toFixed(1) + ' ms per trace';
+    $('guessV').textContent = (S.guess > 0 ? '+' : '') + S.guess.toFixed(2) + ' ms per trace';
+    $('thMaxV').textContent = '\u00b1 ' + S.thMax + ' ms/trace';
+    $('dStepV').textContent = S.dStep.toFixed(2) + ' ms/trace';
+    $('halfV').textContent = (2 * halfTraces() + 1) + ' traces';
+    $('kHalfV').textContent = '\u00b1 ' + (S.kHalf * DT * 1000).toFixed(0) + ' ms';
+    $('noiseV').textContent = S.noise === 0 ? 'none' : S.noise + '%';
+    $('candV').textContent = (candMs(CAND) > 0 ? '+' : '') + candMs(CAND).toFixed(2) +
+      ' ms/trace' + (CAND === BESTI ? '  \u2190 best so far' : '');
+    $('dWig').setAttribute('aria-pressed', S.disp === 'wiggle');
+    $('dCol').setAttribute('aria-pressed', S.disp === 'color');
+  }
+
+  function pushToInputs() {
+    $('d1').value = S.d1; $('guess').value = S.guess;
+    $('thMax').value = S.thMax; $('dStep').value = S.dStep;
+    $('half').value = S.half; $('kHalf').value = S.kHalf;
+    $('noise').value = S.noise;
+    $('refine').checked = S.refine;
+    $('fault').checked = S.fault; $('split').checked = S.split;
+    $('cand').max = nCand() - 1; $('cand').value = CAND;
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  function drawAll() {
+    if (visible('p1')) drawStep1();
+    if (visible('p2')) drawStep2();
+    if (visible('p3')) drawStep3();
+    syncLabels(); updateStats();
+  }
+
+  function refreshSearch(keepCand) {
+    $('cand').max = nCand() - 1;
+    runScan();
+    if (!keepCand) CAND = BESTI;
+    CAND = clamp(CAND, 0, nCand() - 1);
+    $('cand').value = CAND;
+    drawStep2(); drawStep3(); syncLabels(); updateStats();
+    saveState();
+  }
+
+  function rebuildData() { F2 = buildMain(); refreshSearch(false); }
+
+  let ANIM = null;
+  function stopAnim() {
+    if (!ANIM) return;
+    cancelAnimationFrame(ANIM.raf); ANIM = null;
+    $('runBtn').textContent = 'Run the search';
+  }
+  function runAnim() {
+    stopAnim();
+    const n = nCand();
+    const per = clamp(2600 / n, 45, 240);
+    CAND = 0; $('cand').value = 0;
+    ANIM = { i: -1, t0: performance.now(), raf: 0 };
+    $('runBtn').textContent = 'Stop';
+    const tick = (now) => {
+      if (!ANIM) return;
+      const i = Math.floor((now - ANIM.t0) / per);
+      if (i >= n) {
+        stopAnim();
+        CAND = BESTI; $('cand').value = CAND;
+        TOLD = true;
+        drawStep2(); drawStep3(); syncLabels(); updateStats(); saveState();
+        return;
+      }
+      if (i !== ANIM.i) {
+        ANIM.i = i; CAND = i; $('cand').value = i;
+        drawStep3(); syncLabels(); updateStats();
+      }
+      ANIM.raf = requestAnimationFrame(tick);
+    };
+    ANIM.raf = requestAnimationFrame(tick);
+  }
+
+  /* ------------------------------ handlers ------------------------------ */
+
+  $('d1').addEventListener('input', () => {
+    S.d1 = parseFloat($('d1').value);
+    F1 = buildStep1();
+    drawStep1(); syncLabels(); updateStats(); saveState();
+  });
+
+  $('guess').addEventListener('input', () => {
+    S.guess = parseFloat($('guess').value);
+    drawStep2(); syncLabels(); updateStats(); saveState();
+  });
+
+  $('newBtn').addEventListener('click', () => {
+    stopAnim();
+    S.seed = (S.seed | 0) + 1;
+    TOLD = false; S.guess = 0; $('guess').value = 0;
+    TRUE_MS = hiddenMs();
+    rebuildData();
+  });
+
+  $('tellBtn').addEventListener('click', () => {
+    TOLD = true; drawStep2(); drawStep3(); updateStats(); saveState();
+  });
+
+  const searchSlide = (id, key) => $(id).addEventListener('input', () => {
+    S[key] = parseFloat($(id).value);
+    stopAnim(); refreshSearch(false);
+  });
+  searchSlide('thMax', 'thMax'); searchSlide('dStep', 'dStep');
+  searchSlide('half', 'half'); searchSlide('kHalf', 'kHalf');
+
+  $('noise').addEventListener('input', () => {
+    S.noise = parseFloat($('noise').value); stopAnim(); rebuildData();
+  });
+  $('fault').addEventListener('change', () => {
+    S.fault = $('fault').checked; stopAnim(); rebuildData();
+  });
+  $('split').addEventListener('change', () => {
+    S.split = $('split').checked; stopAnim(); rebuildData();
+  });
+  $('refine').addEventListener('change', () => {
+    S.refine = $('refine').checked; updateStats(); saveState();
+  });
+
+  $('cand').addEventListener('input', () => {
+    stopAnim(); CAND = parseInt($('cand').value, 10);
+    drawStep3(); syncLabels(); updateStats();
+  });
+  $('runBtn').addEventListener('click', () => { ANIM ? stopAnim() : runAnim(); });
+  $('winBtn').addEventListener('click', () => {
+    stopAnim(); CAND = BESTI; $('cand').value = CAND;
+    TOLD = true;
+    drawStep2(); drawStep3(); syncLabels(); updateStats(); saveState();
+  });
+
+  const setDisp = (v) => { S.disp = v; drawAll(); saveState(); };
+  $('dWig').addEventListener('click', () => setDisp('wiggle'));
+  $('dCol').addEventListener('click', () => setDisp('color'));
+
+  $('resetBtn').addEventListener('click', () => {
+    stopAnim();
+    S = Object.assign({}, DEF);
+    TOLD = false;
+    TRUE_MS = hiddenMs();
+    F1 = buildStep1(); F2 = buildMain();
+    runScan(); CAND = BESTI;
+    pushToInputs(); drawAll(); saveState();
+  });
+
+  const PANES = ['p1', 'p2', 'p3', 'pw', 'pe', 'pk', 'pm'];
+  const STEPNAMES = {
+    p1: 'What dip is', p2: 'Find it yourself', p3: 'Let the computer do it',
+    pw: 'Why it matters', pe: 'Exercises', pk: 'Key points', pm: 'Method',
+  };
+
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 3 ? 'step ' + (i + 1) + ' of 3' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = !(id === 'p2' || id === 'p3');
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  runScan();
+  CAND = BESTI;
+  pushToInputs();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>

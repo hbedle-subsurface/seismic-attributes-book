@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dip steering | How Geometric Attributes Actually Work</title>
+<meta name="description" content="Why geometric attributes are computed in windows that follow the reflector: what a horizontal window measures on dipping data, when it fails, and what a wrong dip estimate costs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="../index.html"><span class="dot"></span>How geometric attributes <b>actually</b> work</a>
+    <nav>
+      <a href="../index.html">All modules</a>
+      <a href="dip3d.html">Module 02</a>
+      <a href="#tabs" data-tab="pm">Method &amp; references</a>
+    </nav>
+  </header>
+
+  <div class="mod-head">
+    <p class="eyebrow">Module 03 &nbsp;·&nbsp; Geometric attributes</p>
+    <h1>Dip steering: why the window has to follow the bed</h1>
+    <p class="sub">Modules <a href="dip.html">01</a> and <a href="dip3d.html">02</a> produced a reflector
+      orientation at every sample. Every attribute that compares neighboring traces has to decide where to look on each of them, and the
+      difference between looking along the bed and looking straight across the screen decides what the
+      attribute ends up imaging.</p>
+  </div>
+
+  <div class="labhead">
+    <p class="cap">The wavelet and the window <span>&mdash; these apply to every step</span></p>
+    <div class="controls" id="winControls">
+<div class="ctl-col">
+        <h2>The wavelet</h2>
+        <div class="ctl">
+          <label for="freq">Peak frequency <span class="val" id="freqV">30 Hz</span></label>
+          <input type="range" id="freq" min="10" max="60" step="1" value="30">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">A higher frequency means a shorter period, so less time
+          shift is needed before the traces stop matching.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>The window</h2>
+        <div class="ctl">
+          <label for="half">Traces used <span class="val" id="halfV">5 traces</span></label>
+          <input type="range" id="half" min="1" max="5" step="1" value="2">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 14px">A wider aperture accumulates more time shift from
+          end to end, so it fails at a gentler dip.</p>
+        <div class="ctl">
+          <label for="kHalf">Window height <span class="val" id="kHalfV">± 20 ms</span></label>
+          <input type="range" id="kHalf" min="3" max="25" step="1" value="10">
+        </div>
+        <p class="hint-line" style="margin:-8px 0 0">Height matters much less here. The problem is lateral
+          misalignment, and a taller window does not fix it.</p>
+      </div>
+      <div class="ctl-col">
+        <h2>Display</h2>
+        <div class="ctl">
+          <label>Show traces as</label>
+          <div class="seg" role="group" aria-label="Display style">
+            <button type="button" id="dWig" aria-pressed="true">Wiggle</button>
+            <button type="button" id="dCol" aria-pressed="false">Color</button>
+          </div>
+        </div>
+        <button class="btn ghost small" id="resetBtn" type="button">Reset everything</button>
+      </div>
+          </div>
+  </div>
+
+  <p class="tabhint">Work through the four steps in order, <b>then try the exercises</b>.
+    Method and references are there when you want them.</p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Module steps">
+    <button role="tab" data-tab="p1" aria-selected="false">1 · Two windows</button>
+    <button role="tab" data-tab="p2" aria-selected="false">2 · When it fails</button>
+    <button role="tab" data-tab="p3" aria-selected="false">3 · A whole section</button>
+    <button role="tab" data-tab="p4" aria-selected="false">4 · A wrong dip</button>
+    <button role="tab" data-tab="pw" aria-selected="false">Why it matters</button>
+    <span class="gap"></span>
+    <button role="tab" data-tab="pe" aria-selected="false">Exercises</button>
+    <button role="tab" data-tab="pk" aria-selected="false">Key points</button>
+    <button role="tab" data-tab="pm" aria-selected="false">Method</button>
+  </nav>
+
+  <section class="tabpane" id="p1" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">1</span>Two windows on the same sample</h3>
+      <span class="hint">One continuous reflector, two ways of sampling it</span>
+    </div>
+
+        <p class="lede">
+      Below is a single, perfectly continuous reflector with no fault, no noise and no change of any kind
+      along it. Two analysis windows sit on the same sample. The gray one is horizontal. The crimson one is
+      tilted to follow the bed. Both read the same traces; they differ only in <em>where on each trace</em>
+      they read.</p>
+
+    <canvas id="c1" aria-label="A dipping reflector with a horizontal window and a dip-steered window drawn on it"></canvas>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="dip">Dip of the bed <span class="val" id="dipV">2.00 ms per trace</span></label>
+      <input type="range" id="dip" min="-12" max="12" step="0.1" value="6">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 16px">At zero the two windows are the same
+      window. Move the dip either way and they separate; a negative dip simply tilts the bed the other way,
+      and the horizontal window is equally wrong about it.</p>
+
+    <div class="sec-row" id="row1">
+      <div class="panel-col">
+        <p class="sublabel"><b>1</b> Traces read by the horizontal window
+          <span class="note">laid side by side</span></p>
+        <canvas id="c1flat" aria-label="The traces as read by the horizontal window"></canvas>
+        <canvas id="c1flatS" aria-label="Similarity score for the horizontal window"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>2</b> Traces read along the bed
+          <span class="note">the same traces, read later on each one</span></p>
+        <canvas id="c1dip" aria-label="The traces as read by the dip-steered window"></canvas>
+        <canvas id="c1dipS" aria-label="Similarity score for the dip-steered window"></canvas>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span>Horizontal window score</span><b id="s1a">—</b></div>
+      <div class="stat key"><span>Dip-steered window score</span><b id="s1b">—</b></div>
+      <div class="stat wide"><span>What the horizontal window has concluded</span><b id="s1c">—</b></div>
+    </div>
+    <div class="legend">
+      <span>The score is semblance, the same measure the dip search maximized in module 01: 1 when every
+        trace in the window is identical, falling toward 1/N when they are unrelated.</span>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p2" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">2</span>When does the horizontal window fail?</h3>
+      <span class="hint">It depends on the wavelet, not on the geology</span>
+    </div>
+
+        <p class="lede">
+      Two intervals of time decide the outcome. The first is how much the reflector's arrival time changes from one end of the window to the other — the dip multiplied by the width of the aperture. The
+      second is the period of the wavelet, the time from one peak to the next.</p>
+    <p class="lede">
+      While the first is a small fraction of the second, the traces still broadly overlap and the window
+      sees one event. As it grows toward half a period, the far end of the window is reading a trough where the near end reads a peak, so the window is comparing a peak against a trough. That is the whole mechanism, and it explains why the failure point depends on the
+      <em>wavelet</em> rather than on anything geological.</p>
+    <p class="lede">
+      Below are five snapshots of the same five traces, read <b>straight across</b> at five different bed
+      dips. The reflector is perfectly continuous in every one of them — nothing is broken and nothing has
+      changed but the dip. Watch the traces slide out of line, and watch the score fall as they do. A
+      dip-steered window would show you the first picture every single time, whatever the dip.</p>
+    <p class="lede">Under each snapshot is the number that explains it: how much time shift has built up
+      across the window, as a fraction of one period of the wavelet. That single quantity decides
+      everything here.</p>
+
+    <canvas id="c2" aria-label="What the horizontal window reads as the bed dip increases"></canvas>
+
+
+    <div class="stats">
+      <div class="stat"><span>Period of the wavelet</span><b id="s2a">—</b></div>
+      <div class="stat"><span>Time shift across the aperture</span><b id="s2b">—</b></div>
+      <div class="stat key"><span>Shift as a fraction of one period</span><b id="s2c">—</b></div>
+      <div class="stat key"><span>Dip at which the flat window drops below 0.8</span><b id="s2d">—</b></div>
+      <div class="stat wide"><span>The rule this gives you</span><b id="s2e">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p3" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">3</span>The same attribute over a whole section</h3>
+      <span class="hint">One of these images the fault; the other images the bedding</span>
+    </div>
+
+        <p class="lede">
+      Now a folded section cut by a single fault. Coherence is computed at every sample twice, with
+      identical windows and identical arithmetic, differing only in whether the window is steered. Dark is
+      low coherence.</p>
+
+    <p class="sublabel"><b>1</b> The seismic
+      <span class="note">a gently folded sequence cut by a normal fault whose plane leans across the section</span></p>
+    <canvas id="c3seis" aria-label="Seismic section showing a folded sequence cut by a dipping fault"></canvas>
+
+    <p class="sublabel" style="margin-top:16px"><b>2</b> Coherence, dip-steered
+      <span class="note">the window follows the bed</span></p>
+    <canvas id="c3dip" aria-label="Coherence computed with a dip-steered window"></canvas>
+
+    <p class="sublabel" style="margin-top:16px"><b>3</b> Coherence, horizontal window
+      <span class="note">the same window, never steered</span></p>
+    <canvas id="c3flat" aria-label="Coherence computed with a horizontal window"></canvas>
+
+    <div class="legend">
+      <span>The seismic is displayed as variable density, the way a section of this many traces normally is.
+        Panels 2 and 3 share one gray scale, black at 0.5 and white at 1.0, so they can be compared
+        directly. The fault cuts obliquely across the reflectors, which is what makes the dark stripe lean.</span>
+    </div>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:26px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      The same comparison on a time slice</h2>
+    <p class="lede">
+      A section shows the fault as a line, which is a hard place to judge how much damage an unsteered
+      window does. A map view is much clearer. These two panels are horizontal slices through a small 3D
+      volume: a sequence of reflectors carried over a monoclinal flexure — a one-sided step in the
+      structure, flat on both sides and steepening through the middle — cut by one planar fault. The fault
+      is identical in both panels. Everything else on the right is the structure appearing in the attribute.</p>
+    <p class="lede">These two panels use a fixed patch of 3 by 3 traces, not the aperture set by
+      <em>traces used</em> in the header; that slider drives the section panels above. Window height is
+      shared. The values quoted in the exercises for these maps therefore refer to a three-trace
+      window.</p>
+
+    <div class="sec-row" id="rowSlice">
+      <div class="panel-col">
+        <p class="sublabel"><b>4</b> Time slice, dip-steered
+          <span class="note">the fault, and nothing else</span></p>
+        <canvas id="c3sd" aria-label="Time slice of coherence computed with a dip-steered window"></canvas>
+      </div>
+      <div class="panel-col">
+        <p class="sublabel"><b>5</b> Time slice, horizontal window
+          <span class="note">the fault, plus the structure</span></p>
+        <canvas id="c3sf" aria-label="Time slice of coherence computed with a horizontal window"></canvas>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span>Both panels use the same gray scale as the sections above, black at 0.5 and white at 1.0.
+        Inline runs across, crossline runs up. On the left the fault is the only feature worth picking.
+        On the right a broad dark band has appeared along the flexure, running at a different angle from the
+        fault: wherever the bed dips more steeply than the horizontal window tolerates, the attribute
+        darkens, and what it draws is the structure rather than a discontinuity. The band reaches about
+        0.55, nearly as dark as the fault itself at about 0.48, so no threshold separates them. That
+        bleed-through gets picked as stratigraphy by people who have never seen the steered version.</span>
+    </div>
+
+    <div class="ctl" style="margin-top:14px;max-width:520px">
+      <label for="noise">Noise <span class="val" id="noiseV">none</span></label>
+      <input type="range" id="noise" min="0" max="50" step="2" value="12">
+    </div>
+    <p class="hint-line" style="margin:-8px 0 12px">Both panels degrade, but not in the same
+      way. The unsteered one was already dark on the flanks before any noise was added.</p>
+
+    <div class="stats">
+      <div class="stat"><span>Steered: bedding, and its worst value</span><b id="s3a">—</b></div>
+      <div class="stat"><span>Steered: the darkest point on each row</span><b id="s3b">—</b></div>
+      <div class="stat"><span>Flat: bedding, and its worst value</span><b id="s3c">—</b></div>
+      <div class="stat"><span>Flat: the darkest point on each row</span><b id="s3d">—</b></div>
+      <div class="stat key"><span>How often the darkest point is the fault</span><b id="s3e">—</b></div>
+      <div class="stat wide"><span>What this means for picking</span><b id="s3f">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="p4" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">4</span>Steering with the wrong dip</h3>
+      <span class="hint">Steering is only as good as the dip volume it uses</span>
+    </div>
+
+        <p class="lede">
+      Modules 01 and 02 spent a good deal of effort on how a dip estimate goes wrong. The cost of that error is measured here. The slider adds a fixed error to every dip estimate before the window is steered by it, so the
+      window still tilts, just not by the right amount.</p>
+
+    <div class="ctl" style="max-width:520px;margin-bottom:14px">
+      <label for="bias">Error added to the dip <span class="val" id="biasV">0.00 ms per trace</span></label>
+      <input type="range" id="bias" min="-4" max="4" step="0.25" value="0">
+    </div>
+
+    <p class="sublabel"><b>1</b> What the error does to the window
+      <span class="note">a bed dipping 2 ms per trace, with both windows on it</span></p>
+    <canvas id="c4zoom" aria-label="A dipping bed with a correctly steered window and a wrongly steered one"></canvas>
+    <p class="hint-line" style="margin:8px 0 16px">The teal window is steered by the correct
+      dip and lies along the bed. The crimson one is steered by the dip plus your error, so it still tilts
+      but cuts across. At a large enough error it is no better aligned than a horizontal window would have
+      been, which is the point of the last exercise.</p>
+
+    <p class="sublabel"><b>2</b> Coherence, steered by the wrong dip
+      <span class="note">same gray scale as step 3</span></p>
+    <canvas id="c4map" aria-label="Coherence computed with a deliberately incorrect dip"></canvas>
+
+
+
+    <div class="stats" style="margin-top:14px">
+      <div class="stat"><span>Coherence on the bedding</span><b id="s4a">—</b></div>
+      <div class="stat"><span>The darkest point on each row</span><b id="s4b">—</b></div>
+      <div class="stat key"><span>Separation between them</span><b id="s4c">—</b></div>
+      <div class="stat"><span>Steepest dip in this section</span><b id="s4d">—</b></div>
+      <div class="stat wide"><span>Verdict</span><b id="s4e">—</b></div>
+    </div>
+    </section>
+
+  <section class="tabpane" id="pw" role="tabpanel" hidden>
+    <div class="plot-head" style="margin-bottom:14px">
+      <h3><span class="stepno">?</span>Why steering is not optional</h3>
+      <span class="hint">The difference between imaging geology and imaging the display</span>
+    </div>
+    <p class="lede">An unsteered attribute does not fail visibly. It produces a volume that looks entirely
+      plausible, full of lineaments and fabric, and the lineaments are contours of the structure rather than
+      anything broken. There is no error message and no obvious artifact, only a plausible image of the wrong thing.</p>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      What it changes in practice</h2>
+    <ul class="lede" style="padding-left:20px">
+      <li><b>Fault picking.</b> On the unsteered volume in step 3, the darkest thing on a row is the fault
+        only about half the time. Anyone auto-tracking it extracts fold flanks as faults over much of its
+        length, and those picks look like perfectly good faults until someone checks them against the
+        seismic.</li>
+      <li><b>Stratigraphic work.</b> Bleed-through in map view follows the structural grain, which is
+        exactly what makes it convincing as stratigraphy. The time slice in step 3 shows a broad band along
+        the flexure that reads like a depositional feature and is nothing of the kind.</li>
+      <li><b>Every attribute above coherence.</b> Curvature, shape index, amplitude curvature and aberrancy
+        are all computed in the steered frame. The dip volume is not just an input to them; it is the
+        coordinate system they are expressed in.</li>
+      <li><b>Structure-oriented filtering.</b> Steered, it smooths along bedding and sharpens faults. Wrongly steered, it smooths across bedding, removing the discontinuities it was meant to preserve, and the output looks cleaner rather than worse.</li>
+    </ul>
+
+    <h2 style="font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--crimson);margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)">
+      And why the dip volume deserves real effort</h2>
+    <p class="lede">Steering is not a switch that is either on or off. Step 4 shows a half-millisecond
+      per trace error — smaller than the cost of coarsening the dip search step in module 01 — already
+      eating into the fault contrast, and a 2 ms per trace error landing in the same place as not steering
+      at all. Since the
+      volume is still labeled dip-steered, that failure is harder to spot than the honest unsteered
+      version.</p>
+    <p class="lede">That is the practical argument for the order of this course. Modules 01 and 02 spend a long time on getting dip right because the quality of the dip field is carried, undiminished, into everything computed from it.</p>
+    <div class="legend prose">
+      <span>One rule of thumb worth taking away: a horizontal window survives only while the time shift
+        accumulated across it stays under about a fifth of a period. At ordinary frequencies that is a few
+        degrees of dip, which almost no real survey manages.</span>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pe" role="tabpanel" hidden>
+<div class="tryit" style="max-width:none">
+      <h3>Exercises</h3>
+      <ol>
+        <li><b>Find the tolerance of an unsteered window.</b> In step 2, leave the frequency at 30 Hz and
+          five traces, and read the dip at which the flat window drops below 0.8. Then double the frequency
+          and read it again.
+          <details class="reveal"><summary>Hint</summary><span class="ans">About 1.7 ms per trace at 30 Hz and about 0.9 at 60 Hz, so doubling the
+            frequency roughly halves the tolerance. At 25 m bins and 3000 m/s those are geological dips of
+            roughly six and three degrees. An unsteered coherence volume is therefore usable on almost nothing: gentle regional dip is already enough to break it, and a higher-frequency dataset tightens the tolerance rather than loosening it.</span></details></li>
+        <li><b>Check that the failure is about the wavelet, not the dip.</b> Try several combinations of
+          frequency and aperture in step 2, and each time read the "shift as a fraction of one period"
+          box at the dip where the flat curve crosses 0.8.
+          <details class="reveal"><summary>Hint</summary><span class="ans">It lands between about 15 and 30 percent every time, averaging a little over a
+            fifth. Sweeping frequency and aperture together moves the crossing dip over a range of nearly
+            twenty to one — from several milliseconds per trace down to a few tenths — and every one of
+            those crossings corresponds to much the same fraction of a period. That is the
+            actual rule, and it is worth carrying around: a horizontal window survives only while the time
+            shift accumulated across it stays under about a fifth of a period.</span></details></li>
+        <li><b>Compare the two volumes as an interpreter would.</b> In step 3, look at the steered and
+          unsteered panels and ask which anomalies you would pick as faults.
+          <details class="reveal"><summary>Hint</summary><span class="ans">With the noise slider at its default 12%, the steered panel sits at better than
+            0.9 on the bedding against roughly 0.5 at the fault, and the darkest point on a row is the fault
+            about nine times in ten. The unsteered panel has bedding averaging under 0.8 and falling on the
+            steepest flanks to about what the fault reads, and the darkest point is the fault only about
+            half the time. So on many rows of the unsteered volume the darkest thing available to pick is a
+            fold flank, not the fault. Turn the noise off
+            and the steered background climbs to a flat 1.0 while the unsteered one still bands: the flanks
+            are not a noise problem, they are a steering problem.</span></details></li>
+        <li><b>Give the steering a small, plausible error.</b> In step 4, step the error through 0.25, 0.5
+          and 1 ms per trace and watch the bedding value.
+          <details class="reveal"><summary>Hint</summary><span class="ans">Bedding coherence falls steadily as the error goes 0, 0.25, 0.5, 1 ms per
+            trace, losing the best part of a tenth by the end, while the fault value barely moves. The cost
+            comes out of the background rather than out of the anomaly, so the separation between the two
+            narrows by around a tenth of itself.
+            These are small errors by the standards of module 01 — 0.5 ms per trace is less than the cost of
+            coarsening the dip search step to 2 ms — and they are already being spent.</span></details></li>
+        <li><b>Read the two time slices.</b> In step 3, look at the map pair rather than the sections and
+          ask what the broad dark band on the right is, and why it runs at a different angle from the fault.
+          <details class="reveal"><summary>Hint</summary><span class="ans">It is the flexure. Wherever the bed dips more steeply than a three-trace
+            horizontal window tolerates, the attribute darkens, so the feature it draws is the structure
+            itself. The band goes about as dark as the fault does, so the two anomalies are comparable in
+            strength and no threshold separates them. On the steered slice the background stays high across
+            the whole map, flexure included, and the fault is the only linear feature
+            on it. This is the clearest view of the problem, because in map view the
+            bleed-through has a shape, and that shape looks like stratigraphy to anyone who has not seen the
+            steered version.</span></details></li>
+        <li><b>Push the error past the structure itself.</b> Set the error to 2 ms per trace and compare it
+          with the steepest dip in the section, shown in the readout.
+          <details class="reveal"><summary>Hint</summary><span class="ans">The steepest true dip in this section is just under 2 ms per trace, so an
+            error of 2 is a hundred percent error. Bedding coherence collapses to well below what the
+            unsteered window managed, and the fault is the darkest point on a row less than half the time
+            rather than nine times in ten.
+            Steering by a badly wrong dip is therefore worse than not steering at all, and more dangerous,
+            because the volume is labeled as dip-steered. Push on to 4 ms per trace and the fault is found on
+            barely one row in ten: the attribute is imaging the error.</span></details></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tabpane" id="pk" role="tabpanel" hidden>
+<div class="takeaway" style="max-width:none">
+      <h3>The main points</h3>
+      <ul>
+        <li><b>An unsteered window measures dip, not discontinuity.</b> On a continuous dipping reflector it
+          returns a low value, and that value has nothing to do with the geology being broken.</li>
+        <li><b>The tolerance is set by the wavelet.</b> A horizontal window holds up only while the time
+          shift across it stays under roughly a fifth of a period, which at ordinary frequencies means only
+          a few degrees of dip.</li>
+        <li><b>Steering separates the fault from the fold.</b> It does not make the fault anomaly stronger;
+          it removes the competing anomaly on the flanks so the fault is the only thing left dark.</li>
+        <li><b>A dip-steered volume is only as good as its dip volume.</b> Error in the dip field is spent
+          directly out of the contrast you were trying to measure.</li>
+        <li><b>Height matters far less than aperture.</b> The failure is lateral misalignment across the
+          window, so a shorter window does not fix an unsteered one; a narrower one does.</li>
+        <li><b>This is why dip comes first.</b> Coherence, curvature, aberrancy and structure-oriented
+          filtering all take the dip field as an input, and none of them can tell you it was wrong.</li>
+      </ul>
+      </div>
+  </section>
+
+  <section class="tabpane" id="pm" role="tabpanel" hidden>
+  <details class="notes" id="notes" open>
+    <summary>Method, assumptions, and where to read more</summary>
+    <p>Steps 1 and 2 use a single reflector across a small patch of traces, built by convolving one
+      reflection coefficient with a Ricker wavelet and shifting each trace by the bed dip. Steps 3 and 4 use
+      a 160-trace section at 2 ms sampling containing a gently folded sequence with a regional dip, cut by
+      a normal fault of 20 ms throw whose plane descends 7.8 ms of two-way
+      time per trace, about 25 degrees at 25 m bins and 3000 m/s. The reflectors are closely spaced, at 9
+      samples, for a reason: a fault is only visible where it cuts a reflector, so with widely spaced
+      beds its expression becomes a row of isolated offsets several traces apart, which reads as a
+      staircase rather than a plane. Because the fault plane is oblique to the
+      reflectors it crosses each one at a different trace, which is why the coherence anomaly leans. Fault
+      values quoted in the exercises are the darkest point found on each time row, which is what an
+      interpreter or an autotracker responds to, rather than an average over a fixed band, and they assume
+      the noise slider at its default 12%. The throw is applied with a sub-trace transition so that the
+      fault plane is straight rather than quantized into a staircase of whole traces.</p>
+    <p>The two map panels come from a separate small 3D volume, 100 traces square by a slab of 81 samples,
+      carrying a reflector sequence over a monoclinal flexure of 80 ms relief cut by one planar fault. The
+      flexure reaches about 4 ms per trace at its steepest, above what a three-trace horizontal window tolerates at 30 Hz and well within what a steered window handles. The two families of panel are steered
+      differently, on purpose. The map panels take the analytic dip of the model, because estimation error
+      is the subject of step 4 and mixing the two would confuse which effect is which. The section panels
+      in steps 3 and 4 take a dip field estimated with the discrete semblance search of module 01, so the
+      steered sections carry whatever error that search makes — which is what lets step 4 add an error on
+      top of it and watch the cost.</p>
+    <p>The similarity measure used throughout is semblance, computed on the real trace over a window of
+      2K+1 samples and 2J+1 traces. AASPI program <span class="k">similarity3d</span> computes its
+      attributes from the analytic trace, meaning the data together with its Hilbert transform, which
+      suppresses structural leakage: the false low-coherence stripe that appears where a reflector's
+      amplitude passes through zero and the traces have almost nothing left to compare. That refinement,
+      and the several different definitions of coherence available, are the subject of the next module. The
+      point being made here — that the window has to follow the bed — applies to every member of the
+      family.</p>
+    <p>Real dip steering does not add a constant error the way step 4 does. Errors in a dip volume vary from
+      place to place and are usually worst exactly where the structure is most complex, which is where the
+      attribute is most needed. A constant bias is used here because it is readable; treat the numbers as
+      showing the sensitivity, not as a model of how dip fields actually fail.</p>
+    <ul>
+      <li>Marfurt, K. J., R. L. Kirlin, S. L. Farmer, and M. S. Bahorich, 1998, 3-D seismic attributes using
+        a semblance-based coherency algorithm: <em>Geophysics</em>, 63, 1150–1165.</li>
+      <li>Marfurt, K. J., 2006, Robust estimates of 3D reflector dip and azimuth: <em>Geophysics</em>, 71,
+        P29–P40.</li>
+      <li>Chopra, S., and K. J. Marfurt, 2007, <em>Seismic Attributes for Prospect Identification and
+        Reservoir Characterization</em>: SEG Geophysical Development Series, 11.</li>
+      <li>AASPI program documentation for <span class="k">similarity3d</span> and <span class="k">dip3d</span>,
+        University of Oklahoma — <a href="https://www.ou.edu/mcee/labs/aaspi">ou.edu/mcee/labs/aaspi</a>.</li>
+    </ul>
+  </details>
+
+  </section>
+
+  <section class="nextup" id="nextup" hidden>
+    <p class="eyebrow">Next up</p>
+    <h3><a href="coherence.html">04 · Coherence, similarity and variance</a></h3>
+    <p>The window now follows the bed, so the traces inside it can finally be compared. The next question is
+      what "compared" means: semblance, eigenstructure, energy ratio and Sobel filters all answer it
+      differently, and give different answers on the same data.</p>
+    <a class="btn" href="coherence.html">Open module 04 →</a>
+    <a class="btn ghost" href="../index.html">All modules</a>
+  </section>
+
+  <div class="pager" id="pager" hidden>
+    <a class="btn ghost" href="dip3d.html">← Module 02: inline and crossline dip</a>
+    <a class="btn" href="coherence.html">Next: coherence, similarity and variance →</a>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the
+        <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+      <p class="lic">Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+        Free to use, adapt and share, including in teaching, provided the source is credited and any
+        adaptation is released under the same license. If you use it in a course or a talk, a credit line
+        and a link back are all that is asked.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Geometric Attributes Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/geometric-attributes</span>.</p>
+      <p class="lic">Nothing you do inside this module leaves your browser: no slider, no click and no
+        trace you generate is transmitted anywhere. The one request the page itself makes is a page-view
+        count, so that we can show the university these are being used &mdash; no cookie and no
+        identifier, and nothing about what you did on the page.</p>
+    </div>
+  </footer>
+</div>
+
+<script src="../assets/count.js"></script>
+<script src="../assets/popout.js"></script>
+<script src="../assets/panelout.js"></script>
+<script src="../assets/seismic.js"></script>
+<script src="../assets/attributes.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  if (typeof SEIS === 'undefined' || typeof ATTR === 'undefined') {
+    const missing = [];
+    if (typeof SEIS === 'undefined') missing.push('assets/seismic.js');
+    if (typeof ATTR === 'undefined') missing.push('assets/attributes.js');
+    const el = document.createElement('div');
+    el.setAttribute('style', 'background:#841617;color:#fff;padding:14px 18px;margin:16px 0;' +
+      'font:13px/1.6 ui-monospace,Menlo,monospace');
+    el.textContent = 'This module could not load ' + missing.join(' and ') +
+      '. It expects them one directory up, at ../assets/, and file names are ' +
+      'case-sensitive on GitHub Pages.';
+    const w = document.querySelector('.wrap');
+    (w || document.body).insertBefore(el, w ? w.firstChild : null);
+    return;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const visible = (id) => { const el = $(id); return el && !el.hidden; };
+
+  /* cohField arrived with a later assets/attributes.js; define it here when
+     absent so the module runs against an older checkout. */
+  const cohField = ATTR.cohField || function (field, nx, nt, opts) {
+    const o = opts || {};
+    const half = o.half === undefined ? 2 : o.half;
+    const kHalf = o.kHalf === undefined ? 5 : o.kHalf;
+    const dcx = o.decX || 2, dct = o.decT || 2;
+    const grid = o.grid || null;
+    const J = 2 * half + 1, K = 2 * kHalf + 1;
+    const buf = new Float64Array(J * K);
+    const gx = Math.ceil(nx / dcx), gt = Math.ceil(nt / dct);
+    const c = new Float32Array(gx * gt);
+    for (let a = 0; a < gx; a++) {
+      const ix = Math.min(nx - 1, a * dcx);
+      for (let b = 0; b < gt; b++) {
+        const it = Math.min(nt - 1, b * dct);
+        const p = grid ? ATTR.sampleGrid(grid, grid.p, ix, it) : 0;
+        ATTR.gatherAlongDip(field, nx, nt, ix, it, p, half, kHalf, buf);
+        c[a * gt + b] = ATTR.semblance(buf, J, K);
+      }
+    }
+    return { c, gx, gt, decX: dcx, decT: dct };
+  };
+
+  /* =====================================================================
+     MODEL
+     ===================================================================== */
+
+  const DT = 0.002;
+  const msToP = (ms) => (ms / 1000) / DT;
+  const DXM = 25, VEL = 3000;
+
+  const PN = 15, PT = 161, PCX = 7, PCT = 80;      // the patch, steps 1 and 2
+  const NX = 160, NT = 220;                        // the section, steps 3 and 4
+  const THROW = 20, FOLDA = 22, FOLDL = 130, REG = 0.9;
+
+  /* A real fault is not vertical. This plane descends 7.8 ms of two-way time
+     for every trace it moves right, so it moves right by one trace every four
+     samples as it goes down. At 25 m bins and 3000 m/s that is 11.7 m of depth
+     per 25 m across, a dip of about 25 degrees — deliberately shallower than
+     most normal faults, so that the plane crosses plenty of reflectors inside
+     a 220-sample section instead of running off the bottom. Where it cuts each
+     reflector therefore depends on that reflector's time. */
+  const FAULT_SLOPE = 1 / 3.9;                     // traces per sample
+  const FAULT_X0 = 52;                             // trace at the top of the section
+  const faultTraceAt = (t0) => FAULT_X0 + FAULT_SLOPE * t0;
+
+  const DEF = {
+    dip: 6, f: 30, half: 2, kHalf: 10,
+    noise: 12, bias: 0, disp: 'wiggle', tab: 'p1',
+  };
+  let S = SEIS.readState(DEF);
+
+  const CAN_LINK = location.protocol !== 'file:';
+  const saveState = () => {
+    if (!CAN_LINK) return;
+    try { SEIS.writeState(S, DEF); } catch (e) { /* nothing shareable */ }
+  };
+
+  /* ------------------------- the patch, one bed ------------------------ */
+
+  function buildPatch(dipMs, f) {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f });
+    const a = new Float32Array(PN * PT);
+    for (let j = 0; j < PN; j++) {
+      const sh = msToP(dipMs) * (j - PCX);
+      a.set(SEIS.traceFromSpikes([{ t: (PCT + sh) * DT, r: 0.1 }], 0, DT, PT, wav), j * PT);
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < a.length; i++) pk = Math.max(pk, Math.abs(a[i]));
+    // a little noise, so the reflector looks like something you were handed
+    const nz = SEIS.bandLimitedNoise(PN, PT, DT, wav, 41, 1);
+    for (let i = 0; i < a.length; i++) a[i] += 0.10 * pk * nz[i];
+    pk = 1e-6;
+    for (let i = 0; i < a.length; i++) pk = Math.max(pk, Math.abs(a[i]));
+    return { a, pk };
+  }
+  let PATCH = buildPatch(DEF.dip, DEF.f);
+
+  // semblance of the patch read at a given steering dip
+  function patchScore(field, steerMs, half, kHalf) {
+    const J = 2 * half + 1, K = 2 * kHalf + 1;
+    const buf = new Float64Array(J * K);
+    ATTR.gatherAlongDip(field, PN, PT, PCX, PCT, msToP(steerMs), half, kHalf, buf);
+    return { s: ATTR.semblance(buf, J, K), buf, J, K };
+  }
+
+  /* ------------------------ the section, steps 3-4 --------------------- */
+
+  // structural shift of a reflector whose un-faulted time index is t0
+  // the fold, without the fault
+  const foldShift = (ix) => msToP(REG) * (ix - NX / 2) +
+    msToP(FOLDA) * Math.sin(2 * Math.PI * ix / FOLDL);
+
+  /* Three things are needed to make the fault plane straight on screen. The
+     fault position is evaluated at the time the reflector actually arrives,
+     not at its un-shifted time, so the plane does not wobble with the fold.
+     The throw uses a sub-trace transition rather than a hard switch at a trace
+     boundary, so the plane passes through a bin instead of being quantized to
+     whole traces. And the reflectors are closely spaced, because a fault can
+     only express itself where it cuts one: with beds far apart the fault
+     appears as a row of isolated offsets, each several traces further along
+     than the last, which is what draws a staircase. */
+  const shiftAt = (ix, t0) => {
+    const fold = foldShift(ix);
+    const w = clamp(ix - faultTraceAt(t0 + fold) + 0.5, 0, 1);
+    return fold + w * msToP(THROW);
+  };
+  const trueDipMs = (ix) => REG +
+    FOLDA * (2 * Math.PI / FOLDL) * Math.cos(2 * Math.PI * ix / FOLDL);
+
+  let SECT = new Float32Array(NX * NT), SPEAK = 1;
+  function buildSection() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: S.f });
+    const rnd = SEIS.mulberry32(7);
+    const beds = [];
+    for (let t = -40; t < NT + 40; t += 9) {
+      beds.push({ it: t, r: (rnd() < 0.5 ? -1 : 1) * (0.030 + rnd() * 0.070) });
+    }
+    const f = new Float32Array(NX * NT);
+    for (let ix = 0; ix < NX; ix++) {
+      f.set(SEIS.traceFromSpikes(
+        beds.map((b) => ({ t: (b.it + shiftAt(ix, b.it)) * DT, r: b.r })),
+        0, DT, NT, wav), ix * NT);
+    }
+    let pk = 1e-6;
+    for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    if (S.noise > 0) {
+      const nz = SEIS.bandLimitedNoise(NX, NT, DT, wav, 21, 2);
+      const amp = (S.noise / 100) * pk;
+      for (let i = 0; i < f.length; i++) f[i] += amp * nz[i];
+      pk = 1e-6;
+      for (let i = 0; i < f.length; i++) pk = Math.max(pk, Math.abs(f[i]));
+    }
+    SECT = f; SPEAK = pk;
+  }
+
+  let GRID = null, COHD = null, COHF = null, COHB = null;
+
+  /* ------------------------- a small 3D volume ------------------------- */
+  /* Only a slab around the slice is built, which is all the window needs.
+     Steering uses the analytic dip of the model rather than an estimate,
+     because step 4 is where estimation error is the subject. */
+
+  const VN = 100, VS = 81, VC = 40;                 // traces each way, slab, center
+  /* A monoclinal flexure rather than a dome. An earlier version used a product
+     of two cosines, which repeats and drew a grid of bullseyes that had nothing
+     to do with the lesson; and it carried a single reflector with more relief
+     than the analysis window was tall, so much of what looked like low
+     coherence was really an empty window. This surface has one structural
+     feature, and the slab carries a full reflector sequence, so there is always
+     data inside the window. */
+  const FLEX_A = 80, FLEX_W = 20;                   // relief in ms, width in traces
+  const U_X = 0.86, U_Y = 0.51;                     // the direction it steepens in
+  const F_NX = 0.55, F_NY = -0.84, F_D = -12;       // fault plane, oblique to the flexure
+  let SLAB = null, SLICED = null, SLICEF = null;
+
+  // structural relief at a bin, in samples
+  function surfT(ix, iy) {
+    const u = U_X * (ix - VN / 2) + U_Y * (iy - VN / 2);
+    const w = clamp(F_NX * ix + F_NY * iy - F_D + 0.5, 0, 1);
+    return msToP(FLEX_A) * Math.tanh(u / FLEX_W) + w * msToP(THROW);
+  }
+  const surfPx = (ix, iy) => (surfT(ix + 0.5, iy) - surfT(ix - 0.5, iy));
+  const surfPy = (ix, iy) => (surfT(ix, iy + 0.5) - surfT(ix, iy - 0.5));
+
+  function buildSlab() {
+    const wav = SEIS.makeWavelet({ type: 'ricker', f: S.f });
+    const hl = wav.halfLength;
+    const rnd = SEIS.mulberry32(19);
+    const beds = [];
+    for (let t = -70; t < VS + 70; t += 9) {
+      beds.push({ d: t - VC, r: (rnd() < 0.5 ? -1 : 1) * (0.03 + rnd() * 0.07) });
+    }
+    const v = new Float32Array(VN * VN * VS);
+    for (let iy = 0; iy < VN; iy++) {
+      for (let ix = 0; ix < VN; ix++) {
+        const base = (iy * VN + ix) * VS;
+        const sh = surfT(ix, iy);
+        for (let b = 0; b < beds.length; b++) {
+          const tr = (VC + beds[b].d + sh) * DT;
+          const i0 = Math.max(0, Math.ceil((tr - hl) / DT));
+          const i1 = Math.min(VS - 1, Math.floor((tr + hl) / DT));
+          for (let it = i0; it <= i1; it++) v[base + it] += beds[b].r * wav.fn(it * DT - tr);
+        }
+      }
+    }
+    if (S.noise > 0) {
+      let pk = 1e-6;
+      for (let i = 0; i < v.length; i++) pk = Math.max(pk, Math.abs(v[i]));
+      const nz = SEIS.bandLimitedNoise(VN * VN, VS, DT, wav, 33, 1);
+      const amp = (S.noise / 100) * pk;
+      for (let i = 0; i < v.length; i++) v[i] += amp * nz[i];
+    }
+    SLAB = v;
+  }
+
+  /* semblance on the slice, over a 3-by-3 patch of traces, steered or not */
+  function sliceCoherence(steered) {
+    const half = 1, kHalf = Math.min(S.kHalf, 18);
+    const J = 9, K = 2 * kHalf + 1;
+    const buf = new Float64Array(J * K);
+    const out = new Float32Array(VN * VN);
+    for (let iy = 0; iy < VN; iy++) {
+      for (let ix = 0; ix < VN; ix++) {
+        const px = steered ? surfPx(ix, iy) : 0;
+        const py = steered ? surfPy(ix, iy) : 0;
+        let m = 0;
+        for (let jy = -half; jy <= half; jy++) {
+          const yy = clamp(iy + jy, 0, VN - 1);
+          for (let jx = -half; jx <= half; jx++) {
+            const xx = clamp(ix + jx, 0, VN - 1);
+            const base = (yy * VN + xx) * VS;
+            const sh = px * jx + py * jy;
+            for (let k = -kHalf; k <= kHalf; k++) {
+              const pos = VC + k + sh;
+              const i0 = Math.floor(pos), f = pos - i0;
+              let val = 0;
+              if (i0 >= 0 && i0 < VS - 1) val = SLAB[base + i0] * (1 - f) + SLAB[base + i0 + 1] * f;
+              else if (i0 >= 0 && i0 < VS) val = SLAB[base + i0];
+              buf[m * K + (k + kHalf)] = val;
+            }
+            m++;
+          }
+        }
+        out[iy * VN + ix] = ATTR.semblance(buf, J, K);
+      }
+    }
+    return out;
+  }
+
+  function computeSlices() {
+    buildSlab();
+    SLICED = sliceCoherence(true);
+    SLICEF = sliceCoherence(false);
+  }
+
+  const winOpts = () => ({ half: S.half, kHalf: S.kHalf, decX: 1, decT: 2 });
+
+  function biasedGrid(ms) {
+    if (!GRID || Math.abs(ms) < 1e-9) return GRID;
+    const p = new Float32Array(GRID.p.length);
+    const d = msToP(ms);
+    for (let i = 0; i < p.length; i++) p[i] = GRID.p[i] + d;
+    return { p, sem: GRID.sem, gx: GRID.gx, gt: GRID.gt, decX: GRID.decX, decT: GRID.decT };
+  }
+
+  /* Coherence on the bedding away from the fault, and on the fault itself.
+     The worst bedding value matters more than the mean: it is what an
+     autotracker will confuse with a fault. */
+  function split(c) {
+    const bed = [];
+    let darkSum = 0, rows = 0, hits = 0;
+    for (let b = 6; b < c.gt - 6; b++) {
+      const it = b * c.decT;
+      // the fault leans, so where it sits depends on the time being sampled
+      const expect = faultTraceAt(it - msToP(THROW) / 2);
+      let worst = 2, worstA = 0;
+      for (let a = 2; a < c.gx - 2; a++) {
+        const v = c.c[a * c.gt + b];
+        if (v < worst) { worst = v; worstA = a * c.decX; }
+        if (Math.abs(a * c.decX - expect) > 10) bed.push(v);
+      }
+      darkSum += worst; rows++;
+      if (Math.abs(worstA - expect) <= 6) hits++;
+    }
+    const mean = (v) => v.reduce((x, y) => x + y, 0) / Math.max(1, v.length);
+    bed.sort((x, y) => x - y);
+    return {
+      bedMean: mean(bed),
+      bedWorst: bed[Math.floor(0.05 * bed.length)] || 0,
+      darkest: darkSum / Math.max(1, rows),
+      hit: hits / Math.max(1, rows),
+    };
+  }
+
+  function computeSection() {
+    GRID = ATTR.dipField(SECT, NX, NT,
+      { half: S.half, kHalf: S.kHalf, pMax: msToP(9), nP: 37, decX: 1, decT: 2 });
+    COHD = cohField(SECT, NX, NT, Object.assign(winOpts(), { grid: GRID }));
+    COHF = cohField(SECT, NX, NT, Object.assign(winOpts(), { grid: null }));
+    computeBias();
+  }
+  function computeBias() {
+    COHB = cohField(SECT, NX, NT, Object.assign(winOpts(), { grid: biasedGrid(S.bias) }));
+  }
+
+  /* =====================================================================
+     DRAWING
+     ===================================================================== */
+
+  const CRIM = '#841617', TEAL = '#0B7285', SLATE = '#5C6670', INK = '#16191C';
+  const M = { l: 50, r: 14, t: 10, b: 34 };
+  const EXC = 0.45;
+
+  /* clientWidth includes padding, and a tab pane has plenty, so sizing a
+     canvas to it pushes the panel past the right-hand edge. */
+  function pw(el) {
+    const par = el && el.parentElement;
+    if (!par) return 900;
+    const cs = window.getComputedStyle(par);
+    const inner = par.clientWidth
+      - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+    return Math.max(240, Math.floor(inner));
+  }
+  function rowWidth(rowId, n) {
+    const row = $(rowId);
+    const total = row ? pw(row.firstElementChild || row) : 800;
+    const w = window.innerWidth <= 700
+      ? Math.max(240, total)
+      : Math.max(190, Math.floor((total - 10 * (n - 1)) / n));
+    if (row) {
+      row.querySelectorAll(':scope > .panel-col').forEach((el) => {
+        el.style.width = w + 'px'; el.style.maxWidth = w + 'px';
+      });
+    }
+    return w;
+  }
+
+  function tracePanel(canvasId, arr, nTr, nt, peak, w, h, opts) {
+    const o = opts || {};
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, arr, nTr, nt, R, { cmap: SEIS.COLORMAPS.gray, clip: peak * 0.9 });
+    } else {
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      SEIS.drawWiggle(ctx, arr, nTr, nt, R, { clip: peak, excursion: EXC, lineWidth: 1 });
+    }
+    const X = (i) => R.x + ((i + 0.5) / nTr) * R.w;
+    const Y = (ms) => R.y + ((ms - (o.msMin || 0)) / (o.msSpan || (nt - 1) * DT * 1000)) * R.h;
+    if (o.extras) o.extras(ctx, R, X, Y);
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, o.msMin || 0, (o.msMin || 0) + (o.msSpan || (nt - 1) * DT * 1000),
+      'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const every = nTr > 15 ? 20 : 2;
+    for (let i = 0; i < nTr; i++) {
+      if (i % every === 0 || i === nTr - 1) ctx.fillText(String(i + 1), X(i), R.y + R.h + 6);
+    }
+    ctx.fillStyle = CRIM; ctx.font = '600 10px "IBM Plex Mono", monospace';
+    ctx.fillText(o.dir || 'trace', R.x + R.w / 2, R.y + R.h + 20);
+    ctx.restore();
+    return R;
+  }
+
+  /* ------------------------------- step 1 ------------------------------ */
+
+  function drawStep1() {
+    const w = pw($('c1'));
+    const h = clamp(Math.round(w * 0.36), 280, 360);
+    const half = S.half, kk = S.kHalf;
+    tracePanel('c1', PATCH.a, PN, PT, PATCH.pk, w, h, {
+      extras: (ctx, R, X, Y) => {
+        const mid = PCT * DT * 1000;
+        const dipMs = S.dip;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+        // horizontal window
+        ctx.strokeStyle = 'rgba(92,102,112,.95)'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.strokeRect(X(PCX - half) - 6, Y(mid - kk * 2), X(PCX + half) - X(PCX - half) + 12,
+          Y(mid + kk * 2) - Y(mid - kk * 2));
+        ctx.setLineDash([]);
+        // dip-steered window, sheared
+        ctx.strokeStyle = CRIM; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(X(PCX - half) - 6, Y(mid - dipMs * half - kk * 2));
+        ctx.lineTo(X(PCX + half) + 6, Y(mid + dipMs * half - kk * 2));
+        ctx.lineTo(X(PCX + half) + 6, Y(mid + dipMs * half + kk * 2));
+        ctx.lineTo(X(PCX - half) - 6, Y(mid - dipMs * half + kk * 2));
+        ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
+        // the two sets of read points
+        for (let j = -half; j <= half; j++) {
+          ctx.fillStyle = SLATE;
+          ctx.beginPath(); ctx.arc(X(PCX + j), Y(mid), 3, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = CRIM; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.arc(X(PCX + j), Y(mid + dipMs * j), 3.2, 0, 6.2832);
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        SEIS.tag(ctx, R.x + 6, R.y + 12, 'horizontal window', SLATE);
+        SEIS.tag(ctx, R.x + 6, R.y + 30, 'dip-steered window', CRIM);
+      },
+    });
+
+    const w2 = rowWidth('row1', 2);
+    const h2 = clamp(Math.round(w2 * 0.52), 180, 240);
+    const flat = patchScore(PATCH.a, 0, S.half, S.kHalf);
+    const dip = patchScore(PATCH.a, S.dip, S.half, S.kHalf);
+    drawGather('c1flat', flat, w2, h2);
+    drawGather('c1dip', dip, w2, h2);
+    drawScore('c1flatS', flat.s, w2);
+    drawScore('c1dipS', dip.s, w2);
+  }
+
+  function drawGather(canvasId, g, w, h) {
+    const arr = new Float32Array(g.J * g.K);
+    for (let i = 0; i < arr.length; i++) arr[i] = g.buf[i];
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 22, y: 8, w: w - 34, h: h - 8 - 24 };
+    ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+    if (S.disp === 'color') {
+      SEIS.drawVarDensity(ctx, arr, g.J, g.K, R, { cmap: SEIS.COLORMAPS.gray, clip: PATCH.pk * 0.9 });
+    } else {
+      SEIS.drawWiggle(ctx, arr, g.J, g.K, R, { clip: PATCH.pk, excursion: EXC, lineWidth: 1 });
+    }
+    SEIS.dashedLine(ctx, R.x, R.y + R.h / 2, R.x + R.w, R.y + R.h / 2,
+      'rgba(132,22,23,.45)', [4, 3], 1.2);
+    SEIS.frame(ctx, R);
+    ctx.save();
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(g.J + ' traces', R.x + R.w / 2, R.y + R.h + 6);
+    ctx.restore();
+  }
+
+  function drawScore(canvasId, s, w) {
+    const h = 50;
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: 22, y: 6, w: w - 34, h: 20 };
+    ctx.save();
+    ctx.fillStyle = '#F1F2EE'; ctx.fillRect(R.x, R.y, R.w, R.h);
+    const fw = clamp(s, 0, 1) * R.w;
+    const n = Math.max(2, Math.round(fw));
+    for (let i = 0; i < n; i++) {
+      const col = ATTR.MAPS.scan((i / n) * clamp(s, 0, 1));
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      ctx.fillRect(R.x + i * (fw / n), R.y, fw / n + 1, R.h);
+    }
+    ctx.strokeStyle = 'rgba(22,25,28,.4)'; ctx.lineWidth = 1;
+    ctx.strokeRect(R.x + 0.5, R.y + 0.5, R.w, R.h);
+    ctx.font = '500 14px "IBM Plex Mono", monospace'; ctx.textBaseline = 'middle';
+    if (fw > 58) { ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(s.toFixed(3), R.x + fw - 8, R.y + R.h / 2); }
+    else { ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(s.toFixed(3), R.x + fw + 8, R.y + R.h / 2); }
+    ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+    ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    ctx.fillText('0', R.x, R.y + R.h + 4);
+    ctx.textAlign = 'right'; ctx.fillText('1 \u2014 identical', R.x + R.w, R.y + R.h + 4);
+    ctx.restore();
+  }
+
+  /* ------------------------------- step 2 ------------------------------ */
+
+  const DIPMAX = 12;
+  function curveData() {
+    const n = 65, flat = [], steer = [];
+    for (let i = 0; i < n; i++) {
+      const d = (DIPMAX * i) / (n - 1);
+      const p = buildPatch(d, S.f);
+      flat.push(patchScore(p.a, 0, S.half, S.kHalf).s);
+      steer.push(patchScore(p.a, d, S.half, S.kHalf).s);
+    }
+    let crit = null;
+    for (let i = 0; i < n; i++) {
+      if (flat[i] < 0.8) { crit = (DIPMAX * i) / (n - 1); break; }
+    }
+    return { flat, steer, n, crit };
+  }
+  let CURVE = null;
+
+  /* Five snapshots of the same window at increasing dip, so you can watch the
+     traces slide out of line rather than read it off a curve. */
+  function drawStep2() {
+    if (!CURVE) CURVE = curveData();
+    const w = pw($('c2'));
+    const N = 5;
+    const cellW = Math.floor((w - 30 - 10 * (N - 1)) / N);
+    const cellH = clamp(Math.round(cellW * 1.15), 130, 190);
+    const h = cellH + 88;
+    const ctx = SEIS.fitCanvas($('c2'), w, h);
+    ctx.clearRect(0, 0, w, h);
+
+    // step across the dips that matter: flat, up to and past the failure point
+    const crit = CURVE.crit === null ? DIPMAX * 0.6 : CURVE.crit;
+    const dips = [0, crit * 0.5, crit, crit * 1.7, crit * 3];
+    const J = 2 * S.half + 1, K = 2 * S.kHalf + 1;
+
+    for (let n = 0; n < N; n++) {
+      const P = buildPatch(dips[n], S.f);
+      const g = patchScore(P.a, 0, S.half, S.kHalf);   // the horizontal window
+      const x0 = 15 + n * (cellW + 10);
+      const R = { x: x0, y: 34, w: cellW, h: cellH };
+      const arr = new Float32Array(J * K);
+      for (let q = 0; q < arr.length; q++) arr[q] = g.buf[q];
+      ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(R.x, R.y, R.w, R.h); ctx.restore();
+      if (S.disp === 'color') {
+        SEIS.drawVarDensity(ctx, arr, J, K, R, { cmap: SEIS.COLORMAPS.gray, clip: P.pk * 0.9 });
+      } else {
+        SEIS.drawWiggle(ctx, arr, J, K, R, { clip: P.pk, excursion: EXC, lineWidth: 1 });
+      }
+      // the sample the window is centered on: what every trace is compared against
+      SEIS.dashedLine(ctx, R.x, R.y + R.h / 2, R.x + R.w, R.y + R.h / 2,
+        'rgba(132,22,23,.95)', [7, 4], 2.4);
+      SEIS.frame(ctx, R);
+
+      // the score, as a small bar under each snapshot
+      const B = { x: R.x, y: R.y + R.h + 10, w: R.w, h: 13 };
+      ctx.save();
+      ctx.fillStyle = '#F1F2EE'; ctx.fillRect(B.x, B.y, B.w, B.h);
+      const fw = clamp(g.s, 0, 1) * B.w, m = Math.max(2, Math.round(fw));
+      for (let q = 0; q < m; q++) {
+        const col = ATTR.MAPS.scan((q / m) * clamp(g.s, 0, 1));
+        ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+        ctx.fillRect(B.x + q * (fw / m), B.y, fw / m + 1, B.h);
+      }
+      ctx.strokeStyle = 'rgba(22,25,28,.35)'; ctx.lineWidth = 1;
+      ctx.strokeRect(B.x + 0.5, B.y + 0.5, B.w, B.h);
+      ctx.font = '600 11px "IBM Plex Mono", monospace';
+      ctx.fillStyle = g.s > 0.8 ? TEAL : CRIM;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(g.s.toFixed(2), B.x + B.w / 2, B.y + B.h + 5);
+      // how much time shift has built up across the window, against one period
+      const shift = dips[n] * 2 * S.half, period = 1000 / S.f;
+      ctx.font = '10px "IBM Plex Mono", monospace'; ctx.fillStyle = SLATE;
+      ctx.fillText((100 * shift / period).toFixed(0) + '% of a period',
+        B.x + B.w / 2, B.y + B.h + 22);
+      ctx.restore();
+      SEIS.tag(ctx, R.x, 20, dips[n].toFixed(1) + ' ms/trace', n === 0 ? SLATE : INK);
+      if (n === 0) {
+        SEIS.tag(ctx, R.x + 4, R.y + R.h / 2 - 13, 'the sample being analyzed', CRIM);
+      }
+    }
+  }
+
+
+  /* --------------------------- steps 3 and 4 --------------------------- */
+
+  function cohPanel(canvasId, c, w, h, extras) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    const off = document.createElement('canvas');
+    off.width = c.gx; off.height = c.gt;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(c.gx, c.gt);
+    for (let b = 0; b < c.gt; b++) {
+      for (let a = 0; a < c.gx; a++) {
+        const u = clamp((c.c[a * c.gt + b] - 0.5) / 0.5, 0, 1);
+        const col = ATTR.MAPS.coherence(u);
+        const q = (b * c.gx + a) * 4;
+        img.data[q] = col[0]; img.data[q + 1] = col[1];
+        img.data[q + 2] = col[2]; img.data[q + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, R.x, R.y, R.w, R.h);
+    ctx.restore();
+    if (extras) extras(ctx, R);
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (NT - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    SEIS.axisBottom(ctx, R, 1, NX, 'trace', (v) => v.toFixed(0), { ticks: 6 });
+  }
+
+  function drawStep3() {
+    if (!COHD) return;
+    const w = pw($('c3seis'));
+    const h = clamp(Math.round(w * 0.30), 200, 280);
+    // 160 traces of wiggle is an unreadable smear; a section this wide is
+    // normally displayed as variable density, so display it that way
+    const ctx = SEIS.fitCanvas($('c3seis'), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    SEIS.drawVarDensity(ctx, SECT, NX, NT, R,
+      { cmap: SEIS.COLORMAPS.gray, clip: SPEAK * 0.7 });
+    SEIS.frame(ctx, R);
+    SEIS.axisLeft(ctx, R, 0, (NT - 1) * DT * 1000, 'time (ms)', (v) => v.toFixed(0), { ticks: 4 });
+    SEIS.axisBottom(ctx, R, 1, NX, 'trace', (v) => v.toFixed(0), { ticks: 6 });
+    cohPanel('c3dip', COHD, w, h);
+    cohPanel('c3flat', COHF, w, h);
+    drawSlices();
+  }
+
+  function slicePanel(canvasId, arr, w, h) {
+    const ctx = SEIS.fitCanvas($(canvasId), w, h);
+    ctx.clearRect(0, 0, w, h);
+    const R = { x: M.l, y: M.t, w: w - M.l - M.r, h: h - M.t - M.b };
+    const off = document.createElement('canvas');
+    off.width = VN; off.height = VN;
+    const octx = off.getContext('2d');
+    const img = octx.createImageData(VN, VN);
+    for (let r = 0; r < VN; r++) {
+      const iy = VN - 1 - r;
+      for (let c = 0; c < VN; c++) {
+        const col = ATTR.MAPS.coherence(clamp((arr[iy * VN + c] - 0.5) / 0.5, 0, 1));
+        const q = (r * VN + c) * 4;
+        img.data[q] = col[0]; img.data[q + 1] = col[1];
+        img.data[q + 2] = col[2]; img.data[q + 3] = 255;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true; ctx.drawImage(off, R.x, R.y, R.w, R.h); ctx.restore();
+    SEIS.frame(ctx, R);
+    SEIS.axisBottom(ctx, R, 1, VN, 'inline \u2192', (v) => v.toFixed(0), { ticks: 5 });
+    SEIS.axisLeft(ctx, R, 1, VN, 'crossline \u2192', (v) => v.toFixed(0), { flip: true, ticks: 5 });
+  }
+
+  function drawSlices() {
+    if (!SLICED) return;
+    const w = rowWidth('rowSlice', 2);
+    const h = clamp(Math.round(w * 0.92), 260, 360);
+    slicePanel('c3sd', SLICED, w, h);
+    slicePanel('c3sf', SLICEF, w, h);
+  }
+
+  const REF_DIP = 2;                               // representative bed dip, ms/trace
+
+  function drawStep4Zoom() {
+    const w = pw($('c4zoom'));
+    const h = clamp(Math.round(w * 0.26), 200, 260);
+    const P = buildPatch(REF_DIP, S.f);
+    const half = S.half, kk = S.kHalf;
+    tracePanel('c4zoom', P.a, PN, PT, P.pk, w, h, {
+      extras: (ctx, R, X, Y) => {
+        const mid = PCT * DT * 1000;
+        const box = (dipMs, color, dash) => {
+          ctx.save();
+          ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip();
+          ctx.strokeStyle = color; ctx.lineWidth = 1.9; ctx.setLineDash(dash);
+          ctx.beginPath();
+          ctx.moveTo(X(PCX - half) - 6, Y(mid - dipMs * half - kk * 2));
+          ctx.lineTo(X(PCX + half) + 6, Y(mid + dipMs * half - kk * 2));
+          ctx.lineTo(X(PCX + half) + 6, Y(mid + dipMs * half + kk * 2));
+          ctx.lineTo(X(PCX - half) - 6, Y(mid - dipMs * half + kk * 2));
+          ctx.closePath(); ctx.stroke();
+          ctx.restore();
+        };
+        box(REF_DIP, TEAL, [1, 0]);
+        box(REF_DIP + S.bias, CRIM, [4, 3]);
+      },
+    });
+  }
+
+  function drawStep4() {
+    if (!COHB) return;
+    drawStep4Zoom();
+    const w = pw($('c4map'));
+    const h = clamp(Math.round(w * 0.30), 200, 280);
+    cohPanel('c4map', COHB, w, h);
+
+  }
+
+  /* =====================================================================
+     READOUTS
+     ===================================================================== */
+
+  function updateStats() {
+    const flat = patchScore(PATCH.a, 0, S.half, S.kHalf).s;
+    const dip = patchScore(PATCH.a, S.dip, S.half, S.kHalf).s;
+    $('s1a').textContent = flat.toFixed(3);
+    $('s1b').textContent = dip.toFixed(3);
+    $('s1c').textContent = S.dip < 0.05
+      ? 'Nothing yet. At zero dip the two windows read the same samples.'
+      : flat > 0.9
+        ? 'Still close to 1. At this dip the misalignment is small compared with the wavelet.'
+        : 'That the reflector is ' + (100 * (1 - flat)).toFixed(0) +
+          '% discontinuous. It is not discontinuous at all.';
+
+    const period = 1000 / S.f;
+    const shift = Math.abs(S.dip) * 2 * S.half;   // a dip either way shifts by the same amount
+    $('s2a').textContent = period.toFixed(1) + ' ms';
+    $('s2b').textContent = shift.toFixed(1) + ' ms  across ' + (2 * S.half + 1) + ' traces';
+    $('s2c').textContent = (100 * shift / period).toFixed(0) + '%';
+    if (CURVE) {
+      $('s2d').textContent = CURVE.crit === null
+        ? 'never, within this range'
+        : CURVE.crit.toFixed(2) + ' ms/trace  (' +
+          ATTR.dipToDegrees(msToP(CURVE.crit), DT, DXM, VEL).toFixed(1) +
+          '\u00b0 at ' + DXM + ' m and ' + VEL + ' m/s)';
+      $('s2e').textContent = CURVE.crit === null
+        ? 'This aperture and frequency tolerate any dip in the range shown.'
+        : 'A horizontal window holds up while the shift across it stays under about a fifth of a ' +
+          'period. Here that is ' + (CURVE.crit * 2 * S.half).toFixed(1) + ' ms out of ' +
+          period.toFixed(0) + ' ms.';
+    }
+
+    if (COHD && COHF) {
+      const d = split(COHD), f = split(COHF);
+      $('s3a').textContent = d.bedMean.toFixed(3) + '  (worst ' + d.bedWorst.toFixed(3) + ')';
+      $('s3b').textContent = d.darkest.toFixed(3);
+      $('s3c').textContent = f.bedMean.toFixed(3) + '  (worst ' + f.bedWorst.toFixed(3) + ')';
+      $('s3d').textContent = f.darkest.toFixed(3);
+      $('s3e').textContent = 'steered ' + (100 * d.hit).toFixed(0) + '%   vs   flat ' +
+        (100 * f.hit).toFixed(0) + '%';
+      $('s3f').textContent = 'Take the darkest point on each row as your fault pick. The steered ' +
+        'volume gets it right ' + (100 * d.hit).toFixed(0) + '% of the time against a background of ' +
+        d.bedMean.toFixed(2) + '. The unsteered one gets it right ' + (100 * f.hit).toFixed(0) +
+        '% of the time; the rest of the time the darkest thing on the row is a fold flank.';
+    }
+
+    if (COHB) {
+      const b = split(COHB);
+      $('s4a').textContent = b.bedMean.toFixed(3);
+      $('s4b').textContent = b.darkest.toFixed(3);
+      $('s4c').textContent = (b.bedMean - b.darkest).toFixed(3) + '   \u00b7  fault found ' +
+        (100 * b.hit).toFixed(0) + '%';
+      let steepest = 0;
+      for (let ix = 0; ix < NX; ix++) steepest = Math.max(steepest, Math.abs(trueDipMs(ix)));
+      $('s4d').textContent = steepest.toFixed(2) + ' ms/trace';
+      const rel = Math.abs(S.bias) / steepest;
+      $('s4e').textContent = Math.abs(S.bias) < 0.05
+        ? 'No error. This is the same panel as step 3.'
+        : rel < 0.3
+          ? 'A modest error, and it has already cost part of the contrast between fault and bedding.'
+          : rel < 0.9
+            ? 'The error is now a large fraction of the structure itself.'
+            : 'The error exceeds the steepest dip in the section. Steering this badly is worse than ' +
+              'not steering, because the volume is labeled as steered.';
+    }
+  }
+
+  function syncLabels() {
+    $('dipV').textContent = S.dip.toFixed(2) + ' ms per trace';
+    $('freqV').textContent = S.f + ' Hz';
+    $('halfV').textContent = (2 * S.half + 1) + ' traces';
+    $('kHalfV').textContent = '\u00b1 ' + (S.kHalf * DT * 1000).toFixed(0) + ' ms';
+    $('noiseV').textContent = S.noise === 0 ? 'none' : S.noise + '%';
+    $('biasV').textContent = (S.bias > 0 ? '+' : '') + S.bias.toFixed(2) + ' ms per trace';
+    $('dWig').setAttribute('aria-pressed', S.disp === 'wiggle');
+    $('dCol').setAttribute('aria-pressed', S.disp === 'color');
+  }
+
+  function pushToInputs() {
+    ['dip', 'half', 'kHalf', 'noise', 'bias'].forEach((id) => { $(id).value = S[id]; });
+    $('freq').value = S.f;
+  }
+
+  /* =====================================================================
+     PLUMBING
+     ===================================================================== */
+
+  /* Only the pane on screen is drawn; a canvas in a hidden pane has no width
+     and would come out at zero size. */
+  function drawAll() {
+    if (visible('p1')) drawStep1();
+    if (visible('p2')) drawStep2();
+    if (visible('p3')) drawStep3();
+    if (visible('p4')) drawStep4();
+    syncLabels(); updateStats();
+  }
+
+  let heavy = null;
+  function scheduleSection(rebuild) {
+    clearTimeout(heavy);
+    heavy = setTimeout(() => {
+      if (rebuild) buildSection();
+      computeSection();
+      computeSlices();
+      drawStep3(); drawStep4(); updateStats();
+    }, 80);
+  }
+
+  function patchChanged() {
+    PATCH = buildPatch(S.dip, S.f);
+    CURVE = null;
+    drawStep1(); drawStep2(); syncLabels(); updateStats(); saveState();
+  }
+
+  $('dip').addEventListener('input', () => {
+    S.dip = parseFloat($('dip').value);
+    PATCH = buildPatch(S.dip, S.f);
+    drawStep1(); drawStep2(); syncLabels(); updateStats(); saveState();
+  });
+  $('freq').addEventListener('input', () => {
+    S.f = parseFloat($('freq').value); patchChanged(); scheduleSection(true);
+  });
+  ['half', 'kHalf'].forEach((id) => $(id).addEventListener('input', () => {
+    S[id] = parseFloat($(id).value); patchChanged(); scheduleSection(false);
+  }));
+  $('noise').addEventListener('input', () => {
+    S.noise = parseFloat($('noise').value); syncLabels(); saveState(); scheduleSection(true);
+  });
+  $('bias').addEventListener('input', () => {
+    S.bias = parseFloat($('bias').value);
+    if (COHB) {
+      COHB = cohField(SECT, NX, NT, Object.assign(winOpts(), { grid: biasedGrid(S.bias) }));
+      drawStep4();
+    }
+    syncLabels(); updateStats(); saveState();
+  });
+
+  const setDisp = (v) => { S.disp = v; drawAll(); saveState(); };
+  $('dWig').addEventListener('click', () => setDisp('wiggle'));
+  $('dCol').addEventListener('click', () => setDisp('color'));
+
+  $('resetBtn').addEventListener('click', () => {
+    S = Object.assign({}, DEF);
+    PATCH = buildPatch(S.dip, S.f); CURVE = null;
+    pushToInputs(); buildSection(); computeSection(); computeSlices(); drawAll(); saveState();
+  });
+
+  const PANES = ['p1', 'p2', 'p3', 'p4', 'pw', 'pe', 'pk', 'pm'];
+  const STEPNAMES = {
+    p1: 'Two windows', p2: 'When it fails', p3: 'A whole section', p4: 'A wrong dip',
+    pw: 'Why it matters', pe: 'Exercises', pk: 'Key points', pm: 'Method',
+  };
+
+  function buildStepNav() {
+    PANES.forEach((id, i) => {
+      const pane = $(id);
+      if (!pane || pane.querySelector('.stepnav')) return;
+      const prev = PANES[i - 1], next = PANES[i + 1];
+      const nav = document.createElement('div');
+      nav.className = 'stepnav';
+      const mk = (target, text, ghost) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn' + (ghost ? ' ghost' : '') + ' small';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          showTab(target);
+          const t = document.querySelector('.tabhint');
+          if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return b;
+      };
+      nav.appendChild(prev ? mk(prev, '\u2190 ' + STEPNAMES[prev], true)
+                           : document.createElement('span'));
+      const where = document.createElement('span');
+      where.className = 'where';
+      where.textContent = i < 4 ? 'step ' + (i + 1) + ' of 4' : STEPNAMES[id];
+      nav.appendChild(where);
+      nav.appendChild(next ? mk(next, STEPNAMES[next] + ' \u2192')
+                           : document.createElement('span'));
+      pane.appendChild(nav);
+    });
+  }
+
+  function showTab(id) {
+    PANES.forEach((q) => { const el = $(q); if (el) el.hidden = q !== id; });
+    document.querySelectorAll('#tabs button').forEach((b) => {
+      b.setAttribute('aria-selected', b.dataset.tab === id);
+    });
+    // the wavelet and window settings matter on every step, so the header
+    // stays up and only steps aside for the reference tabs
+    const lab = document.querySelector('.labhead');
+    if (lab) lab.hidden = (id === 'pw' || id === 'pe' || id === 'pk' || id === 'pm');
+    const last = (id === 'pk' || id === 'pm');
+    if ($('nextup')) $('nextup').hidden = !last;
+    if ($('pager')) $('pager').hidden = !last;
+    S.tab = id;
+    drawAll();
+    saveState();
+  }
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.addEventListener('click', () => showTab(b.dataset.tab));
+  });
+
+  /* The masthead links open a reference tab rather than jumping to an anchor
+     inside a pane that is hidden until its tab is chosen. */
+  document.querySelectorAll('.masthead a[data-tab]').forEach((a) => {
+    a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      showTab(a.dataset.tab);
+      const strip = $('tabs');
+      if (strip && strip.scrollIntoView) strip.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 140); });
+
+  buildSection();
+  computeSection();
+  computeSlices();
+  pushToInputs();
+  buildStepNav();
+  showTab(PANES.indexOf(S.tab) >= 0 ? S.tab : 'p1');
+  document.fonts && document.fonts.ready.then(drawAll);
+})();
+</script>
+<a class="book-backlink" href="../../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>
