@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Colormaps Actually Work</title>
+<meta name="description" content="Interactive teaching modules on color, color bars and the display of seismic attributes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>How colormaps <b>actually</b> work</a>
+    <nav>
+      <a href="#modules">Modules</a>
+      <a href="#about">About</a>
+      <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a>
+    </nav>
+  </header>
+
+  <!-- ================================ HERO ================================ -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">AASPI &nbsp;·&nbsp; University of Oklahoma</p>
+        <h1 class="title">Every decision you make about a seismic attribute comes from
+          <em>a picture</em> of it.</h1>
+        <p class="lede">Between the numbers and the picture sit a colormap and a value range. They decide
+          which parts of the data separate into visible features and which are compressed into colors the
+          eye cannot tell apart. Change either one and the same volume yields a different map, with nothing
+          on the display to say so.</p>
+        <p class="lede">These modules open that up. Build a channel, break it with faults, add noise, then
+          put the result through two colormaps at once at a value range you control, and watch which
+          features survive. There is nothing to install.</p>
+        <p class="lede"><b>What you need first.</b> They are written for undergraduate geology and
+          geophysics students. You should know what a seismic trace is and what a reflector is. No color
+          science is assumed; that is what module 01 is for. Each attribute used here has a short
+          explanation built into the modules, and a link out to the module set that covers it properly.</p>
+
+        <p class="lede"><b>What you should be able to do afterwards.</b> Say which class of colormap an
+          attribute needs and why. Set a display range from the distribution rather than from the extremes.
+          Tell a boundary that is in the data from one the display invented, in a few seconds, on any
+          figure. Check whether a figure works for a reader with a color vision deficiency. And record a
+          display so that somebody else can reproduce it.</p>
+        <p class="hero-cta"><a class="btn" href="modules/00-why-the-colormap-matters.html">Start with
+          module 00 &rarr;</a></p>
+      </div>
+
+      <div class="hero-panel">
+        <canvas id="heroMosaic" aria-label="One seismic attribute map drawn twelve times, each in a different colormap"></canvas>
+        <p class="hero-cap">One attribute, twelve colormaps. This is the reflection strength over a channel
+          system, computed once and displayed twelve ways at the same value range. Everything that differs
+          between these panels was put there by the color.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== MODULES =============================== -->
+  <section id="modules" class="modules">
+    <div class="sec-head">
+      <h2>Modules</h2>
+      <p class="lede">In order. Each one runs on the same synthetic model, so the channel, the faults and
+        the pockmarks are the same features throughout and only the display changes.</p>
+    </div>
+
+    <div class="card-grid">
+
+      <a class="card" href="modules/00-why-the-colormap-matters.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><defs><linearGradient id="g0a" x1="0" x2="1"><stop offset="0" stop-color="#00008f"/><stop offset=".3" stop-color="#00d4ff"/><stop offset=".55" stop-color="#7cff79"/><stop offset=".78" stop-color="#ff9b00"/><stop offset="1" stop-color="#7f0000"/></linearGradient><linearGradient id="g0b" x1="0" x2="1"><stop offset="0" stop-color="#010102"/><stop offset=".35" stop-color="#12405e"/><stop offset=".7" stop-color="#5b9fc8"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><rect x="18" y="26" width="164" height="20" fill="url(#g0a)"/><rect x="18" y="58" width="164" height="20" fill="url(#g0b)"/><rect x="18" y="26" width="164" height="20" fill="none" stroke="#16191C" stroke-width="1.2"/><rect x="18" y="58" width="164" height="20" fill="none" stroke="#16191C" stroke-width="1.2"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">00</div>
+          <h3>Why the colormap matters</h3>
+          <p>The synthetic model behind every module, the seismic made from it, and one attribute put
+            through two colormaps at the same fixed range.</p>
+          <div class="q">Is that feature in the data, or in the color table?</div>
+        </div>
+        <span class="flag next">Start here</span>
+      </a>
+
+      <a class="card" href="modules/01-how-a-color-is-made.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#0b0b0c"/><circle cx="84" cy="44" r="24" fill="#f00" opacity=".8"/><circle cx="116" cy="44" r="24" fill="#0f0" opacity=".8"/><circle cx="100" cy="70" r="24" fill="#00f" opacity=".8"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">01</div>
+          <h3>How a color is made</h3>
+          <p>Adding light on a screen, removing it with ink on paper, and a colormap seen as three
+            functions of one variable.</p>
+          <div class="q">Why did that figure print differently?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/02-hue-lightness-saturation.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><defs><linearGradient id="g2a" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="g2b" x1="0" x2="1"><stop offset="0" stop-color="#8a8a8a"/><stop offset="1" stop-color="#2f6fd0"/></linearGradient><linearGradient id="g2c" x1="0" x2="1"><stop offset="0" stop-color="#a06a6a"/><stop offset=".5" stop-color="#6a9a6a"/><stop offset="1" stop-color="#6a76a8"/></linearGradient></defs><rect x="18" y="20" width="164" height="16" fill="url(#g2a)"/><rect x="18" y="44" width="164" height="16" fill="url(#g2b)"/><rect x="18" y="68" width="164" height="16" fill="url(#g2c)"/><text x="186" y="32" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8" fill="#F6F4EE">lightness</text></svg></div>
+        <div class="card-body">
+          <div class="card-no">02</div>
+          <h3>Hue, lightness and saturation</h3>
+          <p>Which of the three carries fine detail, which carries order, and which carries category,
+            measured on a test pattern and on seismic.</p>
+          <div class="q">Why does grayscale still win for edges?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/03-perceptual-uniformity.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><line x1="18" y1="60" x2="182" y2="60" stroke="#C9CDD2" stroke-width="1.2" stroke-dasharray="4 3"/><polyline points="18,84 34,58 50,76 66,42 82,80 98,36 114,78 130,50 146,82 162,44 182,66" fill="none" stroke="#841617" stroke-width="2"/><polyline points="18,62 50,60 82,61 114,59 146,60 182,61" fill="none" stroke="#5C6670" stroke-width="1.8"/><text x="18" y="24" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#5C6670">uniform would be flat</text></svg></div>
+        <div class="card-body">
+          <div class="card-no">03</div>
+          <h3>Perceptual uniformity</h3>
+          <p>Equal steps in the data that are not equal steps in appearance, the boundaries that creates,
+            and every map in the library measured the same way.</p>
+          <div class="q">Where did that edge come from?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/04-sequential-diverging-cyclic.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><defs><linearGradient id="g4a" x1="0" x2="1"><stop offset="0" stop-color="#010102"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="g4b" x1="0" x2="1"><stop offset="0" stop-color="#0d2f66"/><stop offset=".5" stop-color="#e9e6e2"/><stop offset="1" stop-color="#6b1414"/></linearGradient><linearGradient id="g4c" x1="0" x2="1"><stop offset="0" stop-color="#733a63"/><stop offset=".25" stop-color="#3f7fa6"/><stop offset=".5" stop-color="#c6b17a"/><stop offset=".75" stop-color="#9e4a3c"/><stop offset="1" stop-color="#733a63"/></linearGradient></defs><rect x="18" y="20" width="164" height="16" fill="url(#g4a)"/><rect x="18" y="44" width="164" height="16" fill="url(#g4b)"/><rect x="18" y="68" width="164" height="16" fill="url(#g4c)"/><line x1="100" y1="42" x2="100" y2="62" stroke="#841617" stroke-width="1.6"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">04</div>
+          <h3>Sequential, diverging, cyclic</h3>
+          <p>Matching the class of colormap to the mathematics of the attribute, where the neutral point
+            lands, and what happens at the wrap.</p>
+          <div class="q">Which class does this attribute need?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/05-color-vision-deficiency.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><circle cx="72" cy="42" r="22" fill="#c0392b"/><circle cx="72" cy="42" r="22" fill="none" stroke="#16191C" stroke-width="1.1"/><circle cx="128" cy="42" r="22" fill="#27a05a"/><circle cx="128" cy="42" r="22" fill="none" stroke="#16191C" stroke-width="1.1"/><circle cx="72" cy="82" r="17" fill="#8a7b2e"/><circle cx="72" cy="82" r="17" fill="none" stroke="#16191C" stroke-width="1.1"/><circle cx="128" cy="82" r="17" fill="#8d7c33"/><circle cx="128" cy="82" r="17" fill="none" stroke="#16191C" stroke-width="1.1"/><text x="176" y="46" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8" fill="#5C6670">shown</text><text x="176" y="86" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8" fill="#5C6670">seen</text></svg></div>
+        <div class="card-body">
+          <div class="card-no">05</div>
+          <h3>Color vision deficiency</h3>
+          <p>Protan, deutan and tritan simulation with a severity control, applied to the seismic displays
+            and to the picks drawn over them.</p>
+          <div class="q">Who cannot see what I just mapped?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/06-dynamic-range-and-clipping.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><path d="M18 86 L34 84 L50 66 L66 34 L82 26 L98 40 L114 62 L130 76 L146 83 L162 85 L182 86 Z" fill="#E3E6E8" stroke="#5C6670" stroke-width="1.3"/><rect x="18" y="16" width="38" height="70" fill="#841617" opacity=".12"/><rect x="140" y="16" width="42" height="70" fill="#841617" opacity=".12"/><line x1="56" y1="14" x2="56" y2="90" stroke="#841617" stroke-width="2"/><line x1="140" y1="14" x2="140" y2="90" stroke="#841617" stroke-width="2"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">06</div>
+          <h3>Dynamic range and clipping</h3>
+          <p>Histograms with the limits marked, percentile clips, what forty bad samples do to a display,
+            nonlinear stretch, and gain on a section.</p>
+          <div class="q">Where should the ends of the color bar go?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/07-continuous-and-discrete.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><defs><linearGradient id="g7a" x1="0" x2="1"><stop offset="0" stop-color="#010102"/><stop offset=".4" stop-color="#1d5d86"/><stop offset=".75" stop-color="#84b4d4"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs><rect x="18" y="24" width="164" height="18" fill="url(#g7a)"/><g><rect x="18" y="58" width="32.8" height="18" fill="#0b2437"/><rect x="50.8" y="58" width="32.8" height="18" fill="#1d5d86"/><rect x="83.6" y="58" width="32.8" height="18" fill="#5390b8"/><rect x="116.4" y="58" width="32.8" height="18" fill="#a8cadf"/><rect x="149.2" y="58" width="32.8" height="18" fill="#f2f6f9"/></g><rect x="18" y="58" width="164" height="18" fill="none" stroke="#16191C" stroke-width="1"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">07</div>
+          <h3>Continuous and discrete color</h3>
+          <p>Quantizing a colormap, where the bin edges go, and why classification output needs color that
+            claims no order at all.</p>
+          <div class="q">How many colors does this display need?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/08-corendering.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><defs><linearGradient id="g8a" x1="0" x2="1"><stop offset="0" stop-color="#0b2437"/><stop offset=".45" stop-color="#2f7fae"/><stop offset="1" stop-color="#eef4f8"/></linearGradient></defs><rect x="0" y="0" width="200" height="104" fill="url(#g8a)"/><path d="M26 100 C58 72 74 82 96 52 C118 22 148 38 180 20" fill="none" stroke="#000" stroke-width="5" opacity=".72"/><path d="M8 26 C44 44 74 30 108 62 C136 88 158 76 192 86" fill="none" stroke="#000" stroke-width="3" opacity=".55"/><path d="M120 4 C130 34 116 56 132 100" fill="none" stroke="#000" stroke-width="2.5" opacity=".45"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">08</div>
+          <h3>Corendering two attributes</h3>
+          <p>Hue from one, lightness from another, and transparency masking, and what each one does to the
+            attribute it modifies.</p>
+          <div class="q">Can I show two things without hiding both?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/09-rgb-and-cmy-blending.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#0b0b0c"/><g style="mix-blend-mode:screen"><circle cx="82" cy="42" r="30" fill="#f00"/><circle cx="118" cy="42" r="30" fill="#0f0"/><circle cx="100" cy="72" r="30" fill="#00f"/></g></svg></div>
+        <div class="card-body">
+          <div class="card-no">09</div>
+          <h3>RGB and CMY blending</h3>
+          <p>Three attributes into three channels, the eight corners of the color cube, and the spectral
+            decomposition case.</p>
+          <div class="q">What is that blend actually showing?</div>
+        </div>
+      </a>
+
+      <a class="card" href="modules/10-building-a-display.html">
+        <div class="thumb"><svg viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"><rect width="200" height="104" fill="#F6F4EE"/><rect x="18" y="18" width="76" height="68" fill="#fff" stroke="#C9CDD2" stroke-width="1.4"/><defs><linearGradient id="g10" x1="0" x2="1"><stop offset="0" stop-color="#0b2437"/><stop offset=".5" stop-color="#3f86b0"/><stop offset="1" stop-color="#eef3f7"/></linearGradient></defs><rect x="24" y="24" width="64" height="44" fill="url(#g10)"/><rect x="24" y="73" width="64" height="7" fill="url(#g10)" stroke="#16191C" stroke-width=".8"/><rect x="106" y="18" width="76" height="68" fill="#fff" stroke="#C9CDD2" stroke-width="1.4"/><line x1="112" y1="28" x2="176" y2="28" stroke="#841617" stroke-width="2.4"/><line x1="112" y1="38" x2="158" y2="38" stroke="#C9CDD2" stroke-width="2.4"/><line x1="112" y1="48" x2="170" y2="48" stroke="#C9CDD2" stroke-width="2.4"/><line x1="112" y1="58" x2="146" y2="58" stroke="#C9CDD2" stroke-width="2.4"/><line x1="112" y1="68" x2="164" y2="68" stroke="#C9CDD2" stroke-width="2.4"/><line x1="112" y1="78" x2="136" y2="78" stroke="#C9CDD2" stroke-width="2.4"/></svg></div>
+        <div class="card-body">
+          <div class="card-no">10</div>
+          <h3>Building a display</h3>
+          <p>Every control in one place, the order to set them in, four checks that take seconds, and the
+            record that makes a figure reproducible.</p>
+          <div class="q">What do I write down beside the figure?</div>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- =============================== ABOUT ================================ -->
+  <section id="about" class="about">
+    <div class="about-copy">
+      <h2>About</h2>
+      <p>Built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, School of Geosciences,
+        University of Oklahoma, with the Attribute Assisted Seismic Processing and Interpretation
+        (<a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a>) consortium.</p>
+
+      <p>Companion to <em>How Geometric Attributes Actually Work</em>, which covers what the attributes
+        measure. This set covers what happens to them on the way to the screen. It follows Bedle and
+        Moreno-Ward (2025), <em>Techniques for improved visualization and interpretation of seismic
+        attributes using scientific colormaps</em>, Interpretation, 13, B25&ndash;B37, doi:
+        <a href="https://doi.org/10.1190/INT-2025-0003.1">10.1190/INT-2025-0003.1</a>, which works the same
+        material on 3D seismic data from the Great South Basin, New Zealand.</p>
+
+      <p>The colormaps here are the published definitions rather than approximations: Crameri (2018) for
+        Oslo, Roma, RomaO, Lajolla, Batlow and Vik; Thyng et al. (2016) for balance; Smith and van der Walt
+        (2015) for Viridis. Rainbow, turbo, red-white-blue and a cyclic HSV map are included for
+        comparison, because a comparison needs something to compare against.</p>
+
+      <p>Everything runs in the browser. No installation and no account. Nothing you do inside a module
+        &mdash; no slider, no click, no trace you generate &mdash; is transmitted anywhere. The module code
+        makes no network requests of its own.</p>
+
+      <p>The one request each page does make is a page-view count, which records that the page was opened
+        and nothing else. No cookie is set and no identifier is stored, and nothing about what you did on
+        the page is sent. We keep that count for two reasons &mdash; so the modules people actually use are
+        the ones that get improved, and so we can show the university that you all are using these, which
+        is how they keep getting built.</p>
+
+      <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use,
+        adapt and share, including in teaching, provided the source is credited and any adaptation is
+        released under the same license. If you use it in a course or a talk, a credit line and a link back
+        are all that is asked.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <p>Heather Bedle and April Moreno-Ward, School of Geosciences, University of Oklahoma.</p>
+      <p class="lic">To cite: H. Bedle and A. Moreno-Ward, <i>How Colormaps Actually Work</i>, University of
+        Oklahoma, <span class="k">hbedle-subsurface.github.io/seismic-colormap</span>.</p>
+      <p class="lic">Other module sets:
+        <a href="https://hbedle-subsurface.github.io/seismic_resolution">seismic resolution</a> &middot;
+        <a href="https://hbedle-subsurface.github.io/single-trace">single-trace attributes</a> &middot;
+        <a href="https://hbedle-subsurface.github.io/geometric-attributes">geometric attributes</a> &middot;
+        <a href="https://hbedle-subsurface.github.io/avo-basics">AVO</a></p>
+    </div>
+  </footer>
+</div>
+
+<script src="assets/count.js"></script>
+<script src="assets/cmapdata.js"></script>
+<script src="assets/colormaps.js"></script>
+<script src="assets/colormodel.js"></script>
+<script>
+/* The banner: the synthetic attribute from the modules, drawn once per
+   colormap. It is the argument the whole site makes, so it is made
+   from real data rather than from a decorative gradient. */
+(function () {
+  'use strict';
+
+  /* traditional and scientific alternating, so neighbouring tiles differ and
+     the comparison is there to be made without anything being labeled good */
+  var SHOW = ['jet', 'viridis', 'bgyor', 'oslo',
+              'turbo', 'roma', 'rainbowwc', 'batlow',
+              'lajolla', 'balance', 'romaO', 'gray'];
+  var COLS = 4, LABEL = 15, GAP = 5;
+
+  var cv = document.getElementById('heroMosaic');
+  if (!cv) return;
+  var field = null, NX = 0, NY = 0;
+
+  function build() {
+    var m = Synthetic.build({});
+    var v = m.slice('envelope');
+    /* every second sample: the banner is small and this halves the work */
+    NX = Math.floor(m.nx / 2); NY = Math.floor(m.ny / 2);
+    field = new Float32Array(NX * NY);
+    for (var y = 0; y < NY; y++) {
+      for (var x = 0; x < NX; x++) field[y * NX + x] = v[(2 * y) * m.nx + 2 * x];
+    }
+  }
+
+  function draw() {
+    var w = cv.parentNode.clientWidth || 520;
+    if (w < 160) return;
+    var rows = Math.ceil(SHOW.length / COLS);
+    var tw = (w - GAP * (COLS - 1)) / COLS;
+    var th = tw * NY / NX;
+    var h = rows * (th + LABEL + GAP) - GAP;
+    var r = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var off = document.createElement('canvas');
+    off.width = NX; off.height = NY;
+    var octx = off.getContext('2d');
+
+    SHOW.forEach(function (key, i) {
+      var cx = (i % COLS) * (tw + GAP);
+      var cy = Math.floor(i / COLS) * (th + LABEL + GAP);
+      var img = octx.createImageData(NX, NY);
+      Colormaps.apply(field, img, { name: key, min: 0, max: 0.16 });
+      octx.putImageData(img, 0, 0);
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(cx, cy, tw, th); ctx.clip();
+      ctx.imageSmoothingEnabled = true;
+      ctx.translate(cx, cy + th); ctx.scale(1, -1);
+      ctx.drawImage(off, 0, 0, tw, th);
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(22,25,28,.35)'; ctx.lineWidth = 1;
+      ctx.strokeRect(cx + 0.5, cy + 0.5, tw - 1, th - 1);
+
+      ctx.font = '10px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#5C6670';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      /* a couple of the names are longer than a tile is wide */
+      var name = Colormaps.meta[key].name;
+      while (name.length > 4 && ctx.measureText(name).width > tw - 2) {
+        name = name.slice(0, -2) + '\u2026';
+      }
+      ctx.fillText(name, cx + 1, cy + th + 3);
+    });
+  }
+
+  function start() { build(); draw(); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', start);
+  } else { start(); }
+
+  var t;
+  window.addEventListener('resize', function () {
+    clearTimeout(t); t = setTimeout(draw, 160);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+<a class="book-backlink" href="../../index.html" title="Back to the exercises for Seismic Attributes for Geologists" style="position:fixed;left:12px;bottom:12px;z-index:2147483000;font:500 12px/1 'IBM Plex Sans',system-ui,sans-serif;background:#1B5E8C;color:#fff;padding:7px 12px;border-radius:999px;text-decoration:none;opacity:.9;box-shadow:0 1px 4px rgba(0,0,0,.25)">&larr; Book exercises</a>
+</body>
+</html>
