@@ -1,0 +1,93 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>A line through a sand wedge</h2>
+        <p class="card-sub">A synthetic line with a few flat reflections and a soft sand wedge in the middle, thinning from left to right, with the same top and base reflection coefficients from one end to the other. The section can be shown as amplitude or as any of the instantaneous attributes, and the marker picks one trace for the panels below.</p>
+        <div class="controls">
+          <div class="ctl"><label for="att">Show</label>
+            <select id="att">
+              <option value="amp" selected>Amplitude</option>
+              <option value="env">Envelope</option>
+              <option value="phase">Instantaneous phase</option>
+              <option value="cos">Cosine of phase</option>
+              <option value="freq">Instantaneous frequency</option>
+              <option value="sweet">Sweetness</option>
+              <option value="avt">Amplitude volume transform</option>
+            </select></div>
+          <div class="ctl"><label for="f">Peak frequency <span class="val" id="fV">25 Hz</span></label><input type="range" id="f" min="10" max="60" step="1" value="25"></div>
+          <div class="ctl"><label for="mk">Marker trace <span class="val" id="mkV"></span></label><input type="range" id="mk" min="0" max="119" step="1" value="60"></div>
+        </div>
+        <canvas class="plot section" id="sect" aria-label="Synthetic line. Drag to move the marker."></canvas>
+        <div class="plot-key"><span id="secKey"></span><span>Green line: the marker trace (drag on the section or the curve)</span></div>
+        <h3 class="panel-label">Peak envelope along the wedge</h3>
+        <canvas class="plot section" id="tune" aria-label="Peak envelope of the wedge reflection against wedge thickness"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Wedge at the marker</span><b id="rTh">&mdash;</b></div>
+          <div class="stat"><span>Peak envelope at the marker</span><b id="rEnv">&mdash;</b></div>
+          <div class="stat key"><span>Largest envelope, at a thickness of</span><b id="rTune">&mdash;</b></div>
+          <div class="stat"><span>Period of the wavelet</span><b id="rPer">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>One trace as a rotating arrow</h2>
+        <p class="card-sub">The trace at the marker and its Hilbert transform, read together as an arrow that turns as time goes on (Figures 1 and 2). Its length is the envelope, its angle the instantaneous phase, and the rate it turns the instantaneous frequency. Clicking on the plots moves the time cursor.</p>
+        <div class="calc-grid">
+          <canvas class="plot" id="trc" aria-label="Trace, quadrature, envelope and instantaneous frequency against time"></canvas>
+          <canvas class="plot" id="arrow" aria-label="The rotating arrow at the time cursor"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Time cursor</span><b id="rT">&mdash;</b></div>
+          <div class="stat"><span>Envelope</span><b id="rA">&mdash;</b></div>
+          <div class="stat"><span>Instantaneous phase</span><b id="rP">&mdash;</b></div>
+          <div class="stat key"><span>Instantaneous frequency</span><b id="rF">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Sweetness</h2>
+        <p class="card-sub">Two anomalies with the same envelope, one built with a 15 Hz wavelet and one with a 48 Hz wavelet, as in Figure 8. Sweetness is the envelope divided by the square root of the envelope-weighted average frequency in a 22 ms window.</p>
+        <canvas class="plot" id="sw" aria-label="Two anomalies with equal envelope and their sweetness"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Average frequency, A and B</span><b id="rFab">&mdash;</b></div>
+          <div class="stat"><span>Sweetness, A and B</span><b id="rSab">&mdash;</b></div>
+          <div class="stat key"><span>Sweetness of A over B</span><b id="rRatio">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab4">
+        <h2>Amplitude volume transform</h2>
+        <p class="card-sub">The AVT in two steps on the trace at the marker: a running RMS of the amplitude in a short window, then a Hilbert transform of that curve, a 90&deg; phase rotation. The window length is the one choice.</p>
+        <div class="controls">
+          <div class="ctl"><label for="win">RMS window <span class="val" id="winV">&plusmn;10 ms</span></label><input type="range" id="win" min="4" max="30" step="1" value="10"></div>
+          <div class="ctl"><label>Step</label><div class="seg" id="step"><button data-s="1">1 Running RMS</button><button data-s="2" aria-pressed="true">2 AVT</button></div></div>
+        </div>
+        <canvas class="plot" id="avt" aria-label="The running RMS and the AVT"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Running RMS below zero</span><b id="rRms0">&mdash;</b></div>
+          <div class="stat key"><span>AVT below zero</span><b id="rAvt0">&mdash;</b></div>
+          <div class="stat"><span>Mean of the AVT</span><b id="rAvtM">&mdash;</b></div>
+        </div>
+      </section>
+      <section class="card" id="lab5">
+        <h2>Relative acoustic impedance</h2>
+        <p class="card-sub">The round trip of Figure 11. An impedance profile gives reflection coefficients, a wavelet turns them into a trace, and integrating the trace and band-passing it gives relative acoustic impedance, drawn in red over the true profile in gray. The model is the blocky profile of Figure 11, with a slow upward trend; the well is a real impedance log from Maui-4, offshore Taranaki.</p>
+        <div class="controls">
+          <div class="ctl"><label>Profile</label><div class="seg" id="raiSrc"><button data-s="model" aria-pressed="true">Model</button><button data-s="well">Maui-4 well</button></div></div>
+          <div class="ctl"><label for="raiF">Wavelet peak frequency <span class="val" id="raiFV">30 Hz</span></label><input type="range" id="raiF" min="10" max="60" step="1" value="30"></div>
+          <div class="ctl"><label for="raiLo">Lowest frequency kept <span class="val" id="raiLoV">6 Hz</span></label><input type="range" id="raiLo" min="2" max="15" step="1" value="6"></div>
+        </div>
+        <canvas class="plot" id="rai" aria-label="Impedance, reflection coefficients, trace and relative impedance against time"></canvas>
+        <div class="plot-key"><span id="raiKey"></span></div>
+        <div class="readouts" id="raiModelOut">
+          <div class="stat"><span>Thin bed comes out as</span><b id="rThin">&mdash;</b></div>
+          <div class="stat key"><span>Thick bed, middle, share of its true step</span><b id="rThick">&mdash;</b></div>
+          <div class="stat"><span>Slow trend recovered</span><b id="rTrend">&mdash;</b></div>
+        </div>
+        <div class="readouts" id="raiWellOut" hidden>
+          <div class="stat"><span>Mean impedance of the log</span><b id="rMean">&mdash;</b></div>
+          <div class="stat"><span>Shape match, in the recorded band</span><b id="rMatch">&mdash;</b></div>
+          <div class="stat key"><span>Share of each value the survey never recorded</span><b id="rShare">&mdash;</b></div>
+        </div>
+        <p class="card-note">Maui-4 log: open-file data from New Zealand Petroleum &amp; Minerals, used with acknowledgement.</p>
+      </section>
+    </div>

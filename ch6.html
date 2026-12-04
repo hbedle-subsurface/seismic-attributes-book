@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 6 lab: Measuring similarity | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 6: energy ratio, semblance and Sobel similarity, the vertical window, and filtering ahead of coherence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html" aria-current="page"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 6 &middot; Coherence</p>
+    <h1 class="title">Measuring <em>similarity</em></h1>
+    <p class="lede">This lab goes with Chapter 6. The first panel computes three coherence algorithms on one window of traces, the way Figure 2 compares them, as the amplitude, the waveform and a small offset change across the window. The second sets the vertical window from the dominant frequency, and the third shows what filtering along structure and edge-preserving filtering do to a fault before coherence is computed.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Three ways to measure similarity</h2>
+        <p class="card-sub">Nine flat traces in one analysis window, after Figure 2. The amplitude can change from one side to the other, the waveform can change (a phase rotation), and the right half can be offset in time, like a small fault. Energy ratio, semblance and Sobel filter similarity are computed on the same window.</p>
+        <div class="controls">
+          <div class="ctl"><label for="ca">Amplitude changes sideways <span class="val" id="caV">0%</span></label><input type="range" id="ca" min="0" max="0.9" step="0.05" value="0"></div>
+          <div class="ctl"><label for="cp">Waveform changes sideways <span class="val" id="cpV">0&deg;</span></label><input type="range" id="cp" min="0" max="180" step="5" value="0"></div>
+          <div class="ctl"><label for="cs">Offset of the right half <span class="val" id="csV">0 ms</span></label><input type="range" id="cs" min="0" max="20" step="1" value="0"></div>
+          <div class="ctl"><label for="cn">Noise <span class="val" id="cnV">0%</span></label><input type="range" id="cn" min="0" max="0.5" step="0.05" value="0"></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="win" aria-label="The nine traces in the analysis window"></canvas>
+          <canvas class="plot" id="bars" aria-label="Energy ratio, semblance and Sobel similarity"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat key"><span>Energy ratio</span><b id="rEr">&mdash;</b></div>
+          <div class="stat key"><span>Semblance</span><b id="rSe">&mdash;</b></div>
+          <div class="stat key"><span>Sobel filter similarity</span><b id="rSo">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Choosing the vertical window</h2>
+        <p class="card-sub">A vertical half-window of a quarter to a half of the dominant period keeps the window short enough to follow one reflection and long enough to average out noise.</p>
+        <div class="controls">
+          <div class="ctl"><label for="wf">Dominant frequency (Hz)</label><input type="number" id="wf" value="30" min="5" step="1"></div>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Dominant period</span><b id="rPer">&mdash;</b></div>
+          <div class="stat key"><span>Half-window, a quarter to a half of the period</span><b id="rHw">&mdash;</b></div>
+          <div class="stat"><span>Whole window</span><b id="rWw">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Filtering ahead of coherence</h2>
+        <p class="card-sub">A noisy synthetic section with a normal fault, filtered three ways before semblance is computed along dip: not at all, with a mean along the reflectors, and with an edge-preserving filter that keeps the window with the lowest variance, as in Chapter 2.</p>
+        <div class="controls">
+          <div class="ctl"><label>Filter</label><div class="seg" id="filt"><button data-f="none" aria-pressed="true">None</button><button data-f="mean">Along structure</button><button data-f="edge">Edge-preserving</button></div></div>
+          <div class="ctl"><label>Show</label><div class="seg" id="sv"><button data-v="amp">Amplitude</button><button data-v="coh" aria-pressed="true">Coherence</button></div></div>
+        </div>
+        <canvas class="plot" id="fsec" aria-label="Filtered section or its coherence"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Coherence away from the fault</span><b id="rBg">&mdash;</b></div>
+          <div class="stat"><span>Coherence at the fault</span><b id="rFa">&mdash;</b></div>
+          <div class="stat key"><span>Width of the low-coherence band</span><b id="rWd">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 6. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the similarity panel of the Chapter 6 lab, move the slider for amplitude changing sideways and leave the waveform alone. Which of energy ratio, semblance and Sobel similarity responds, and which doesn't?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Figure 2</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Energy ratio doesn't respond, because a window that is one waveform scaled trace by trace still has a single pattern, and it reads exactly 1.000 however strong the amplitude change is. Semblance drops, to about 0.94 when the amplitude falls by 55% across the window, and Sobel similarity drops further, to about 0.84, because both respond to amplitude as well as waveform. Figure 2 shows the same thing at discontinuity B, where energy ratio is 0.99, semblance 0.85 and Sobel 0.62.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>For a data set with a dominant frequency of 30 Hz, what vertical half-window corresponds to a quarter to a half of the dominant period? Work it out first, then check it in the lab.</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The period is 1/30 s, about 33 ms. A quarter to a half of that is about 8 to 17 ms, so a half-height of about ±8 to ±17 ms, and a whole window of half a period to a full period. ±20 ms is a common default that's a little larger.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>In the filtering panel, what do filtering along structure and edge-preserving filtering each do to the fault in the noisy section, and why does that matter for coherence?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>Filtering along structure averages the noise out along the reflectors, but it averages across the fault too. In the lab the background coherence rises from about 0.81 to 0.99, but the fault rises from about 0.25 to 0.88, so it nearly disappears into a smeared band. Edge-preserving filtering avoids averaging across the fault, so the background still rises to about 0.98 while the fault stays low, at about 0.34, in a band about 25 m wide against 38 m before filtering. Coherence computed after edge-preserving filtering shows the fault more clearly against a cleaner background.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>On a time slice in your own data with faults and a channel system, compute energy ratio and semblance with the same parameters. Are the faults the same, and does the channel interior look different?</p>
+          <div class="ex-links"><span class="tag data">Your data or a public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The faults usually match, since a fault changes both waveform and amplitude. Differences tend to show up in the channel interior and in acquisition footprint, where amplitude changes without much change in waveform, and so semblance responds and energy ratio doesn't.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch6.js"></script>
+</body>
+</html>

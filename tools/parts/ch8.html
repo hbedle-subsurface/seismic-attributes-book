@@ -1,0 +1,32 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Building a co-occurrence matrix</h2>
+        <p class="card-sub">A synthetic section with three kinds of seismic character: flat continuous reflectors, a steeply dipping flank and a chaotic zone. The amplitudes in a small window are scaled by their root-mean-square value and quantized to a few gray levels, and every pair of neighboring levels adds one count to the matrix, at row i and column j and again at row j and column i, as in Figure 1. Clicking on the section moves the window.</p>
+        <div class="controls">
+          <div class="ctl"><label for="ws">Window <span class="val" id="wsV">6 &times; 6</span></label><input type="range" id="ws" min="3" max="21" step="1" value="6"></div>
+          <div class="ctl"><label for="gl">Gray levels <span class="val" id="glV">5</span></label><input type="range" id="gl" min="2" max="64" step="1" value="5"></div>
+          <div class="ctl"><label>Directions counted</label>
+            <div class="seg" id="dirs"><button data-d="E" aria-pressed="true">East</button><button data-d="N">North</button><button data-d="NE">NE</button><button data-d="NW">NW</button></div></div>
+        </div>
+        <canvas class="plot" id="sec" aria-label="Synthetic section with the analysis window"></canvas>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:12px">
+          <canvas class="plot" id="grid" aria-label="Gray levels in the window"></canvas>
+          <canvas class="plot" id="mat" aria-label="The co-occurrence matrix"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Pairs counted</span><b id="rPairs">&mdash;</b></div>
+          <div class="stat key"><span>Total of the counts (symmetric)</span><b id="rTot">&mdash;</b></div>
+          <div class="stat"><span>Cells in the matrix that hold a count</span><b id="rOcc">&mdash;</b></div>
+          <div class="stat"><span>Contrast &middot; dissimilarity</span><b id="rC">&mdash;</b></div>
+          <div class="stat"><span>Homogeneity</span><b id="rH">&mdash;</b></div>
+          <div class="stat"><span>GLCM energy &middot; entropy</span><b id="rE">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Which texture attributes repeat each other</h2>
+        <p class="card-sub">Seven texture attributes computed across the whole section, with a 7 &times; 7 window, 8 gray levels and all four directions, and the correlation between every pair of them. Strongly correlated attributes carry much the same information, which is the point of Figure 5.</p>
+        <canvas class="plot" id="corr" aria-label="Correlation matrix of seven texture attributes"></canvas>
+        <div class="plot-key"><span>Color: correlation from &minus;1 (blue) through 0 (white) to +1 (red); the number in each cell is the correlation.</span></div>
+      </section>
+    </div>

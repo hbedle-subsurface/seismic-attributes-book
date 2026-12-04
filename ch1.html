@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 1 lab: The trace, tuning and resolution | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 1: a wedge model built from the rocks of Figure 3, and a resolution calculator for Figure 4 and Math Box 1.1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html" aria-current="page"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 1 &middot; Introduction to Seismic Attributes</p>
+    <h1 class="title">The trace, tuning <em>and resolution</em></h1>
+    <p class="lede">This lab goes with the primer in Chapter 1. The wedge uses the shale, gas sand and limestone of Figure 3 and the same 30 Hz zero-phase wavelet, with an increase in impedance shown as a red peak. The calculator below it works through Figure 4 and Math Box 1.1.</p>
+  </section>
+
+  <div class="lab-grid">
+<div class="lab-col">
+      <section class="card" id="wedge">
+        <h2>Wedge model</h2>
+        <p class="card-sub">One bed in shale, thinning from the left to nothing on the right. The rocks and the wavelet are the same all the way across, and only the thickness changes.</p>
+        <div class="controls">
+          <div class="ctl">
+            <label for="rock">Bed</label>
+            <select id="rock">
+              <option value="brine" selected>Brine sand</option>
+              <option value="gas">Gas sand (Figure 3)</option>
+              <option value="lime">Limestone (Figure 3)</option>
+            </select>
+          </div>
+          <div class="ctl">
+            <label for="freq">Peak frequency <span class="val" id="fV">30 Hz</span></label>
+            <input type="range" id="freq" min="10" max="80" step="1" value="30">
+          </div>
+          <div class="ctl">
+            <label for="hmax">Thickest end <span class="val" id="hV">60 m</span></label>
+            <input type="range" id="hmax" min="30" max="120" step="5" value="60">
+          </div>
+          <div class="ctl">
+            <label for="mk">Marker <span class="val" id="mkV">60.0 m</span></label>
+            <input type="range" id="mk" min="0" max="60" step="0.1" value="60">
+          </div>
+        </div>
+        <canvas class="plot section" id="section" aria-label="Synthetic seismic section across the wedge. Drag to move the marker."></canvas>
+        <div class="plot-key">
+          <span><i style="border-color:#16191C;border-top-style:dashed"></i>top and base of the bed</span>
+          <span><i style="border-color:#2E8B62"></i>marker (drag on either plot)</span>
+          <label style="margin-left:auto;display:flex;align-items:center;gap:6px"><input type="checkbox" id="wig" checked> wiggles</label>
+        </div>
+        <h3 class="panel-label">Amplitude across the wedge</h3>
+        <canvas class="plot section" id="curve" aria-label="Peak amplitude against bed thickness"></canvas>
+        <div class="plot-key">
+          <span><i style="border-color:#16191C"></i>peak amplitude</span>
+          <span><i style="border-color:#5C6670;border-top-style:dashed"></i>a thick bed of the same rock</span>
+          <span><i style="border-color:#1B5E8C;border-top-style:dashed"></i>a quarter wavelength</span>
+          <span><b style="color:#2E8B62">&#9679;</b> tuning</span>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Wavelength in the bed</span><b id="rLam">&mdash;</b></div>
+          <div class="stat"><span>Quarter wavelength</span><b id="rQuarter">&mdash;</b></div>
+          <div class="stat key"><span>Tuning thickness</span><b id="rTune">&mdash;</b></div>
+          <div class="stat"><span>Tuning, two-way time</span><b id="rTuneMs">&mdash;</b></div>
+          <div class="stat"><span>Tuning as a fraction of &lambda;</span><b id="rTuneFrac">&mdash;</b></div>
+          <div class="stat"><span>Top / base reflection coefficient</span><b id="rR">&mdash;</b></div>
+          <div class="stat"><span>Marker: thickness</span><b id="rH">&mdash;</b></div>
+          <div class="stat"><span>Marker: peak amplitude</span><b id="rAmp">&mdash;</b></div>
+          <div class="stat wide"><span>At the marker</span><b id="rVerdict">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="calc">
+        <h2>Resolution calculator</h2>
+        <p class="card-sub">The relationships behind Figure 4 and Math Box 1.1: the thinnest bed we can resolve, &lambda;&nbsp;/&nbsp;4 with &lambda;&nbsp;=&nbsp;V&nbsp;/&nbsp;f, and the Fresnel zone before migration, r<sub>F</sub>&nbsp;&asymp;&nbsp;(V&#772;&nbsp;/&nbsp;2)&nbsp;&radic;(t&nbsp;/&nbsp;f). The map is to scale.</p>
+        <div class="calc-grid">
+          <div>
+            <div class="controls" style="grid-template-columns:1fr 1fr">
+              <div class="ctl"><label for="cf">Dominant frequency (Hz)</label><input type="number" id="cf" value="20" min="1" step="1"></div>
+              <div class="ctl"><label for="cv">Interval velocity (m/s)</label><input type="number" id="cv" value="3000" min="100" step="50"></div>
+              <div class="ctl"><label for="ct">Two-way time (s)</label><input type="number" id="ct" value="2.0" min="0.05" step="0.05"></div>
+              <div class="ctl"><label for="ca">Average velocity (m/s)</label><input type="number" id="ca" value="3000" min="100" step="50"></div>
+            </div>
+            <div class="readouts">
+              <div class="stat"><span>Wavelength &lambda;</span><b id="oLam">&mdash;</b></div>
+              <div class="stat key"><span>Thinnest resolvable bed, &lambda;/4</span><b id="oQ">&mdash;</b></div>
+              <div class="stat key"><span>Fresnel radius before migration</span><b id="oR">&mdash;</b></div>
+              <div class="stat"><span>Fresnel zone across</span><b id="oD">&mdash;</b></div>
+            </div>
+          </div>
+          <div>
+            <canvas class="plot" id="map" aria-label="Map view of the Fresnel zone against a 200 m wide channel"></canvas>
+            <div class="plot-key">
+              <span><i style="border-color:#C8102E"></i>Fresnel zone before migration</span>
+              <span><b style="color:#C8102E">&#9679;</b> after 3D migration (schematic)</span>
+              <span><i style="border-color:#F2B705;border-top-width:6px"></i>200 m channel</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 1. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the Chapter 1 lab, start from the brine sand at 30 Hz and drag the marker to the brightest column of the wedge. Is it at the thick end, and how does the tuning thickness compare with a quarter of a wavelength?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>No, it's well short of the thick end. At 30 Hz the brightest column is about 20 m thick, against a quarter wavelength of about 26 m in the brine sand, so it's close to a fifth of a wavelength. For a Ricker wavelet the measured tuning thickness is about 20% thinner than the rule of thumb. Below that the bed keeps thinning, but the seismic gets dimmer, not thinner.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>Switch the bed to the gas sand of Figure 3. What happens to the tuning thickness, in milliseconds and in meters, and what happens to the amplitude?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figure 3</span></div>
+          <details class="answer"><summary>Show answer</summary><p>In time it doesn't move at all, 13 ms of two-way time at 30 Hz, because that's set by the wavelet. In meters it drops from about 20 m to about 16 m, because the gas sand is slower, so the wavelength in it is shorter and the same time thickness holds less rock. The reflection coefficients go from about ±0.05 to ±0.11, so the whole wedge gets about two and a half times brighter, and the top of the bed turns from a red peak into a blue trough, as in Figure 3. Brightness and resolution are separate questions.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>Back on the brine sand, push the peak frequency from 20 Hz to 60 Hz. What happens to the tuning thickness, and what does that say about resolution in deep targets?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The tuning thickness scales as one over the frequency, from about 30 m at 20 Hz to about 10 m at 60 Hz, so tripling the frequency makes the resolvable bed three times thinner. Deep targets have high velocities and have lost their high frequencies to attenuation, so resolution is poorest there.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>Using the rule of thumb in Figure 4, what is the thinnest bed we can resolve with a 25 Hz reflection in rock with an interval velocity of 3500 m/s? If that reflection is at 1.5 s two-way time and the average velocity down to it is 2800 m/s, about how large is the Fresnel zone before migration (Math Box 1.1, equation 4)? Work it out first, then check it in the lab's resolution calculator.</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Open the calculator</button><span class="tag">Book: Figure 4, Math Box 1.1</span></div>
+          <details class="answer"><summary>Show answer</summary><p>A quarter of a 140 m wavelength (3500 m/s divided by 25 Hz), so about 35 m. The Fresnel zone radius before migration is about half of 2800 m/s times the square root of 1.5 s divided by 25 Hz, which is roughly 340 m. A feature much smaller than that, a narrow channel or a small reef, gets smeared across a patch several hundred meters wide until migration collapses it.</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>Pick a data set you know and a geological question you'd like it to answer. Using Figure 5, which attribute families would you try first, and why?</p>
+          <div class="ex-links"><span class="tag">Book: Figure 5</span><span class="tag data">A data set you know</span></div>
+          <details class="answer"><summary>Show answer</summary><p>There's no single answer. The point is to start from the question and work toward the attribute, and not the other way round.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch1.js"></script>
+</body>
+</html>

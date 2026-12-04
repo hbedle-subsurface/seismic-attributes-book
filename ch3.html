@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 3 lab: The complex trace | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 3: instantaneous attributes on a synthetic line with a sand wedge, the rotating arrow, sweetness, the AVT and relative acoustic impedance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html" aria-current="page"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 3 &middot; Instantaneous Attributes</p>
+    <h1 class="title">The complex <em>trace</em></h1>
+    <p class="lede">This lab goes with Chapter 3. A synthetic line with a soft sand wedge can be shown as any of the instantaneous attributes, and one trace at a time can be read as the rotating arrow of Figures 1 and 2. Below that, the two anomalies of Figure 8 show how sweetness responds to frequency, the next panel builds the amplitude volume transform in its two steps, and the last one runs the relative acoustic impedance round trip of Figure 11, on a model and on a real well.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>A line through a sand wedge</h2>
+        <p class="card-sub">A synthetic line with a few flat reflections and a soft sand wedge in the middle, thinning from left to right, with the same top and base reflection coefficients from one end to the other. The section can be shown as amplitude or as any of the instantaneous attributes, and the marker picks one trace for the panels below.</p>
+        <div class="controls">
+          <div class="ctl"><label for="att">Show</label>
+            <select id="att">
+              <option value="amp" selected>Amplitude</option>
+              <option value="env">Envelope</option>
+              <option value="phase">Instantaneous phase</option>
+              <option value="cos">Cosine of phase</option>
+              <option value="freq">Instantaneous frequency</option>
+              <option value="sweet">Sweetness</option>
+              <option value="avt">Amplitude volume transform</option>
+            </select></div>
+          <div class="ctl"><label for="f">Peak frequency <span class="val" id="fV">25 Hz</span></label><input type="range" id="f" min="10" max="60" step="1" value="25"></div>
+          <div class="ctl"><label for="mk">Marker trace <span class="val" id="mkV"></span></label><input type="range" id="mk" min="0" max="119" step="1" value="60"></div>
+        </div>
+        <canvas class="plot section" id="sect" aria-label="Synthetic line. Drag to move the marker."></canvas>
+        <div class="plot-key"><span id="secKey"></span><span>Green line: the marker trace (drag on the section or the curve)</span></div>
+        <h3 class="panel-label">Peak envelope along the wedge</h3>
+        <canvas class="plot section" id="tune" aria-label="Peak envelope of the wedge reflection against wedge thickness"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Wedge at the marker</span><b id="rTh">&mdash;</b></div>
+          <div class="stat"><span>Peak envelope at the marker</span><b id="rEnv">&mdash;</b></div>
+          <div class="stat key"><span>Largest envelope, at a thickness of</span><b id="rTune">&mdash;</b></div>
+          <div class="stat"><span>Period of the wavelet</span><b id="rPer">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>One trace as a rotating arrow</h2>
+        <p class="card-sub">The trace at the marker and its Hilbert transform, read together as an arrow that turns as time goes on (Figures 1 and 2). Its length is the envelope, its angle the instantaneous phase, and the rate it turns the instantaneous frequency. Clicking on the plots moves the time cursor.</p>
+        <div class="calc-grid">
+          <canvas class="plot" id="trc" aria-label="Trace, quadrature, envelope and instantaneous frequency against time"></canvas>
+          <canvas class="plot" id="arrow" aria-label="The rotating arrow at the time cursor"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Time cursor</span><b id="rT">&mdash;</b></div>
+          <div class="stat"><span>Envelope</span><b id="rA">&mdash;</b></div>
+          <div class="stat"><span>Instantaneous phase</span><b id="rP">&mdash;</b></div>
+          <div class="stat key"><span>Instantaneous frequency</span><b id="rF">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Sweetness</h2>
+        <p class="card-sub">Two anomalies with the same envelope, one built with a 15 Hz wavelet and one with a 48 Hz wavelet, as in Figure 8. Sweetness is the envelope divided by the square root of the envelope-weighted average frequency in a 22 ms window.</p>
+        <canvas class="plot" id="sw" aria-label="Two anomalies with equal envelope and their sweetness"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Average frequency, A and B</span><b id="rFab">&mdash;</b></div>
+          <div class="stat"><span>Sweetness, A and B</span><b id="rSab">&mdash;</b></div>
+          <div class="stat key"><span>Sweetness of A over B</span><b id="rRatio">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab4">
+        <h2>Amplitude volume transform</h2>
+        <p class="card-sub">The AVT in two steps on the trace at the marker: a running RMS of the amplitude in a short window, then a Hilbert transform of that curve, a 90&deg; phase rotation. The window length is the one choice.</p>
+        <div class="controls">
+          <div class="ctl"><label for="win">RMS window <span class="val" id="winV">&plusmn;10 ms</span></label><input type="range" id="win" min="4" max="30" step="1" value="10"></div>
+          <div class="ctl"><label>Step</label><div class="seg" id="step"><button data-s="1">1 Running RMS</button><button data-s="2" aria-pressed="true">2 AVT</button></div></div>
+        </div>
+        <canvas class="plot" id="avt" aria-label="The running RMS and the AVT"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Running RMS below zero</span><b id="rRms0">&mdash;</b></div>
+          <div class="stat key"><span>AVT below zero</span><b id="rAvt0">&mdash;</b></div>
+          <div class="stat"><span>Mean of the AVT</span><b id="rAvtM">&mdash;</b></div>
+        </div>
+      </section>
+      <section class="card" id="lab5">
+        <h2>Relative acoustic impedance</h2>
+        <p class="card-sub">The round trip of Figure 11. An impedance profile gives reflection coefficients, a wavelet turns them into a trace, and integrating the trace and band-passing it gives relative acoustic impedance, drawn in red over the true profile in gray. The model is the blocky profile of Figure 11, with a slow upward trend; the well is a real impedance log from Maui-4, offshore Taranaki.</p>
+        <div class="controls">
+          <div class="ctl"><label>Profile</label><div class="seg" id="raiSrc"><button data-s="model" aria-pressed="true">Model</button><button data-s="well">Maui-4 well</button></div></div>
+          <div class="ctl"><label for="raiF">Wavelet peak frequency <span class="val" id="raiFV">30 Hz</span></label><input type="range" id="raiF" min="10" max="60" step="1" value="30"></div>
+          <div class="ctl"><label for="raiLo">Lowest frequency kept <span class="val" id="raiLoV">6 Hz</span></label><input type="range" id="raiLo" min="2" max="15" step="1" value="6"></div>
+        </div>
+        <canvas class="plot" id="rai" aria-label="Impedance, reflection coefficients, trace and relative impedance against time"></canvas>
+        <div class="plot-key"><span id="raiKey"></span></div>
+        <div class="readouts" id="raiModelOut">
+          <div class="stat"><span>Thin bed comes out as</span><b id="rThin">&mdash;</b></div>
+          <div class="stat key"><span>Thick bed, middle, share of its true step</span><b id="rThick">&mdash;</b></div>
+          <div class="stat"><span>Slow trend recovered</span><b id="rTrend">&mdash;</b></div>
+        </div>
+        <div class="readouts" id="raiWellOut" hidden>
+          <div class="stat"><span>Mean impedance of the log</span><b id="rMean">&mdash;</b></div>
+          <div class="stat"><span>Shape match, in the recorded band</span><b id="rMatch">&mdash;</b></div>
+          <div class="stat key"><span>Share of each value the survey never recorded</span><b id="rShare">&mdash;</b></div>
+        </div>
+        <p class="card-note">Maui-4 log: open-file data from New Zealand Petroleum &amp; Minerals, used with acknowledgement.</p>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 3. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the Chapter 3 lab, the line has a sand wedge built into it, with the same top and base reflection coefficients from one end to the other. At the default 25 Hz, read the peak envelope along the wedge. Roughly what two-way time thickness gives the largest envelope, and how does it compare with the 40 ms period of the wavelet?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The envelope is largest where the wedge is about 15 ms thick in two-way time, a bit more than a third of the 40 ms period. That's the tuning thickness, just under a fifth of a wavelength in depth, close to the 30 Hz model in Figure 6. The lab gives a peak envelope of about 0.20 at 15 ms, against 0.12 at 40 ms and 0.04 at 2 ms, even though the reflection coefficients never change.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the rotating-arrow panel, put the time cursor where the envelope is close to zero, between reflections. Why does instantaneous frequency spike there, sometimes to negative values?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figures 2 and 7</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Instantaneous frequency is the rate at which the phase turns. Where the envelope is small, the rotating arrow passes close to the origin, and a small change in the trace swings its angle a long way, so the rate of turning becomes very large or reverses. At the cursor the lab picks, the envelope is about 0.01 and the frequency reads about −24 Hz on a 25 Hz wavelet. That's why wavelet frequency is measured at envelope peaks (Figure 7b).</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>Two anomalies have the same envelope, one with a 15 Hz wavelet and one with a 48 Hz wavelet. From the definition of sweetness, by what factor should the low-frequency anomaly be brighter? Why is the factor in the sweetness panel, and in Figure 8, a little smaller?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Show the panel</button><span class="tag">Book: Figure 8</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Sweetness divides the envelope by the square root of frequency, so the ratio is √(48/15), about 1.79. The lab gives about 1.72 and Figure 8 about 1.6, because the frequency used is an envelope-weighted average over a window, which doesn't equal the peak frequency of either wavelet exactly. In the lab those averages come out near 17 and 49 Hz.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>In the amplitude volume transform panel, read what fraction of the AVT is below zero, and compare it with the running RMS that goes into the last step. What does the Hilbert transform add, and what doesn't it add?</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The running RMS is a square root, so none of it is below zero. After the Hilbert transform about half of the AVT, 48% of the line, is below zero, and its mean is essentially zero. Nothing new was added, because the Hilbert transform is a 90° phase rotation. It drops the constant offset and keeps every other frequency at the same strength, and what that does is give the result zero crossings, so it can be displayed and tracked like seismic.</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>In the relative impedance panel, with the model at 30 Hz, compare the red curve with the true profile. Which parts of the profile come back, and which don't? Then lower the frequency to 15 Hz and raise it to 60 Hz. Last, switch to the Maui-4 well. How much of each impedance value on that log did the survey never record?</p>
+          <div class="ex-links"><button class="btn small" data-setup="5">Set up the lab</button><span class="tag">Book: Figure 11</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The thin hard bed comes back as higher impedance, and the top and base of the thick soft bed come back with the right sense of change. The middle of the thick bed drifts back toward the background, keeping only about 17% of its true step at 30 Hz, against about two thirds near its top, and the slow upward trend doesn't come back at all. At 15 Hz the wavelet carries more low frequencies, and the middle keeps nearly 60% of its step, while at 60 Hz it keeps none. On the Maui-4 log about 90% of each value is the level and slow trend that no survey records, and lowering the lowest frequency kept from 6 to 2 Hz barely changes that. So the missing part has to come from the wells, which is what the word relative is telling us (Figure 11).</p></details>
+        </div></li>
+        <li class="ex" id="ex6"><div class="ex-no">6</div><div class="ex-body">
+          <p>Load a public seismic volume, such as the Great South Basin, F3 from the Dutch North Sea or the Netherlands SCAN 2D lines, and display amplitude, envelope and cosine of phase side by side. Pick one feature that stands out in an attribute display. Is it in the amplitude section, does it make geological sense, and could it be noise, footprint or an artifact of the color bar?</p>
+          <div class="ex-links"><span class="tag">A public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>This one is open, and the reasoning matters more than the conclusion. A feature that appears only in cosine of phase, at very low amplitude, is a candidate for noise, since cosine of phase shows every event at equal strength.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="data/maui4.js"></script>
+<script src="assets/lab.js"></script>
+<script src="labs/ch3.js"></script>
+</body>
+</html>

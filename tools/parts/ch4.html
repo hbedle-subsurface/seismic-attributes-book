@@ -1,0 +1,55 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>The spectrum of a thin bed</h2>
+        <p class="card-sub">A bed with top and base reflection coefficients of equal size and opposite sign, as in Math Box 4.1. Its own spectrum has notches at 1/T, 2/T and so on, where T is its two-way time thickness, and the recorded spectrum is that times the spectrum of the wavelet.</p>
+        <div class="controls">
+          <div class="ctl"><label for="T">Bed thickness, two-way time <span class="val" id="TV">16.7 ms</span></label><input type="range" id="T" min="2" max="60" step="0.1" value="16.7"></div>
+          <div class="ctl"><label for="f0">Wavelet peak frequency <span class="val" id="f0V">30 Hz</span></label><input type="range" id="f0" min="10" max="60" step="1" value="30"></div>
+        </div>
+        <canvas class="plot" id="spec" aria-label="Spectra of the bed, the wavelet and the recorded response"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>the bed alone, |R(f)|</span><span><i style="border-color:#E8814A"></i>the wavelet</span><span><i style="border-color:#16191C"></i>recorded, |W(f)| |R(f)|</span></div>
+        <div class="readouts">
+          <div class="stat key"><span>First notch, 1/T</span><b id="rN">&mdash;</b></div>
+          <div class="stat"><span>Peak of the bed alone, 1/(2T)</span><b id="rP">&mdash;</b></div>
+          <div class="stat"><span>Peak of the recorded spectrum</span><b id="rPr">&mdash;</b></div>
+          <div class="stat"><span>Thickness at 3000 m/s</span><b id="rH">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Components, balancing and blending</h2>
+        <p class="card-sub">A modeled channel in map view, after Figures 3 and 8: a thalweg up to 37.5 m thick, flanks near 25 m, levees of 10 m and a thin splay, at 3000 m/s, imaged with a wavelet whose spectrum peaks at 30 Hz. Each spectral component is the strength of the response at one frequency. Clicking on the map reads the values there.</p>
+        <div class="controls">
+          <div class="ctl"><label for="fr">Red <span class="val" id="frV">20 Hz</span></label><input type="range" id="fr" min="8" max="80" step="1" value="20"></div>
+          <div class="ctl"><label for="fg">Green <span class="val" id="fgV">30 Hz</span></label><input type="range" id="fg" min="8" max="80" step="1" value="30"></div>
+          <div class="ctl"><label for="fb">Blue <span class="val" id="fbV">40 Hz</span></label><input type="range" id="fb" min="8" max="80" step="1" value="40"></div>
+          <div class="ctl"><label for="show">Show</label>
+            <select id="show"><option value="blend" selected>RGB blend</option><option value="r">Red component alone</option><option value="g">Green component alone</option><option value="b">Blue component alone</option><option value="thick">Thickness (the model)</option></select></div>
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="bal"> Balanced (each component divided by its average over the map)</label></div>
+        </div>
+        <canvas class="plot" id="map" aria-label="Map view of the channel"></canvas>
+        <div class="plot-key"><span id="mapKey"></span></div>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor: thickness</span><b id="rTh">&mdash;</b></div>
+          <div class="stat"><span>Red, green, blue (0 to 1)</span><b id="rRGB">&mdash;</b></div>
+          <div class="stat key"><span>Average of red, green, blue before balancing (30 Hz = 1)</span><b id="rAvg">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>The shadow test</h2>
+        <p class="card-sub">Three places along a line give the same bright low-frequency anomaly at the target, for three different reasons: A, a thin bed near tuning; B, a stronger impedance contrast; C, a gas column that attenuates, as in Figure 11. A reflection beneath the target is the test, because only attenuation changes what reaches the interval below.</p>
+        <div class="controls">
+          <div class="ctl"><label for="Q">Q of the gas column <span class="val" id="QV">15</span></label><input type="range" id="Q" min="5" max="100" step="1" value="15"></div>
+          <div class="ctl"><label for="tg">Gas column, two-way time <span class="val" id="tgV">80 ms</span></label><input type="range" id="tg" min="10" max="150" step="5" value="80"></div>
+        </div>
+        <canvas class="plot" id="shad" aria-label="Spectrum of the reflection beneath each location"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>beside the target</span><span><i style="border-color:#1B5E8C"></i>beneath A</span><span><i style="border-color:#2E8B62"></i>beneath B</span><span><i style="border-color:#C8102E"></i>beneath C</span></div>
+        <div class="readouts">
+          <div class="stat"><span>Peak frequency beside</span><b id="rPb">&mdash;</b></div>
+          <div class="stat"><span>Beneath A and B</span><b id="rPab">&mdash;</b></div>
+          <div class="stat key"><span>Beneath C</span><b id="rPc">&mdash;</b></div>
+          <div class="stat"><span>Beneath C, against beside: 12 Hz and 45 Hz</span><b id="rLf">&mdash;</b></div>
+        </div>
+      </section>
+    </div>

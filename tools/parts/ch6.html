@@ -1,0 +1,49 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Three ways to measure similarity</h2>
+        <p class="card-sub">Nine flat traces in one analysis window, after Figure 2. The amplitude can change from one side to the other, the waveform can change (a phase rotation), and the right half can be offset in time, like a small fault. Energy ratio, semblance and Sobel filter similarity are computed on the same window.</p>
+        <div class="controls">
+          <div class="ctl"><label for="ca">Amplitude changes sideways <span class="val" id="caV">0%</span></label><input type="range" id="ca" min="0" max="0.9" step="0.05" value="0"></div>
+          <div class="ctl"><label for="cp">Waveform changes sideways <span class="val" id="cpV">0&deg;</span></label><input type="range" id="cp" min="0" max="180" step="5" value="0"></div>
+          <div class="ctl"><label for="cs">Offset of the right half <span class="val" id="csV">0 ms</span></label><input type="range" id="cs" min="0" max="20" step="1" value="0"></div>
+          <div class="ctl"><label for="cn">Noise <span class="val" id="cnV">0%</span></label><input type="range" id="cn" min="0" max="0.5" step="0.05" value="0"></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="win" aria-label="The nine traces in the analysis window"></canvas>
+          <canvas class="plot" id="bars" aria-label="Energy ratio, semblance and Sobel similarity"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat key"><span>Energy ratio</span><b id="rEr">&mdash;</b></div>
+          <div class="stat key"><span>Semblance</span><b id="rSe">&mdash;</b></div>
+          <div class="stat key"><span>Sobel filter similarity</span><b id="rSo">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Choosing the vertical window</h2>
+        <p class="card-sub">A vertical half-window of a quarter to a half of the dominant period keeps the window short enough to follow one reflection and long enough to average out noise.</p>
+        <div class="controls">
+          <div class="ctl"><label for="wf">Dominant frequency (Hz)</label><input type="number" id="wf" value="30" min="5" step="1"></div>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Dominant period</span><b id="rPer">&mdash;</b></div>
+          <div class="stat key"><span>Half-window, a quarter to a half of the period</span><b id="rHw">&mdash;</b></div>
+          <div class="stat"><span>Whole window</span><b id="rWw">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Filtering ahead of coherence</h2>
+        <p class="card-sub">A noisy synthetic section with a normal fault, filtered three ways before semblance is computed along dip: not at all, with a mean along the reflectors, and with an edge-preserving filter that keeps the window with the lowest variance, as in Chapter 2.</p>
+        <div class="controls">
+          <div class="ctl"><label>Filter</label><div class="seg" id="filt"><button data-f="none" aria-pressed="true">None</button><button data-f="mean">Along structure</button><button data-f="edge">Edge-preserving</button></div></div>
+          <div class="ctl"><label>Show</label><div class="seg" id="sv"><button data-v="amp">Amplitude</button><button data-v="coh" aria-pressed="true">Coherence</button></div></div>
+        </div>
+        <canvas class="plot" id="fsec" aria-label="Filtered section or its coherence"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Coherence away from the fault</span><b id="rBg">&mdash;</b></div>
+          <div class="stat"><span>Coherence at the fault</span><b id="rFa">&mdash;</b></div>
+          <div class="stat key"><span>Width of the low-coherence band</span><b id="rWd">&mdash;</b></div>
+        </div>
+      </section>
+    </div>

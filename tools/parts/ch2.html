@@ -1,0 +1,76 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Color and display</h2>
+        <p class="card-sub">One synthetic area, a channel cut by two faults, shown through five attributes. The color bar, its range and a simulation of color vision deficiency can all be changed, and the histogram shows where the color bar limits fall on the data.</p>
+        <div class="controls">
+          <div class="ctl"><label for="attr">Attribute</label>
+            <select id="attr">
+              <option value="env" selected>Envelope</option>
+              <option value="coh">Coherence</option>
+              <option value="kmean">Mean curvature</option>
+              <option value="kpos">Most-positive curvature</option>
+              <option value="phase">Instantaneous phase</option>
+            </select></div>
+          <div class="ctl"><label for="cmap">Color bar</label>
+            <select id="cmap">
+              <option value="rainbow" selected>Rainbow</option>
+              <option value="gray">Gray (sequential)</option>
+              <option value="viridis">Viridis (sequential)</option>
+              <option value="lajolla">Lajolla (sequential)</option>
+              <option value="oslo">Oslo (sequential)</option>
+              <option value="balance">Balance (diverging)</option>
+              <option value="romaO">RomaO (cyclic)</option>
+            </select></div>
+          <div class="ctl"><label for="range">Color bar range</label>
+            <select id="range">
+              <option value="full" selected>Full range of the data</option>
+              <option value="clip">Clip at percentiles</option>
+              <option value="sym">Symmetric about zero</option>
+            </select></div>
+          <div class="ctl"><label for="clip">Clip each end <span class="val" id="clipV">2%</span></label>
+            <input type="range" id="clip" min="0" max="45" step="0.5" value="2"></div>
+          <div class="ctl"><label for="cvd">Color vision simulation</label>
+            <select id="cvd">
+              <option value="none" selected>None</option>
+              <option value="protan">Protan (red-blind)</option>
+              <option value="deutan">Deutan (green-blind)</option>
+              <option value="tritan">Tritan (blue-blind)</option>
+            </select></div>
+          <div class="ctl"><label for="sev">Severity <span class="val" id="sevV">100%</span></label>
+            <input type="range" id="sev" min="0" max="1" step="0.05" value="1"></div>
+        </div>
+        <canvas class="plot" id="map" aria-label="Map view of the selected attribute"></canvas>
+        <h3 class="panel-label">Histogram and color bar limits</h3>
+        <canvas class="plot" id="hist" aria-label="Histogram of the attribute with the color bar limits"></canvas>
+        <h3 class="panel-label">Lightness along the color bar, as seen</h3>
+        <canvas class="plot" id="light" aria-label="Lightness of the color bar from its low end to its high end"></canvas>
+        <div class="readouts">
+          <div class="stat key"><span>Colors used by the middle half of the data</span><b id="rMid">&mdash;</b></div>
+          <div class="stat"><span>Samples saturated at the ends</span><b id="rSat">&mdash;</b></div>
+          <div class="stat"><span>Color bar limits</span><b id="rLim">&mdash;</b></div>
+          <div class="stat"><span>Lightness from low to high</span><b id="rLight">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Conditioning: edge-preserving filtering</h2>
+        <p class="card-sub">A noisy synthetic section with a normal fault. The filter smooths along the local dip, and two similarity thresholds decide how much of each sample is smoothed: below s low a sample is left alone, above s high it gets the full smoothing, and in between the two are blended.</p>
+        <div class="controls">
+          <div class="ctl"><label for="slo">s low <span class="val" id="sloV">0.60</span></label><input type="range" id="slo" min="0" max="1" step="0.01" value="0.6"></div>
+          <div class="ctl"><label for="shi">s high <span class="val" id="shiV">0.80</span></label><input type="range" id="shi" min="0" max="1" step="0.01" value="0.8"></div>
+          <div class="ctl"><label for="rad">Filter radius <span class="val" id="radV">3 traces</span></label><input type="range" id="rad" min="1" max="6" step="1" value="3"></div>
+          <div class="ctl"><label>Show</label>
+            <div class="seg" id="view"><button data-v="in">Input</button><button data-v="out" aria-pressed="true">Filtered</button><button data-v="sim">Similarity</button></div></div>
+        </div>
+        <canvas class="plot" id="sect" aria-label="Synthetic section"></canvas>
+        <h3 class="panel-label">Similarity histogram and the two thresholds</h3>
+        <canvas class="plot" id="shist" aria-label="Histogram of similarity with the two thresholds"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Samples left alone</span><b id="rAlone">&mdash;</b></div>
+          <div class="stat"><span>Samples blended</span><b id="rBlend">&mdash;</b></div>
+          <div class="stat"><span>Samples fully smoothed</span><b id="rFull">&mdash;</b></div>
+          <div class="stat key"><span>Fault step kept</span><b id="rStep">&mdash;</b></div>
+          <div class="stat key"><span>Noise left between faults</span><b id="rNoise">&mdash;</b></div>
+        </div>
+      </section>
+    </div>

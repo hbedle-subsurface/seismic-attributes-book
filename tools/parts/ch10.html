@@ -1,0 +1,33 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Three attributes in one image</h2>
+        <p class="card-sub">A synthetic time slice with a channel belt, a chaotic mass transport deposit and two faults, described by five attributes. Any three go into the red, green and blue channels, or the cyan, magenta and yellow inks, each scaled between its 2nd and 98th percentiles as in Figure 1, and then multiplied by its gain. Clicking on the map reads the three values there.</p>
+        <div class="controls">
+          <div class="ctl"><label for="cr">Red (or cyan)</label><select id="cr"></select></div>
+          <div class="ctl"><label for="cg">Green (or magenta)</label><select id="cg"></select></div>
+          <div class="ctl"><label for="cb">Blue (or yellow)</label><select id="cb"></select></div>
+          <div class="ctl"><label for="mode">Color model</label><select id="mode"><option value="rgb" selected>RGB, adding light</option><option value="cmy">CMY, adding ink</option></select></div>
+          <div class="ctl"><label for="gr">Gain, first channel <span class="val" id="grV">1.0</span></label><input type="range" id="gr" min="0.5" max="3" step="0.1" value="1"></div>
+          <div class="ctl"><label for="gg">Gain, second channel <span class="val" id="ggV">1.0</span></label><input type="range" id="gg" min="0.5" max="3" step="0.1" value="1"></div>
+          <div class="ctl"><label for="gb">Gain, third channel <span class="val" id="gbV">1.0</span></label><input type="range" id="gb" min="0.5" max="3" step="0.1" value="1"></div>
+        </div>
+        <canvas class="plot" id="blend" aria-label="The three-attribute blend"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor (0 to 1 after scaling)</span><b id="rAt">&mdash;</b></div>
+          <div class="stat key"><span>Samples saturated in each channel</span><b id="rSat">&mdash;</b></div>
+          <div class="stat"><span>Map in secondary colors</span><b id="rSec">&mdash;</b></div>
+          <div class="stat"><span>Correlation between the three</span><b id="rCor">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>k-means classification of the same three attributes</h2>
+        <p class="card-sub">The three attributes chosen above, grouped into classes by k-means, with or without scaling each one to unit standard deviation first. The table gives each class's average value of each attribute, in the attribute's own units.</p>
+        <div class="controls">
+          <div class="ctl"><label for="k">Number of classes <span class="val" id="kV">4</span></label><input type="range" id="k" min="2" max="8" step="1" value="4"></div>
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="std" checked> Scale each attribute before clustering</label></div>
+        </div>
+        <canvas class="plot" id="cls" aria-label="Class map"></canvas>
+        <div id="ctab" style="overflow-x:auto;margin-top:10px;font-size:13px"></div>
+      </section>
+    </div>

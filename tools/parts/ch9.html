@@ -1,0 +1,57 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>From a rock to intercept and gradient</h2>
+        <p class="card-sub">A shale over a sand, with the sand's pore fluid replaced by Gassmann's relation and the reflection coefficient against angle from Shuey's two-term approximation (Math Box 9.1). The crossplot shows where the interface plots in intercept-gradient space, as in Figures 2 and 3, and the curve traces the whole range of gas saturation.</p>
+        <div class="controls">
+          <div class="ctl"><label for="phi">Sand porosity <span class="val" id="phiV">30%</span></label><input type="range" id="phi" min="0.05" max="0.38" step="0.01" value="0.30"></div>
+          <div class="ctl"><label for="fl">Hydrocarbon</label><select id="fl"><option value="gas" selected>Gas</option><option value="oil">Oil</option></select></div>
+          <div class="ctl"><label for="sh">Hydrocarbon saturation <span class="val" id="shV">100%</span></label><input type="range" id="sh" min="0" max="1" step="0.01" value="1"></div>
+          <div class="ctl"><label for="svp">Shale P-wave velocity <span class="val" id="svpV">2400 m/s</span></label><input type="range" id="svp" min="2000" max="3400" step="50" value="2400"></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="xp" aria-label="Intercept-gradient crossplot"></canvas>
+          <canvas class="plot" id="rc" aria-label="Reflection coefficient against angle"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Sand Vp, Vs, density</span><b id="rRock">&mdash;</b></div>
+          <div class="stat key"><span>Intercept A, gradient B</span><b id="rAB">&mdash;</b></div>
+          <div class="stat"><span>AVO class</span><b id="rCl">&mdash;</b></div>
+          <div class="stat"><span>Where 10% saturation plots</span><b id="rMv">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Several rocks, one amplitude</h2>
+        <p class="card-sub">The same calculation run backwards. Every combination of sand porosity, pore fluid and saturation, and shale velocity on a grid is tested against one stacked amplitude, the average reflection coefficient from 0&deg; to 30&deg;, and every model within the noise of it counts as a match.</p>
+        <div class="controls">
+          <div class="ctl"><label for="tg">Stacked amplitude to match <span class="val" id="tgV">&minus;0.120</span></label><input type="range" id="tg" min="-0.25" max="0.05" step="0.005" value="-0.12"></div>
+          <div class="ctl"><label for="nz">Noise</label><select id="nz"><option value="0.005" selected>Clean (&plusmn;0.005)</option><option value="0.015">Moderate (&plusmn;0.015)</option><option value="0.03">Noisy (&plusmn;0.03)</option></select></div>
+          <div class="ctl"><label>&nbsp;</label><button class="btn small" id="another" type="button">Show me another match</button></div>
+        </div>
+        <div class="readouts">
+          <div class="stat key"><span>Models that match</span><b id="rMt">&mdash;</b></div>
+          <div class="stat"><span>With gas</span><b id="rMg">&mdash;</b></div>
+          <div class="stat"><span>With oil</span><b id="rMo">&mdash;</b></div>
+          <div class="stat"><span>With no hydrocarbon</span><b id="rMb">&mdash;</b></div>
+          <div class="stat wide"><span>One of the matches</span><b id="rOne">&mdash;</b></div>
+          <div class="stat wide"><span>Matches shown so far</span><b id="rSeen">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Noise and error bars</h2>
+        <p class="card-sub">The interface from the first panel, recorded at angles from 0&deg; to 30&deg; with random noise, and fit with a straight line against sin&sup2;&theta;. The fit is repeated two hundred times with new noise, and the cloud in the crossplot shows how far each estimate wanders.</p>
+        <div class="controls">
+          <div class="ctl"><label for="gn">Noise</label><select id="gn"><option value="0">Clean</option><option value="0.01" selected>Moderate</option><option value="0.03">Noisy</option></select></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="fit" aria-label="Amplitudes against sin squared theta with the fitted line"></canvas>
+          <canvas class="plot" id="cloud" aria-label="Spread of intercept and gradient estimates"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>True A and B</span><b id="rTr">&mdash;</b></div>
+          <div class="stat key"><span>Spread of A (one standard deviation)</span><b id="rSa">&mdash;</b></div>
+          <div class="stat key"><span>Spread of B (one standard deviation)</span><b id="rSb">&mdash;</b></div>
+        </div>
+      </section>
+    </div>

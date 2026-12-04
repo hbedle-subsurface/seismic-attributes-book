@@ -1,33 +1,42 @@
-# Seismic Attributes for Geologists: exercises and companion modules
+# Seismic Attributes for Geologists: companion labs
 
-The end-of-chapter exercises from *Seismic Attributes for Geologists* (H. Bedle, SEG Geophysical Monograph Series, in preparation), with the browser modules they use, in one site.
+One interactive lab per chapter of *Seismic Attributes for Geologists* (H. Bedle, SEG Geophysical Monograph Series, in preparation), with the chapter's exercises beside it. Each exercise has a button that sets the lab up for it, and the short answers from the back of the book.
 
 Live site: https://hbedle-subsurface.github.io/seismic-attributes-book/
 
-- `index.html` is the exercise hub: one tab per chapter, each exercise linked to the module page it needs, and the short answers from the back of the book behind a "Show answer" button. A chapter can be linked directly as `#ch3`, and a single exercise as `#ch3-ex4`.
-- `modules/` holds a copy of each module set the book uses, so readers stay on one site. Every module page has a small "Book exercises" link back to the hub.
-- `tools/` holds the two scripts that build the site.
+## Layout
 
-## Updating the site
+- `index.html`: the overview, one card per chapter.
+- `chN.html`: the lab and exercises for chapter N.
+- `assets/site.css`: the shared style (blue and green).
+- `assets/lab.js`: shared helpers (Ricker wavelet, the Balance-style color bar, plotting).
+- `labs/chN.js`: the lab for chapter N.
+- `data/maui4.js`: the Maui-4 impedance log used in the Chapter 3 relative impedance panel.
+- `tools/chapters.py`: the exercise and answer wording for every chapter, matching the book.
+- `tools/parts/chN.html`: the markup of each chapter's lab panels.
+- `tools/build_pages.py`: writes `index.html` and the chapter pages from the two above (`python tools/build_pages.py`).
 
-After an edit to the exercises or answers in the manuscript:
+The site itself is plain HTML, CSS and JavaScript, with nothing to install. The Python builder is only needed after editing an exercise, an answer or a lab's markup.
 
-```
-python tools/build_exercises.py "path/to/SEG_book_compiled_draft.docx"
-```
+## Status
 
-When a module set has a new release, put its GitHub zip (for example `single-trace-main.zip`) in one folder with the others and run:
+All ten chapters have a lab:
 
-```
-python tools/import_modules.py "path/to/folder/with/zips"
-```
+1. The trace, tuning and resolution
+2. Color, display and conditioning
+3. The complex trace
+4. Spectra, components and the shadow test
+5. Dip, steering and gradients
+6. Measuring similarity
+7. Curvature, shape and aberrancy
+8. The co-occurrence matrix
+9. Rocks, intercept and gradient
+10. Blending and clustering
 
-The links from each exercise to its module page are set in `LINKS` near the top of `tools/build_exercises.py`, and the archived release of each module set in `SETS`. `build_exercises.py` needs python-docx (`pip install python-docx`).
+## Publishing
 
-## Publishing on GitHub Pages
+Push this folder to `hbedle-subsurface/seismic-attributes-book` and turn on GitHub Pages from the `main` branch, root folder.
 
-Create a repository named `seismic-attributes-book` under `hbedle-subsurface`, push this folder to it, and turn on Pages from the `main` branch, root folder.
+## License
 
-## License and credit
-
-Modules built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma, with the AASPI consortium. Each module set has its own archived release and companion paper, listed on the site under All modules. Licensed CC BY-SA 4.0.
+Licensed CC BY-SA 4.0, except the Maui-4 log in `data/maui4.js`, which is open-file data from New Zealand Petroleum & Minerals (NZP&M Geodata Catalogue, Petroleum Report 543), used with acknowledgement. Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.

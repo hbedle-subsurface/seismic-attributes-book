@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 9 lab: Rocks, intercept and gradient | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 9: fluid substitution, intercept and gradient, non-unique amplitudes and noise on the AVO fit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html" aria-current="page"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 9 &middot; Prestack Attributes</p>
+    <h1 class="title">Rocks, intercept <em>and gradient</em></h1>
+    <p class="lede">This lab goes with Chapter 9. The first panel builds an interface from a shale and a sand, replaces the pore fluid with Gassmann's relation and plots it in intercept-gradient space, as in Figures 2 and 3 and Math Box 9.1. The second runs the same calculation backwards from one stacked amplitude, and the third adds noise to the angle gather and fits it again and again.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>From a rock to intercept and gradient</h2>
+        <p class="card-sub">A shale over a sand, with the sand's pore fluid replaced by Gassmann's relation and the reflection coefficient against angle from Shuey's two-term approximation (Math Box 9.1). The crossplot shows where the interface plots in intercept-gradient space, as in Figures 2 and 3, and the curve traces the whole range of gas saturation.</p>
+        <div class="controls">
+          <div class="ctl"><label for="phi">Sand porosity <span class="val" id="phiV">30%</span></label><input type="range" id="phi" min="0.05" max="0.38" step="0.01" value="0.30"></div>
+          <div class="ctl"><label for="fl">Hydrocarbon</label><select id="fl"><option value="gas" selected>Gas</option><option value="oil">Oil</option></select></div>
+          <div class="ctl"><label for="sh">Hydrocarbon saturation <span class="val" id="shV">100%</span></label><input type="range" id="sh" min="0" max="1" step="0.01" value="1"></div>
+          <div class="ctl"><label for="svp">Shale P-wave velocity <span class="val" id="svpV">2400 m/s</span></label><input type="range" id="svp" min="2000" max="3400" step="50" value="2400"></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="xp" aria-label="Intercept-gradient crossplot"></canvas>
+          <canvas class="plot" id="rc" aria-label="Reflection coefficient against angle"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>Sand Vp, Vs, density</span><b id="rRock">&mdash;</b></div>
+          <div class="stat key"><span>Intercept A, gradient B</span><b id="rAB">&mdash;</b></div>
+          <div class="stat"><span>AVO class</span><b id="rCl">&mdash;</b></div>
+          <div class="stat"><span>Where 10% saturation plots</span><b id="rMv">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Several rocks, one amplitude</h2>
+        <p class="card-sub">The same calculation run backwards. Every combination of sand porosity, pore fluid and saturation, and shale velocity on a grid is tested against one stacked amplitude, the average reflection coefficient from 0&deg; to 30&deg;, and every model within the noise of it counts as a match.</p>
+        <div class="controls">
+          <div class="ctl"><label for="tg">Stacked amplitude to match <span class="val" id="tgV">&minus;0.120</span></label><input type="range" id="tg" min="-0.25" max="0.05" step="0.005" value="-0.12"></div>
+          <div class="ctl"><label for="nz">Noise</label><select id="nz"><option value="0.005" selected>Clean (&plusmn;0.005)</option><option value="0.015">Moderate (&plusmn;0.015)</option><option value="0.03">Noisy (&plusmn;0.03)</option></select></div>
+          <div class="ctl"><label>&nbsp;</label><button class="btn small" id="another" type="button">Show me another match</button></div>
+        </div>
+        <div class="readouts">
+          <div class="stat key"><span>Models that match</span><b id="rMt">&mdash;</b></div>
+          <div class="stat"><span>With gas</span><b id="rMg">&mdash;</b></div>
+          <div class="stat"><span>With oil</span><b id="rMo">&mdash;</b></div>
+          <div class="stat"><span>With no hydrocarbon</span><b id="rMb">&mdash;</b></div>
+          <div class="stat wide"><span>One of the matches</span><b id="rOne">&mdash;</b></div>
+          <div class="stat wide"><span>Matches shown so far</span><b id="rSeen">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Noise and error bars</h2>
+        <p class="card-sub">The interface from the first panel, recorded at angles from 0&deg; to 30&deg; with random noise, and fit with a straight line against sin&sup2;&theta;. The fit is repeated two hundred times with new noise, and the cloud in the crossplot shows how far each estimate wanders.</p>
+        <div class="controls">
+          <div class="ctl"><label for="gn">Noise</label><select id="gn"><option value="0">Clean</option><option value="0.01" selected>Moderate</option><option value="0.03">Noisy</option></select></div>
+        </div>
+        <div class="calc-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <canvas class="plot" id="fit" aria-label="Amplitudes against sin squared theta with the fitted line"></canvas>
+          <canvas class="plot" id="cloud" aria-label="Spread of intercept and gradient estimates"></canvas>
+        </div>
+        <div class="readouts">
+          <div class="stat"><span>True A and B</span><b id="rTr">&mdash;</b></div>
+          <div class="stat key"><span>Spread of A (one standard deviation)</span><b id="rSa">&mdash;</b></div>
+          <div class="stat key"><span>Spread of B (one standard deviation)</span><b id="rSb">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 9. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the first panel of the Chapter 9 lab, start from the gas sand at 100% gas saturation and lower the saturation to about 10%. How far does the point move in the intercept-gradient crossplot, and what does that mean for using AVO to judge gas saturation?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Figure 3</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Not far. Even a few percent of gas lowers the bulk modulus of the pore fluid almost as much as full saturation does, so in the lab 10% gas already takes the point about four fifths of the way from the brine sand to the fully saturated gas sand, and most of what's left comes from the density. A low-saturation, or fizz, gas sand plots close to a fully saturated one. AVO can show that gas is likely present, but on its own it can't tell a commercial accumulation from a small amount of gas.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the several rocks, one amplitude panel, with the noise on Clean, press Show me another match until a gas match, an oil match and a match with no hydrocarbon have all turned up. How many models match the one stacked amplitude, and what does that say about a bright spot?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>All three exist. With the noise on Clean, 198 of the 20,706 models on the lab's grid match a stacked amplitude of −0.12: 90 with gas, 98 with oil and 10 with no hydrocarbon at all, the wet ones being high-porosity brine sands under a fast shale. A bright amplitude is much easier to make with hydrocarbons than without, which is why bright spots get drilled, but a stack alone can't rule out brine, and the counts aren't odds, because every model on the grid got equal weight.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>In the wedge model of Figure 8, a gas sand with constant properties thins across the wedge. Where does the amplitude peak, compared with a quarter wavelength, and what happens to the gradient?</p>
+          <div class="ex-links"><span class="tag">Book: Figure 8</span></div>
+          <details class="answer"><summary>Show answer</summary><p>In the 30 Hz model of Figure 8, the amplitude peaks at about 18.5 m, a little thinner than the quarter-wavelength thickness of 24 m. The gradient matches the true value of the interface where the sand is thick, strengthens at tuning and falls toward zero as the sand thins, with no change in the fluid.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>In the noise panel, set the noise to Moderate and then to Noisy. Which of the two, intercept or gradient, moves further from its clean value, and why?</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The gradient moves much further. In the lab, Moderate noise spreads the intercept by about ±0.004 and the gradient by about ±0.03, and Noisy by about ±0.012 and ±0.09, so the gradient wanders seven or eight times as far. The intercept is anchored by the near traces, while the gradient is a slope estimated over a narrow range of sin²θ, 0 to 0.25 for angles up to 30°, so the same noise shifts it a lot more. That's one reason a gradient volume usually looks noisier than the intercept volume.</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>With prestack data and well control at a known reservoir, work through the five-question checklist before trusting any attribute, then compare near and far partial stacks. Where do they agree, and where do they differ?</p>
+          <div class="ex-links"><span class="tag data">Your data or a public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>There's no single answer. Where the gathers pass the checks, the differences between the stacks are the AVO signal. Where they fail, the differences are at least partly processing.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch9.js"></script>
+</body>
+</html>

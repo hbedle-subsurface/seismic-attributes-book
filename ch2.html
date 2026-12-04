@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 2 lab: Color, display and conditioning | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 2: color bar types, ranges and color vision deficiency, and structure-oriented filtering with similarity thresholds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html" aria-current="page"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 2 &middot; Seeing the Data Clearly: Display, Pitfalls and Conditioning</p>
+    <h1 class="title">Color, display <em>and conditioning</em></h1>
+    <p class="lede">This lab goes with the color section and the conditioning section of Chapter 2. The top panel shows one synthetic area, a channel cut by two faults, through five attributes, so the color bar choices of Figure 1 and the section on color bar types can be tried directly. The lower panel filters a noisy faulted section along dip, the way Figures 8 and 9 describe, with the two similarity thresholds that decide how much of each edge is kept.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Color and display</h2>
+        <p class="card-sub">One synthetic area, a channel cut by two faults, shown through five attributes. The color bar, its range and a simulation of color vision deficiency can all be changed, and the histogram shows where the color bar limits fall on the data.</p>
+        <div class="controls">
+          <div class="ctl"><label for="attr">Attribute</label>
+            <select id="attr">
+              <option value="env" selected>Envelope</option>
+              <option value="coh">Coherence</option>
+              <option value="kmean">Mean curvature</option>
+              <option value="kpos">Most-positive curvature</option>
+              <option value="phase">Instantaneous phase</option>
+            </select></div>
+          <div class="ctl"><label for="cmap">Color bar</label>
+            <select id="cmap">
+              <option value="rainbow" selected>Rainbow</option>
+              <option value="gray">Gray (sequential)</option>
+              <option value="viridis">Viridis (sequential)</option>
+              <option value="lajolla">Lajolla (sequential)</option>
+              <option value="oslo">Oslo (sequential)</option>
+              <option value="balance">Balance (diverging)</option>
+              <option value="romaO">RomaO (cyclic)</option>
+            </select></div>
+          <div class="ctl"><label for="range">Color bar range</label>
+            <select id="range">
+              <option value="full" selected>Full range of the data</option>
+              <option value="clip">Clip at percentiles</option>
+              <option value="sym">Symmetric about zero</option>
+            </select></div>
+          <div class="ctl"><label for="clip">Clip each end <span class="val" id="clipV">2%</span></label>
+            <input type="range" id="clip" min="0" max="45" step="0.5" value="2"></div>
+          <div class="ctl"><label for="cvd">Color vision simulation</label>
+            <select id="cvd">
+              <option value="none" selected>None</option>
+              <option value="protan">Protan (red-blind)</option>
+              <option value="deutan">Deutan (green-blind)</option>
+              <option value="tritan">Tritan (blue-blind)</option>
+            </select></div>
+          <div class="ctl"><label for="sev">Severity <span class="val" id="sevV">100%</span></label>
+            <input type="range" id="sev" min="0" max="1" step="0.05" value="1"></div>
+        </div>
+        <canvas class="plot" id="map" aria-label="Map view of the selected attribute"></canvas>
+        <h3 class="panel-label">Histogram and color bar limits</h3>
+        <canvas class="plot" id="hist" aria-label="Histogram of the attribute with the color bar limits"></canvas>
+        <h3 class="panel-label">Lightness along the color bar, as seen</h3>
+        <canvas class="plot" id="light" aria-label="Lightness of the color bar from its low end to its high end"></canvas>
+        <div class="readouts">
+          <div class="stat key"><span>Colors used by the middle half of the data</span><b id="rMid">&mdash;</b></div>
+          <div class="stat"><span>Samples saturated at the ends</span><b id="rSat">&mdash;</b></div>
+          <div class="stat"><span>Color bar limits</span><b id="rLim">&mdash;</b></div>
+          <div class="stat"><span>Lightness from low to high</span><b id="rLight">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Conditioning: edge-preserving filtering</h2>
+        <p class="card-sub">A noisy synthetic section with a normal fault. The filter smooths along the local dip, and two similarity thresholds decide how much of each sample is smoothed: below s low a sample is left alone, above s high it gets the full smoothing, and in between the two are blended.</p>
+        <div class="controls">
+          <div class="ctl"><label for="slo">s low <span class="val" id="sloV">0.60</span></label><input type="range" id="slo" min="0" max="1" step="0.01" value="0.6"></div>
+          <div class="ctl"><label for="shi">s high <span class="val" id="shiV">0.80</span></label><input type="range" id="shi" min="0" max="1" step="0.01" value="0.8"></div>
+          <div class="ctl"><label for="rad">Filter radius <span class="val" id="radV">3 traces</span></label><input type="range" id="rad" min="1" max="6" step="1" value="3"></div>
+          <div class="ctl"><label>Show</label>
+            <div class="seg" id="view"><button data-v="in">Input</button><button data-v="out" aria-pressed="true">Filtered</button><button data-v="sim">Similarity</button></div></div>
+        </div>
+        <canvas class="plot" id="sect" aria-label="Synthetic section"></canvas>
+        <h3 class="panel-label">Similarity histogram and the two thresholds</h3>
+        <canvas class="plot" id="shist" aria-label="Histogram of similarity with the two thresholds"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Samples left alone</span><b id="rAlone">&mdash;</b></div>
+          <div class="stat"><span>Samples blended</span><b id="rBlend">&mdash;</b></div>
+          <div class="stat"><span>Samples fully smoothed</span><b id="rFull">&mdash;</b></div>
+          <div class="stat key"><span>Fault step kept</span><b id="rStep">&mdash;</b></div>
+          <div class="stat key"><span>Noise left between faults</span><b id="rNoise">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 2. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the display panel of the Chapter 2 lab, which type of color bar suits each of these attributes: coherence, envelope, mean curvature, most-positive curvature and instantaneous phase? Which one has no automatic answer for the range of the color bar, and why?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>Coherence and envelope are sequential, since each has a meaningful minimum and changes in one direction. Mean curvature is diverging, with zero as the neutral point between anticlinal and synclinal bending. Most-positive curvature is diverging too, because its zero is meaningful, but its values are mostly above zero. A range symmetric about zero leaves half the color bar nearly empty, and setting the range to the data's own limits moves the neutral point off zero, so it has no automatic answer. Either choice can be defended, as long as it's made on purpose. Instantaneous phase is cyclic, because −180° and +180° are the same point in the wavelet cycle.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>Show the envelope in the rainbow color bar and set the color vision simulation to deutan at full severity, which matches deuteranopia. What happens to the rainbow display, and what happens when the color bar is switched to a perceptually uniform one?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figure 1</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Under the deutan simulation the reds at the top of the rainbow turn a dark olive, darker than the yellows below them, so the channel, which holds the highest values, reads darker than the moderately bright patches around it. The lightness trace shows why: along the rainbow it goes up and down, so the order of the data is lost. A perceptually uniform color bar such as Lajolla or Viridis still rises steadily in lightness under the same simulation, so the data still read from low to high, as in Figure 1.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>Still on the envelope, what happens to the display when the color bar limits are left at the full range of the data, and what happens when they are clipped too tightly?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>At full range, forty bad samples set the scale, and the middle half of the data gets only 7 of the 256 colors, so the subtle variation in the background disappears. Clipped too tightly, at 25% at each end, half of the samples saturate at the ends of the color bar and the variation inside those areas is lost. A clip of a few percent at each end puts most of the colors where most of the data are.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>In the conditioning panel, set the two similarity thresholds, s low and s high, both above the main peak of the similarity histogram, and then both below its low-similarity tail. What happens to the filtered section each time, and where do the thresholds need to be for the filter to preserve the fault?</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>With both thresholds above the main peak, almost every sample falls below s low, so most samples are left alone and nearly all of the noise stays. With both below the low-similarity tail, every sample gets the full smoothing, which takes the noise down to under 40% but smears the fault into a ramp that keeps only about a fifth of its step. The thresholds only preserve the fault when they fall in the gap between the low-similarity tail, where the fault is, and the main peak of the continuous reflectors. Around 0.6 and 0.8 here, the filter keeps nearly all of the step and halves the noise.</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>Take one attribute from your own data, or from a public data set, that's normally shown in a rainbow color bar and display it again in a perceptually uniform one of the right type. Does anything appear, or disappear?</p>
+          <div class="ex-links"><span class="tag data">Your data or a public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>There's no single answer. Features that only stood out at the yellow-to-red transition of the rainbow often fade, and gradual trends that the rainbow broke into bands often read more clearly. Both of those matter, because they show how much of the original interpretation came from the display.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch2.js"></script>
+</body>
+</html>

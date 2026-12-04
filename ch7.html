@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 7 lab: Curvature, shape and aberrancy | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 7: curvature and aberrancy on a profile, shape index and curvedness, and amplitude curvature.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html" aria-current="page"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 7 &middot; Structural Curvature and Aberrancy</p>
+    <h1 class="title">Curvature, shape <em>and aberrancy</em></h1>
+    <p class="lede">This lab goes with Chapter 7. The first panel differentiates one profile three times, dip, curvature and aberrancy, for the anticline of Figure 2 and the fold and flexure of Figure 11. The second classifies a surface by shape index, with and without curvedness, as in Figure 5, and the third compares structural and amplitude curvature on the horizon of Figure 8.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Curvature and aberrancy on a profile</h2>
+        <p class="card-sub">A profile across one structure, differentiated three times: dip, curvature and aberrancy, as in Figures 1, 2 and 11. k&#8321; is the principal curvature, which corrects for the slope of the surface, and k<sub>pos</sub> is the second derivative alone, the most-positive curvature on a profile.</p>
+        <div class="controls">
+          <div class="ctl"><label for="mode">Structure</label>
+            <select id="mode"><option value="anti" selected>Anticline on a regional dip</option><option value="flex">Broad fold and sharp flexure</option></select></div>
+          <div class="ctl"><label for="rd">Regional dip <span class="val" id="rdV">0&deg;</span></label><input type="range" id="rd" min="0" max="40" step="1" value="0"></div>
+        </div>
+        <canvas class="plot" id="prof" aria-label="Structure, dip, curvature and aberrancy along the profile"></canvas>
+        <div class="readouts" id="roAnti">
+          <div class="stat key"><span>k&#8321; at the crest</span><b id="rK1">&mdash;</b></div>
+          <div class="stat key"><span>k<sub>pos</sub> at the crest</span><b id="rKp">&mdash;</b></div>
+          <div class="stat"><span>Ratio, k<sub>pos</sub> over k&#8321;</span><b id="rKr">&mdash;</b></div>
+        </div>
+        <div class="readouts" id="roFlex" hidden>
+          <div class="stat"><span>Largest dip: fold and flexure</span><b id="rFd">&mdash;</b></div>
+          <div class="stat"><span>Largest curvature: fold and flexure</span><b id="rFc">&mdash;</b></div>
+          <div class="stat key"><span>Largest aberrancy: fold and flexure</span><b id="rFa">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Shape index and curvedness</h2>
+        <p class="card-sub">A surface with a dome, a bowl, a ridge, a valley, a saddle and a nearly planar area, after Figure 5. Shape index says what kind of shape a point is, from its two principal curvatures, and curvedness says how strongly it bends. Clicking on the map reads both.</p>
+        <div class="controls">
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="mod"> Modulate shape index by curvedness</label></div>
+          <div class="ctl"><label for="sn">Noise on the surface <span class="val" id="snV">0.2%</span></label><input type="range" id="sn" min="0" max="0.02" step="0.001" value="0.002"></div>
+        </div>
+        <canvas class="plot" id="shape" aria-label="Shape index map"></canvas>
+        <div class="plot-key"><span>Shape index: <b style="color:#3E68A2">bowl &minus;1</b> &middot; valley &minus;0.5 &middot; saddle 0 &middot; ridge +0.5 &middot; <b style="color:#B8433F">dome +1</b></span></div>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor: shape index</span><b id="rSi">&mdash;</b></div>
+          <div class="stat"><span>Curvedness (per km)</span><b id="rCv">&mdash;</b></div>
+          <div class="stat key"><span>Curvedness, against the dome's</span><b id="rCr">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Structural and amplitude curvature</h2>
+        <p class="card-sub">One horizon, after Figure 8: a gentle north-trending fold, 40 m high, and an amplitude low 45% below the background that crosses it at 40&deg; with no structure of its own. Structural curvature is computed from the shape of the horizon, and amplitude curvature from the amplitude along it.</p>
+        <div class="controls">
+          <div class="ctl"><label>Show</label>
+            <div class="seg" id="v3"><button data-v="z">Structure</button><button data-v="a">Amplitude</button><button data-v="ks" aria-pressed="true">Most-positive structural curvature</button><button data-v="ka">Most-negative amplitude curvature</button></div></div>
+        </div>
+        <canvas class="plot" id="amc" aria-label="Map of the selected display"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Structural curvature on the lineament, away from the fold</span><b id="rS1">&mdash;</b></div>
+          <div class="stat key"><span>Amplitude curvature on the lineament, against the background</span><b id="rA1">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 7. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the profile panel of the Chapter 7 lab, put the anticline on a regional dip of 25°. What happens to k₁ at the crest, and what happens to most-positive curvature?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Figure 2</span></div>
+          <details class="answer"><summary>Show answer</summary><p>k₁ falls, from 0.816 to about 0.61 per km in the lab, because the principal curvature corrects for the foreshortening of a dipping bed, and the ratio between the two is 1/cos³ of the dip, 1.34 at 25°. Most-positive curvature doesn't change, because adding a planar tilt doesn't change the second derivatives. Figure 2 shows the same fall, to 0.618 per km.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the shape panel, what does shape index show on the nearly planar area when curvedness isn't used to mask it?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figure 5</span></div>
+          <details class="answer"><summary>Show answer</summary><p>It still assigns a shape everywhere, flickering between bowl and dome across the area, because shape index depends only on the ratio of the principal curvatures, not on their size. In the lab the curvedness there is under a tenth of the dome's, so those curvatures are tiny and mostly noise, and the shapes are meaningless. Modulating shape index by curvedness fades them out (Figure 5).</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>In the structural and amplitude curvature panel, what can amplitude curvature show that structural curvature can't?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button><span class="tag">Book: Figure 8</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Amplitude curvature measures how the amplitude itself bends laterally, so it responds to lateral changes in reflectivity, such as channel edges or changes in impedance, where the reflector has no structural bending at all. In the lab the amplitude low shows up clearly in most-negative amplitude curvature, several times stronger than the background, while structural curvature along it, away from the fold, is essentially zero.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>Switch the profile to the broad fold and the sharp flexure, which have similar curvature. Which dominates the aberrancy, and why?</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button><span class="tag">Book: Figure 11</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The flexure dominates. In the lab the fold and the flexure have about the same curvature, 0.28 and 0.26 per km, but the flexure's aberrancy is about 19 times the fold's. Aberrancy measures the lateral change of curvature, and the flexure changes its curvature over a short distance, while the fold changes it gradually. The flexure is barely visible in the structure and in dip, 1.2° against 6.4° for the fold.</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>In a faulted interval in your own data, compute curvature alongside coherence. Do the curvature anomalies bracket the coherence lineaments? Above the fault zone, where the offset is smaller, does curvature still show something where coherence has gone quiet?</p>
+          <div class="ex-links"><span class="tag data">Your data or a public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Most-positive curvature usually falls on the footwall side and most-negative on the hanging wall side, bracketing the coherence lineament (Figure 3). Where the offset dies out upward, the beds often still bend without breaking, so curvature can follow a fault farther than coherence can.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch7.js"></script>
+</body>
+</html>

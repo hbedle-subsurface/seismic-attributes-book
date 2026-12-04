@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 4 lab: Spectra, components and the shadow test | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 4: thin-bed spectra, spectral components, balancing, RGB blending and the shadow test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html" aria-current="page"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 4 &middot; Spectral Decomposition</p>
+    <h1 class="title">Spectra, components <em>and the shadow test</em></h1>
+    <p class="lede">This lab goes with Chapter 4. The first panel is Math Box 4.1 drawn out, the spectrum of one thin bed with its notches. The second is a modeled channel in map view, after Figures 3 and 8, where the spectral components can be balanced and blended. The last panel is the forward model behind Figure 11, the test that separates attenuation from the other causes of a low-frequency anomaly.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>The spectrum of a thin bed</h2>
+        <p class="card-sub">A bed with top and base reflection coefficients of equal size and opposite sign, as in Math Box 4.1. Its own spectrum has notches at 1/T, 2/T and so on, where T is its two-way time thickness, and the recorded spectrum is that times the spectrum of the wavelet.</p>
+        <div class="controls">
+          <div class="ctl"><label for="T">Bed thickness, two-way time <span class="val" id="TV">16.7 ms</span></label><input type="range" id="T" min="2" max="60" step="0.1" value="16.7"></div>
+          <div class="ctl"><label for="f0">Wavelet peak frequency <span class="val" id="f0V">30 Hz</span></label><input type="range" id="f0" min="10" max="60" step="1" value="30"></div>
+        </div>
+        <canvas class="plot" id="spec" aria-label="Spectra of the bed, the wavelet and the recorded response"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>the bed alone, |R(f)|</span><span><i style="border-color:#E8814A"></i>the wavelet</span><span><i style="border-color:#16191C"></i>recorded, |W(f)| |R(f)|</span></div>
+        <div class="readouts">
+          <div class="stat key"><span>First notch, 1/T</span><b id="rN">&mdash;</b></div>
+          <div class="stat"><span>Peak of the bed alone, 1/(2T)</span><b id="rP">&mdash;</b></div>
+          <div class="stat"><span>Peak of the recorded spectrum</span><b id="rPr">&mdash;</b></div>
+          <div class="stat"><span>Thickness at 3000 m/s</span><b id="rH">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Components, balancing and blending</h2>
+        <p class="card-sub">A modeled channel in map view, after Figures 3 and 8: a thalweg up to 37.5 m thick, flanks near 25 m, levees of 10 m and a thin splay, at 3000 m/s, imaged with a wavelet whose spectrum peaks at 30 Hz. Each spectral component is the strength of the response at one frequency. Clicking on the map reads the values there.</p>
+        <div class="controls">
+          <div class="ctl"><label for="fr">Red <span class="val" id="frV">20 Hz</span></label><input type="range" id="fr" min="8" max="80" step="1" value="20"></div>
+          <div class="ctl"><label for="fg">Green <span class="val" id="fgV">30 Hz</span></label><input type="range" id="fg" min="8" max="80" step="1" value="30"></div>
+          <div class="ctl"><label for="fb">Blue <span class="val" id="fbV">40 Hz</span></label><input type="range" id="fb" min="8" max="80" step="1" value="40"></div>
+          <div class="ctl"><label for="show">Show</label>
+            <select id="show"><option value="blend" selected>RGB blend</option><option value="r">Red component alone</option><option value="g">Green component alone</option><option value="b">Blue component alone</option><option value="thick">Thickness (the model)</option></select></div>
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="bal"> Balanced (each component divided by its average over the map)</label></div>
+        </div>
+        <canvas class="plot" id="map" aria-label="Map view of the channel"></canvas>
+        <div class="plot-key"><span id="mapKey"></span></div>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor: thickness</span><b id="rTh">&mdash;</b></div>
+          <div class="stat"><span>Red, green, blue (0 to 1)</span><b id="rRGB">&mdash;</b></div>
+          <div class="stat key"><span>Average of red, green, blue before balancing (30 Hz = 1)</span><b id="rAvg">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>The shadow test</h2>
+        <p class="card-sub">Three places along a line give the same bright low-frequency anomaly at the target, for three different reasons: A, a thin bed near tuning; B, a stronger impedance contrast; C, a gas column that attenuates, as in Figure 11. A reflection beneath the target is the test, because only attenuation changes what reaches the interval below.</p>
+        <div class="controls">
+          <div class="ctl"><label for="Q">Q of the gas column <span class="val" id="QV">15</span></label><input type="range" id="Q" min="5" max="100" step="1" value="15"></div>
+          <div class="ctl"><label for="tg">Gas column, two-way time <span class="val" id="tgV">80 ms</span></label><input type="range" id="tg" min="10" max="150" step="5" value="80"></div>
+        </div>
+        <canvas class="plot" id="shad" aria-label="Spectrum of the reflection beneath each location"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>beside the target</span><span><i style="border-color:#1B5E8C"></i>beneath A</span><span><i style="border-color:#2E8B62"></i>beneath B</span><span><i style="border-color:#C8102E"></i>beneath C</span></div>
+        <div class="readouts">
+          <div class="stat"><span>Peak frequency beside</span><b id="rPb">&mdash;</b></div>
+          <div class="stat"><span>Beneath A and B</span><b id="rPab">&mdash;</b></div>
+          <div class="stat key"><span>Beneath C</span><b id="rPc">&mdash;</b></div>
+          <div class="stat"><span>Beneath C, against beside: 12 Hz and 45 Hz</span><b id="rLf">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 4. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the thin-bed panel of the Chapter 4 lab, a bed has its first spectral notch at 60 Hz. What is its two-way time thickness, and where does the notch go if the bed is half as thick?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Math Box 4.1</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The first notch is at 1/T, so T = 1/60 s, or about 16.7 ms. Halving the thickness moves the notch to 120 Hz, which is above the bandwidth of most surface seismic data, so the notch is no longer seen. The peak of the recorded spectrum only moves from 30 to about 35 Hz, because the wavelet holds it back.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the components panel, look at the 60 Hz component on its own, before balancing. Why does it look dim everywhere, even over the thin levees and the splay that should tune near that frequency? What changes when the components are balanced?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figure 5</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The source wavelet has little energy at high frequencies. In the lab the 60 Hz component averages only about a fifth of the 30 Hz component over the map, and even on the 10 m levees, which tune near 75 Hz, it's only about a third as bright as the 30 Hz component. Dividing each component by its average over the map removes the source spectrum, and after that the levees come out about one and a half times brighter at 60 Hz than at 30 Hz, so the thin beds are brightest near their own tuning frequency (Figure 5).</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>Blend the 40, 50 and 60 Hz components. Part of the channel comes out dark on the blend. Give three or four different explanations for a dark area, and say which one stays dark when the three frequencies are moved.</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button><span class="tag">Book: Figure 8</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Dark means all three components are weak there. The fill may be thicker than the lowest component tunes to, as in a thalweg on a high-frequency blend. It may be thinner than the highest component tunes to, as along the thin edges of the fill. The three frequencies may leave a gap in thickness between them. Or there may be no channel there at all, as in the shale around it. Moving the frequencies fills in the first three, and only the absence of a channel stays dark.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>In the shadow test panel, which location does the test pick out, and why does a change beneath the target say more than the anomaly at the target? Is the lab's shadow the same thing as the low-frequency shadow of Castagna et al. (2003)?</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button><span class="tag">Book: Figure 11</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Only location C, the gas column. Attenuation changes the spectrum of everything the wave passes through, so the peak frequency of the reflection beneath it drops, by about 3.5 Hz in the lab with a Q of 15 over 80 ms, while beneath A and B nothing changes. At the target itself the anomaly looks the same for all three causes, so nothing measured there separates them. The lab's shadow is that drop in peak frequency, with the 45 Hz component falling to about half and the 12 Hz component to about 80%. It isn't the same as low-frequency energy that is brighter beneath the gas than beside it, which attenuation alone doesn't produce (Figure 11).</p></details>
+        </div></li>
+        <li class="ex" id="ex5"><div class="ex-no">5</div><div class="ex-body">
+          <p>Run a spectral decomposition on an interval in a public data set that holds a channel or an unconformity. Which single frequency shows the target best, and does a three-frequency blend, made in your own software, show anything the components don't? Then try to talk yourself out of the most exciting anomaly.</p>
+          <div class="ex-links"><span class="tag">A public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>There's no single answer. The anomaly is more convincing if it's visible in the conventional amplitude, implies a thickness that makes geological sense and survives a change in window length.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch4.js"></script>
+</body>
+</html>

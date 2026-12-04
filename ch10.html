@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 10 lab: Blending and clustering | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 10: RGB and CMY blending of three attributes, and k-means classification with and without scaling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html" aria-current="page"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 10 &middot; Looking Ahead: Multiattribute Analysis and Machine Learning</p>
+    <h1 class="title">Blending <em>and clustering</em></h1>
+    <p class="lede">This lab goes with Chapter 10. The first panel puts three attributes into one image, as in Figure 1, from a synthetic time slice with a channel belt, a mass transport deposit and two faults. The second groups the same three attributes into classes with k-means, so the effect of scaling and of correlated inputs can be seen in the classes as well as in the colors.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Three attributes in one image</h2>
+        <p class="card-sub">A synthetic time slice with a channel belt, a chaotic mass transport deposit and two faults, described by five attributes. Any three go into the red, green and blue channels, or the cyan, magenta and yellow inks, each scaled between its 2nd and 98th percentiles as in Figure 1, and then multiplied by its gain. Clicking on the map reads the three values there.</p>
+        <div class="controls">
+          <div class="ctl"><label for="cr">Red (or cyan)</label><select id="cr"></select></div>
+          <div class="ctl"><label for="cg">Green (or magenta)</label><select id="cg"></select></div>
+          <div class="ctl"><label for="cb">Blue (or yellow)</label><select id="cb"></select></div>
+          <div class="ctl"><label for="mode">Color model</label><select id="mode"><option value="rgb" selected>RGB, adding light</option><option value="cmy">CMY, adding ink</option></select></div>
+          <div class="ctl"><label for="gr">Gain, first channel <span class="val" id="grV">1.0</span></label><input type="range" id="gr" min="0.5" max="3" step="0.1" value="1"></div>
+          <div class="ctl"><label for="gg">Gain, second channel <span class="val" id="ggV">1.0</span></label><input type="range" id="gg" min="0.5" max="3" step="0.1" value="1"></div>
+          <div class="ctl"><label for="gb">Gain, third channel <span class="val" id="gbV">1.0</span></label><input type="range" id="gb" min="0.5" max="3" step="0.1" value="1"></div>
+        </div>
+        <canvas class="plot" id="blend" aria-label="The three-attribute blend"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor (0 to 1 after scaling)</span><b id="rAt">&mdash;</b></div>
+          <div class="stat key"><span>Samples saturated in each channel</span><b id="rSat">&mdash;</b></div>
+          <div class="stat"><span>Map in secondary colors</span><b id="rSec">&mdash;</b></div>
+          <div class="stat"><span>Correlation between the three</span><b id="rCor">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>k-means classification of the same three attributes</h2>
+        <p class="card-sub">The three attributes chosen above, grouped into classes by k-means, with or without scaling each one to unit standard deviation first. The table gives each class's average value of each attribute, in the attribute's own units.</p>
+        <div class="controls">
+          <div class="ctl"><label for="k">Number of classes <span class="val" id="kV">4</span></label><input type="range" id="k" min="2" max="8" step="1" value="4"></div>
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="std" checked> Scale each attribute before clustering</label></div>
+        </div>
+        <canvas class="plot" id="cls" aria-label="Class map"></canvas>
+        <div id="ctab" style="overflow-x:auto;margin-top:10px;font-size:13px"></div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 10. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the blending panel of the Chapter 10 lab, find a cyan area in the default blend. Which attributes are high there and which is low? Why do the secondary colors carry most of what is interesting in a blend?</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Figure 1</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Green and blue are high and red is low: homogeneity and discontinuity are high and sweetness is low, which picks out the faults and the channel margins cutting through calm sediment. Each primary color only says that one attribute is high, while a secondary color says two are high together and one isn't, and that relationship between attributes is usually the interesting part.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the same panel, take one channel's gain up to 3. What happens to that channel, and what does it suggest about scaling attributes before clustering them? Compare the k-means classes with and without scaling.</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button></div>
+          <details class="answer"><summary>Show answer</summary><p>The channel saturates. At a gain of 3, about 19% of the samples sit at the top of the red channel, and it stops carrying information over much of the map. A clustering has the same problem in another form: whichever attribute has the largest spread dominates every distance. In the lab, without scaling, k-means splits the quiet background in two on sweetness alone, and with scaling it keeps the background together and separates the channel, the mass transport deposit and the faults. So the attributes have to be scaled on purpose before they go in.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>In Figure 2d, which class would you check first against a coherence slice, and which against a curvature display? What would make you doubt the classification?</p>
+          <div class="ex-links"><span class="tag">Book: Figure 2</span></div>
+          <details class="answer"><summary>Show answer</summary><p>Class 1, the least coherent, goes against a coherence slice, and classes 2 and 4, driven by k₁, k₂ and dip, against a curvature display. A class that follows the acquisition direction, changes with a small change in the number of classes, or doesn't line up with anything on the vertical sections is a reason for doubt.</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>In the lab, swap one of the three attributes for one that is strongly correlated with another, such as envelope in place of homogeneity next to sweetness. What changes in the blend, and what does that do to the k-means classes? Then try the same idea on three attributes from a public data set.</p>
+          <div class="ex-links"><button class="btn small" data-setup="4">Set up the lab</button><span class="tag">A public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>With envelope in place of homogeneity, red and green move together, with a correlation of 0.98, so the blend loses most of its cyan and magenta and runs mostly from dark to yellow, with blue at the faults. k-means then weights that shared information twice: it splits the background in two on sweetness and envelope, and the mass transport deposit no longer gets a class of its own. There's no single answer for the public data set, but the same pattern usually shows up.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch10.js"></script>
+</body>
+</html>

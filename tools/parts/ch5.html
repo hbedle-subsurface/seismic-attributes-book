@@ -1,0 +1,55 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Apparent dip, true dip and azimuth</h2>
+        <p class="card-sub">The inline and crossline dips of one planar reflector, measured as time shifts per trace, as in Figure 2. Each time shift becomes a slope, half the velocity times the shift over the bin size, and the slopes add as a vector. The angles don't.</p>
+        <div class="controls">
+          <div class="ctl"><label for="bin">Bin size (m)</label><input type="number" id="bin" value="25" min="1" step="0.5"></div>
+          <div class="ctl"><label for="vel">Velocity (m/s)</label><input type="number" id="vel" value="3000" min="100" step="50"></div>
+          <div class="ctl"><label for="pi">Inline dip (ms per trace)</label><input type="number" id="pi" value="7.75" step="0.05"></div>
+          <div class="ctl"><label for="pc">Crossline dip (ms per line)</label><input type="number" id="pc" value="5.5" step="0.05"></div>
+        </div>
+        <div class="calc-grid">
+          <div class="readouts" style="margin-top:0">
+            <div class="stat"><span>Inline slope and apparent dip</span><b id="rI">&mdash;</b></div>
+            <div class="stat"><span>Crossline slope and apparent dip</span><b id="rC">&mdash;</b></div>
+            <div class="stat key"><span>True dip</span><b id="rD">&mdash;</b></div>
+            <div class="stat key"><span>Azimuth from the inline direction</span><b id="rAz">&mdash;</b></div>
+            <div class="stat wide"><span>The two apparent dips added as angles</span><b id="rSum">&mdash;</b></div>
+          </div>
+          <canvas class="plot" id="vec" aria-label="Plan view of the two slopes and their sum"></canvas>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Dip steering</h2>
+        <p class="card-sub">The semblance of one dipping reflector in a window of traces, as in Figure 1. A flat window compares the traces at the same time, so the waveforms are misaligned once the reflector dips. A steered window follows the dip, so they line up.</p>
+        <div class="controls">
+          <div class="ctl"><label for="sf">Frequency <span class="val" id="sfV">30 Hz</span></label><input type="range" id="sf" min="10" max="80" step="1" value="30"></div>
+          <div class="ctl"><label for="sj">Traces in the window <span class="val" id="sjV">5</span></label><input type="range" id="sj" min="3" max="11" step="2" value="5"></div>
+          <div class="ctl"><label for="sh">Window half-height <span class="val" id="shV">&plusmn;10 ms</span></label><input type="range" id="sh" min="2" max="30" step="1" value="10"></div>
+          <div class="ctl"><label for="sn">Noise <span class="val" id="snV">0%</span></label><input type="range" id="sn" min="0" max="0.5" step="0.05" value="0"></div>
+        </div>
+        <canvas class="plot" id="steer" aria-label="Semblance against dip for flat and steered windows"></canvas>
+        <div class="plot-key"><span><i style="border-color:#C8102E"></i>flat window</span><span><i style="border-color:#2E8B62"></i>steered window</span><span><i style="border-color:#5C6670;border-top-style:dashed"></i>0.8</span></div>
+        <div class="readouts">
+          <div class="stat key"><span>Flat window falls below 0.8 at</span><b id="r08">&mdash;</b></div>
+          <div class="stat"><span>Steered window at 15&deg;</span><b id="rSt">&mdash;</b></div>
+          <div class="stat"><span>Geometry</span><b>25 m bins, 3000 m/s</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Dip from gradients</h2>
+        <p class="card-sub">A reflector dipping across a small synthetic section, as in Figure 3, with dip estimated at every sample of the center trace two ways: from the amplitude gradients, the change across traces divided by the change in time, and from the same ratio taken on the phase of the analytic trace.</p>
+        <div class="controls">
+          <div class="ctl"><label for="gd">True dip <span class="val" id="gdV">10&deg;</span></label><input type="range" id="gd" min="0" max="30" step="1" value="10"></div>
+          <div class="ctl"><label for="gn">Noise <span class="val" id="gnV">2%</span></label><input type="range" id="gn" min="0" max="0.2" step="0.01" value="0.02"></div>
+        </div>
+        <canvas class="plot" id="grad" aria-label="Dip estimates along the center trace"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>true dip</span><span><i style="border-color:#C8102E"></i>from amplitude gradients</span><span><i style="border-color:#2E8B62"></i>from phase gradients</span><span><i style="border-color:#16191C"></i>the trace (not to scale); estimates drawn where the event is</span></div>
+        <div class="readouts">
+          <div class="stat"><span>Amplitude estimate, 10th to 90th percentile across the event</span><b id="rGa">&mdash;</b></div>
+          <div class="stat key"><span>Phase estimate, 10th to 90th percentile across the event</span><b id="rGp">&mdash;</b></div>
+        </div>
+      </section>
+    </div>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 lab: Dip, steering and gradients | Seismic Attributes for Geologists</title>
+<meta name="description" content="Companion lab for Chapter 5: apparent and true dip, dip steering and dip from gradients.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>Seismic Attributes for Geologists &nbsp;&middot;&nbsp; <b>Labs</b></a>
+    <nav><a href="index.html">All chapters</a><a href="#exercises">Exercises</a></nav>
+  </header>
+
+  <nav class="chapter-tabs" aria-label="Chapters">
+    <a href="ch1.html"><span class="tab-no">1</span><span class="tab-name">Introduction</span></a>
+    <a href="ch2.html"><span class="tab-no">2</span><span class="tab-name">Seeing the Data Clearly</span></a>
+    <a href="ch3.html"><span class="tab-no">3</span><span class="tab-name">Instantaneous</span></a>
+    <a href="ch4.html"><span class="tab-no">4</span><span class="tab-name">Spectral</span></a>
+    <a href="ch5.html" aria-current="page"><span class="tab-no">5</span><span class="tab-name">Dip and Azimuth</span></a>
+    <a href="ch6.html"><span class="tab-no">6</span><span class="tab-name">Coherence</span></a>
+    <a href="ch7.html"><span class="tab-no">7</span><span class="tab-name">Curvature</span></a>
+    <a href="ch8.html"><span class="tab-no">8</span><span class="tab-name">Texture</span></a>
+    <a href="ch9.html"><span class="tab-no">9</span><span class="tab-name">Prestack</span></a>
+    <a href="ch10.html"><span class="tab-no">10</span><span class="tab-name">Looking Ahead</span></a>
+  </nav>
+
+  <section class="page-head">
+    <p class="eyebrow">Chapter 5 &middot; Volumetric Dip and Azimuth</p>
+    <h1 class="title">Dip, steering <em>and gradients</em></h1>
+    <p class="lede">This lab goes with Chapter 5. The first panel turns inline and crossline time shifts into apparent dips, true dip and azimuth, as in Figure 2. The second shows what a flat window does to a dipping reflector, as in Figure 1, and the third compares dip estimated from amplitude gradients and from phase gradients, as in Figure 3.</p>
+  </section>
+
+  <div class="lab-grid">
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Apparent dip, true dip and azimuth</h2>
+        <p class="card-sub">The inline and crossline dips of one planar reflector, measured as time shifts per trace, as in Figure 2. Each time shift becomes a slope, half the velocity times the shift over the bin size, and the slopes add as a vector. The angles don't.</p>
+        <div class="controls">
+          <div class="ctl"><label for="bin">Bin size (m)</label><input type="number" id="bin" value="25" min="1" step="0.5"></div>
+          <div class="ctl"><label for="vel">Velocity (m/s)</label><input type="number" id="vel" value="3000" min="100" step="50"></div>
+          <div class="ctl"><label for="pi">Inline dip (ms per trace)</label><input type="number" id="pi" value="7.75" step="0.05"></div>
+          <div class="ctl"><label for="pc">Crossline dip (ms per line)</label><input type="number" id="pc" value="5.5" step="0.05"></div>
+        </div>
+        <div class="calc-grid">
+          <div class="readouts" style="margin-top:0">
+            <div class="stat"><span>Inline slope and apparent dip</span><b id="rI">&mdash;</b></div>
+            <div class="stat"><span>Crossline slope and apparent dip</span><b id="rC">&mdash;</b></div>
+            <div class="stat key"><span>True dip</span><b id="rD">&mdash;</b></div>
+            <div class="stat key"><span>Azimuth from the inline direction</span><b id="rAz">&mdash;</b></div>
+            <div class="stat wide"><span>The two apparent dips added as angles</span><b id="rSum">&mdash;</b></div>
+          </div>
+          <canvas class="plot" id="vec" aria-label="Plan view of the two slopes and their sum"></canvas>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Dip steering</h2>
+        <p class="card-sub">The semblance of one dipping reflector in a window of traces, as in Figure 1. A flat window compares the traces at the same time, so the waveforms are misaligned once the reflector dips. A steered window follows the dip, so they line up.</p>
+        <div class="controls">
+          <div class="ctl"><label for="sf">Frequency <span class="val" id="sfV">30 Hz</span></label><input type="range" id="sf" min="10" max="80" step="1" value="30"></div>
+          <div class="ctl"><label for="sj">Traces in the window <span class="val" id="sjV">5</span></label><input type="range" id="sj" min="3" max="11" step="2" value="5"></div>
+          <div class="ctl"><label for="sh">Window half-height <span class="val" id="shV">&plusmn;10 ms</span></label><input type="range" id="sh" min="2" max="30" step="1" value="10"></div>
+          <div class="ctl"><label for="sn">Noise <span class="val" id="snV">0%</span></label><input type="range" id="sn" min="0" max="0.5" step="0.05" value="0"></div>
+        </div>
+        <canvas class="plot" id="steer" aria-label="Semblance against dip for flat and steered windows"></canvas>
+        <div class="plot-key"><span><i style="border-color:#C8102E"></i>flat window</span><span><i style="border-color:#2E8B62"></i>steered window</span><span><i style="border-color:#5C6670;border-top-style:dashed"></i>0.8</span></div>
+        <div class="readouts">
+          <div class="stat key"><span>Flat window falls below 0.8 at</span><b id="r08">&mdash;</b></div>
+          <div class="stat"><span>Steered window at 15&deg;</span><b id="rSt">&mdash;</b></div>
+          <div class="stat"><span>Geometry</span><b>25 m bins, 3000 m/s</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Dip from gradients</h2>
+        <p class="card-sub">A reflector dipping across a small synthetic section, as in Figure 3, with dip estimated at every sample of the center trace two ways: from the amplitude gradients, the change across traces divided by the change in time, and from the same ratio taken on the phase of the analytic trace.</p>
+        <div class="controls">
+          <div class="ctl"><label for="gd">True dip <span class="val" id="gdV">10&deg;</span></label><input type="range" id="gd" min="0" max="30" step="1" value="10"></div>
+          <div class="ctl"><label for="gn">Noise <span class="val" id="gnV">2%</span></label><input type="range" id="gn" min="0" max="0.2" step="0.01" value="0.02"></div>
+        </div>
+        <canvas class="plot" id="grad" aria-label="Dip estimates along the center trace"></canvas>
+        <div class="plot-key"><span><i style="border-color:#5C6670;border-top-style:dashed"></i>true dip</span><span><i style="border-color:#C8102E"></i>from amplitude gradients</span><span><i style="border-color:#2E8B62"></i>from phase gradients</span><span><i style="border-color:#16191C"></i>the trace (not to scale); estimates drawn where the event is</span></div>
+        <div class="readouts">
+          <div class="stat"><span>Amplitude estimate, 10th to 90th percentile across the event</span><b id="rGa">&mdash;</b></div>
+          <div class="stat key"><span>Phase estimate, 10th to 90th percentile across the event</span><b id="rGp">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="ex-col" id="exercises">
+      <h2>Exercises</h2>
+      <p class="ex-intro">The exercises from the end of Chapter 5. The button on each one sets the lab up for it, and the short answers are the ones at the back of the book.</p>
+      <ol class="exercises">
+        <li class="ex" id="ex1"><div class="ex-no">1</div><div class="ex-body">
+          <p>In the dip panel of the Chapter 5 lab, with the default 25 m bins and 3000 m/s, set the inline dip to 7.75 ms per trace and the crossline dip to 5.5 ms per line. Convert each to an apparent dip in degrees, then find the true dip and its azimuth from the inline direction. Why don't the two apparent dips add? Work it out first, then check it in the lab.</p>
+          <div class="ex-links"><button class="btn small" data-setup="1">Set up the lab</button><span class="tag">Book: Figure 2</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The slope is the time shift times half the velocity over the bin size, so 0.00775 × 1500 / 25 = 0.465 on the inline, an apparent dip of 24.9°, and 0.0055 × 1500 / 25 = 0.330 on the crossline, 18.3°. The components add as slopes, not angles: √(0.465² + 0.330²) = 0.570, a true dip of 29.7°, at an azimuth of arctan(0.330 / 0.465) = 35.4° from the inline direction. Added as angles they would give 43°. That's essentially the reflector in Figure 2.</p></details>
+        </div></li>
+        <li class="ex" id="ex2"><div class="ex-no">2</div><div class="ex-body">
+          <p>In the dip-steering panel, with the frequency at 30 Hz and five traces, at what dip does the flat window drop below 0.8? What happens when the frequency is doubled, and what does the steered window do?</p>
+          <div class="ex-links"><button class="btn small" data-setup="2">Set up the lab</button><span class="tag">Book: Figure 1</span></div>
+          <details class="answer"><summary>Show answer</summary><p>In the lab the flat window drops below 0.8 at about 5°, roughly 1.5 ms per trace at 25 m bins and 3000 m/s. At 60 Hz it drops below 0.8 at under 3°, about 0.8 ms per trace, so doubling the frequency roughly halves the tolerance. The steered window stays at 1 at any dip. So even gentle regional dip is enough to break an unsteered window, and higher-frequency data make it worse, not better.</p></details>
+        </div></li>
+        <li class="ex" id="ex3"><div class="ex-no">3</div><div class="ex-body">
+          <p>In the gradient panel, why do dip estimates from amplitude gradients spike at the troughs of the wavelet, and what fixes that?</p>
+          <div class="ex-links"><button class="btn small" data-setup="3">Set up the lab</button><span class="tag">Book: Figure 3</span></div>
+          <details class="answer"><summary>Show answer</summary><p>At a peak or a trough the amplitude stops changing in time, so the vertical gradient passes through zero and the ratio of horizontal to vertical gradient becomes unstable. In the lab the amplitude estimate jumps past 40° at the peak and wobbles around the troughs, while the estimate from phase gradients stays within about 2° of the true 10°. The phase of the analytic trace changes smoothly through the peaks and troughs, which keeps the estimate stable (Figure 3).</p></details>
+        </div></li>
+        <li class="ex" id="ex4"><div class="ex-no">4</div><div class="ex-body">
+          <p>On a time slice in your own data with faults, compute coherence along the slice and along structural dip. Where does the difference between them show up most?</p>
+          <div class="ex-links"><span class="tag data">Your data or a public data set</span></div>
+          <details class="answer"><summary>Show answer</summary><p>The difference is largest where the reflectors dip most steeply across the slice, since a flat window there compares traces at different stratigraphic levels. Where the dips are small, the two are nearly the same. In Figure 10 the effect is mostly in the dipping belt across the center of the slice.</p></details>
+        </div></li>
+      </ol>
+    </aside>
+  </div>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:48ch">
+        <p>Companion labs for H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Built by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license. Everything runs in the browser, and nothing leaves it.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script src="assets/lab.js"></script>
+<script src="labs/ch5.js"></script>
+</body>
+</html>

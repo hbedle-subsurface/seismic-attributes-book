@@ -1,0 +1,52 @@
+    <div class="lab-col">
+      <section class="card" id="lab1">
+        <h2>Curvature and aberrancy on a profile</h2>
+        <p class="card-sub">A profile across one structure, differentiated three times: dip, curvature and aberrancy, as in Figures 1, 2 and 11. k&#8321; is the principal curvature, which corrects for the slope of the surface, and k<sub>pos</sub> is the second derivative alone, the most-positive curvature on a profile.</p>
+        <div class="controls">
+          <div class="ctl"><label for="mode">Structure</label>
+            <select id="mode"><option value="anti" selected>Anticline on a regional dip</option><option value="flex">Broad fold and sharp flexure</option></select></div>
+          <div class="ctl"><label for="rd">Regional dip <span class="val" id="rdV">0&deg;</span></label><input type="range" id="rd" min="0" max="40" step="1" value="0"></div>
+        </div>
+        <canvas class="plot" id="prof" aria-label="Structure, dip, curvature and aberrancy along the profile"></canvas>
+        <div class="readouts" id="roAnti">
+          <div class="stat key"><span>k&#8321; at the crest</span><b id="rK1">&mdash;</b></div>
+          <div class="stat key"><span>k<sub>pos</sub> at the crest</span><b id="rKp">&mdash;</b></div>
+          <div class="stat"><span>Ratio, k<sub>pos</sub> over k&#8321;</span><b id="rKr">&mdash;</b></div>
+        </div>
+        <div class="readouts" id="roFlex" hidden>
+          <div class="stat"><span>Largest dip: fold and flexure</span><b id="rFd">&mdash;</b></div>
+          <div class="stat"><span>Largest curvature: fold and flexure</span><b id="rFc">&mdash;</b></div>
+          <div class="stat key"><span>Largest aberrancy: fold and flexure</span><b id="rFa">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab2">
+        <h2>Shape index and curvedness</h2>
+        <p class="card-sub">A surface with a dome, a bowl, a ridge, a valley, a saddle and a nearly planar area, after Figure 5. Shape index says what kind of shape a point is, from its two principal curvatures, and curvedness says how strongly it bends. Clicking on the map reads both.</p>
+        <div class="controls">
+          <div class="ctl"><label style="justify-content:flex-start;gap:8px"><input type="checkbox" id="mod"> Modulate shape index by curvedness</label></div>
+          <div class="ctl"><label for="sn">Noise on the surface <span class="val" id="snV">0.2%</span></label><input type="range" id="sn" min="0" max="0.02" step="0.001" value="0.002"></div>
+        </div>
+        <canvas class="plot" id="shape" aria-label="Shape index map"></canvas>
+        <div class="plot-key"><span>Shape index: <b style="color:#3E68A2">bowl &minus;1</b> &middot; valley &minus;0.5 &middot; saddle 0 &middot; ridge +0.5 &middot; <b style="color:#B8433F">dome +1</b></span></div>
+        <div class="readouts">
+          <div class="stat"><span>At the cursor: shape index</span><b id="rSi">&mdash;</b></div>
+          <div class="stat"><span>Curvedness (per km)</span><b id="rCv">&mdash;</b></div>
+          <div class="stat key"><span>Curvedness, against the dome's</span><b id="rCr">&mdash;</b></div>
+        </div>
+      </section>
+
+      <section class="card" id="lab3">
+        <h2>Structural and amplitude curvature</h2>
+        <p class="card-sub">One horizon, after Figure 8: a gentle north-trending fold, 40 m high, and an amplitude low 45% below the background that crosses it at 40&deg; with no structure of its own. Structural curvature is computed from the shape of the horizon, and amplitude curvature from the amplitude along it.</p>
+        <div class="controls">
+          <div class="ctl"><label>Show</label>
+            <div class="seg" id="v3"><button data-v="z">Structure</button><button data-v="a">Amplitude</button><button data-v="ks" aria-pressed="true">Most-positive structural curvature</button><button data-v="ka">Most-negative amplitude curvature</button></div></div>
+        </div>
+        <canvas class="plot" id="amc" aria-label="Map of the selected display"></canvas>
+        <div class="readouts">
+          <div class="stat"><span>Structural curvature on the lineament, away from the fold</span><b id="rS1">&mdash;</b></div>
+          <div class="stat key"><span>Amplitude curvature on the lineament, against the background</span><b id="rA1">&mdash;</b></div>
+        </div>
+      </section>
+    </div>
