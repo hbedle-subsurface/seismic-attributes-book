@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercises: Seismic Attributes for Geologists</title>
+<meta name="description" content="The end-of-chapter exercises from Seismic Attributes for Geologists (SEG Geophysical Monograph Series), with the browser modules they use. University of Oklahoma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/hub.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="brand" href="index.html"><span class="dot"></span>University of Oklahoma &nbsp;&middot;&nbsp; <b>AASPI</b></a>
+    <nav>
+      <a href="#ch1">Exercises</a>
+      <a href="#all">All modules</a>
+    </nav>
+  </header>
+
+  <section class="hub-hero">
+    <p class="eyebrow">Companion site &middot; SEG Geophysical Monograph Series</p>
+    <h1 class="title">Seismic Attributes <em>for Geologists</em></h1>
+    <p class="lede">These are the exercises from the end of each chapter, with the browser modules they use, all in one place. Each exercise opens the module page it needs, and the short answers from the back of the book are here too, one click away.</p>
+    <p class="lede small">The modules run in a web browser with nothing to install. A few exercises lean on a figure in the book, and the last one in most chapters is meant for a public data set or our own data.</p>
+  </section>
+
+  <nav class="chapter-tabs" role="tablist" aria-label="Chapters">
+{{TABS}}
+  </nav>
+
+  <main>
+{{PANELS}}
+  </main>
+
+  <footer>
+    <div class="foot-grid">
+      <div style="flex:1 1 330px;max-width:46ch">
+        <p>Exercises from H. Bedle, <i>Seismic Attributes for Geologists</i>, SEG Geophysical Monograph Series (in preparation). Modules built for teaching by Dr. Heather Bedle and Dr. April Moreno-Ward, University of Oklahoma, with the <a href="https://www.ou.edu/mcee/labs/aaspi">AASPI</a> consortium.</p>
+        <p>Each module set has its own archived release and companion paper, listed under All modules.</p>
+      </div>
+      <div style="flex:1 1 330px;max-width:52ch">
+        <p>Licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Free to use, adapt and share, including in teaching, provided the source is credited and any adaptation is released under the same license.</p>
+        <p>Nothing done in a module leaves the browser.</p>
+      </div>
+    </div>
+  </footer>
+</div>
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.chapter-tabs [role="tab"]'));
+  function show(id, focus) {
+    var found = false;
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-ch') === id; if (on) found = true;
+      t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      if (on && focus) t.focus();
+    });
+    return found;
+  }
+  function fromHash() {
+    var h = (location.hash || '').slice(1), id = h.split('-')[0];
+    if (!show(id)) show('ch1');
+    if (h.indexOf('-ex') > 0) { var el = document.getElementById(h); if (el) el.scrollIntoView(); }
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { history.replaceState(null, '', '#' + t.getAttribute('data-ch')); show(t.getAttribute('data-ch')); });
+    t.addEventListener('keydown', function (e) {
+      var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+      if (j === null) return; j = (j + tabs.length) % tabs.length; e.preventDefault();
+      history.replaceState(null, '', '#' + tabs[j].getAttribute('data-ch')); show(tabs[j].getAttribute('data-ch'), true);
+    });
+  });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

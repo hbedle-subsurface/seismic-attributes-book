@@ -1,0 +1,77 @@
+/* Exercise hub: builds on the shared module stylesheet (style.css), recolored
+   in blue and green so the book site reads as its own thing next to the module sets. */
+:root {
+  --crimson:    #1B5E8C;   /* primary blue (variable names kept from style.css) */
+  --crimson-dp: #0F3F60;
+  --cream:      #E4F1EC;   /* pale green */
+  --cream-edge: #B9DCCB;
+  --green:      #2E8B62;
+  --green-dp:   #1F6847;
+  --paper:      #E4EBEF;
+}
+body::before { background: linear-gradient(90deg, var(--crimson-dp), var(--crimson) 50%, var(--green)); }
+h1.title em { color: var(--green); }
+h1.title em::after { border-bottom-color: var(--green); }
+.eyebrow { color: var(--green-dp); }
+.hub-hero { padding: 40px 0 18px; max-width: 70ch; }
+.hub-hero .title { font-size: clamp(2.3rem, 5.4vw, 3.7rem); }
+.hub-hero .lede { font-size: 17px; color: var(--ink-soft); margin: 0 0 12px; }
+.hub-hero .lede.small { font-size: 14.5px; color: var(--slate); }
+
+.chapter-tabs {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; padding: 0 0 10px;
+  border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 5; background: var(--paper);
+  padding-top: 10px;
+}
+.chapter-tabs button {
+  font: 500 13px/1.2 var(--body); color: var(--ink-soft); background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 8px; padding: 7px 11px 7px 8px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; max-width: 220px; text-align: left;
+}
+.chapter-tabs button:hover { border-color: var(--crimson); color: var(--crimson-dp); }
+.chapter-tabs button[aria-selected="true"] { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+.tab-no {
+  font: 600 12px/1 var(--mono); min-width: 22px; height: 22px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--cream); color: var(--crimson);
+}
+.chapter-tabs button[aria-selected="true"] .tab-no { background: rgba(255,255,255,.18); color: #fff; }
+.tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.chapter { padding: 30px 0 40px; }
+.chapter h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); line-height: 1.1; margin: 0 0 22px; letter-spacing: -0.015em; }
+.chapter h3.sub { font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--slate); margin: 26px 0 12px; }
+
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.tool {
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: var(--panel);
+  border: 1px solid var(--rule); border-left: 4px solid var(--green); border-radius: 8px;
+  text-decoration: none; color: var(--ink); transition: transform .12s, box-shadow .12s;
+}
+.tool:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(22,25,28,.08); color: var(--ink); }
+.tool-title { font-family: var(--display); font-weight: 700; font-size: 16px; line-height: 1.2; }
+.tool-note { font-size: 13.5px; color: var(--slate); line-height: 1.5; }
+.tool-meta { font: 400 11.5px/1.3 var(--mono); color: var(--slate); margin-top: auto; }
+
+.exercises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.ex { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 14px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; scroll-margin-top: 130px; }
+.ex-no { font: 800 22px/1 var(--display); color: var(--green); padding-top: 2px; }
+.ex-body p { margin: 0 0 10px; max-width: 80ch; }
+.ex-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag { font: 500 11.5px/1 var(--mono); padding: 6px 9px; border-radius: 999px; background: var(--cream); color: var(--green-dp); }
+.tag.data { background: #DCE8F2; color: var(--crimson-dp); }
+
+.answer { margin-top: 12px; border-top: 1px dashed var(--rule); padding-top: 10px; }
+.answer summary { cursor: pointer; font: 600 13px/1 var(--body); color: var(--green-dp); list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.answer summary::-webkit-details-marker { display: none; }
+.answer summary::before { content: "+"; font: 600 15px/1 var(--mono); }
+.answer[open] summary::before { content: "\2212"; }
+.answer[open] summary { margin-bottom: 8px; }
+.answer p { background: var(--cream); border-left: 3px solid var(--green); border-radius: 8px; padding: 12px 14px; margin: 0; font-size: 15px; }
+
+@media (max-width: 720px) {
+  .tab-name { display: none; }
+  .chapter-tabs button { padding: 6px; }
+  .ex { grid-template-columns: 1fr; }
+}
